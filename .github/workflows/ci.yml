@@ -38,7 +38,8 @@ jobs:
       - name: Build wrapup.uplang.dev website
         working-directory: website
         run: |
-          npm install
+          rm -f package-lock.json
+          npm install --no-package-lock
           npm run build
           test -f dist/index.html
           test -f dist/storyboard/index.html
