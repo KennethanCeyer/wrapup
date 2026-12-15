@@ -85,6 +85,24 @@ test("Accordion supports single and multi-open modes, inline markdown, and inter
   await fireClick(mTriggers[0]);
   assert.equal(mTriggers[0].getAttribute("aria-expanded"), "false");
   await vMulti.unmount();
+
+  const htmlItems = [
+    {
+      id: "h1",
+      titleHtml: "<strong>HTML</strong> title",
+      titlePlain: "HTML title",
+      bodyHtml: "Body with <code>code</code>",
+      bullets: ["<em>Bullet</em> HTML"],
+    },
+  ];
+  const vHtml = await mountComponent(React.createElement(Accordion, {
+    items: htmlItems,
+    defaultOpenIndex: 0,
+  }));
+  assert.ok(vHtml.container.querySelector(".accordion-title strong"));
+  assert.ok(vHtml.container.querySelector(".accordion-text code"));
+  assert.ok(vHtml.container.querySelector(".accordion-bullets em"));
+  await vHtml.unmount();
   teardownDom();
 });
 
@@ -266,9 +284,18 @@ test("MarkdownRenderer renders all block types and handles footnotes (desktop to
   assert.ok(view.container.querySelector("embed"));
   assert.ok(view.container.querySelector("audio"));
 
-  // Desktop hover tooltip on footnote-ref
+  // Desktop hover tooltip on footnote-ref (normal + near-bottom flip + child mouseout)
   const fnRef = view.container.querySelector("a.footnote-ref");
-  fnRef.getBoundingClientRect = () => ({ left: 100, bottom: 200 });
+  fnRef.getBoundingClientRect = () => ({ left: 100, top: 180, bottom: 200 });
+  await fireEvent(fnRef, "mouseover");
+  assert.ok(view.container.querySelector(".footnote-tooltip"));
+  await fireEvent(fnRef, "mouseout", { relatedTarget: fnRef });
+  assert.ok(view.container.querySelector(".footnote-tooltip"));
+  await fireEvent(fnRef, "mouseout");
+  assert.equal(view.container.querySelector(".footnote-tooltip"), null);
+
+  Object.defineProperty(window, "innerHeight", { value: 250, configurable: true });
+  fnRef.getBoundingClientRect = () => ({ left: 100, top: 210, bottom: 230 });
   await fireEvent(fnRef, "mouseover");
   assert.ok(view.container.querySelector(".footnote-tooltip"));
   await fireEvent(fnRef, "mouseout");
@@ -284,8 +311,12 @@ test("MarkdownRenderer renders all block types and handles footnotes (desktop to
   await fireClick(view.container.querySelector("a.data-footnote-backref"));
   await fireClick(view.container.querySelector('a[href="#target-anchor"]'));
 
-  // Mobile viewport opens footnote modal and closes it
+  // Mobile viewport opens footnote modal and closes it via button and Escape
   Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+  await fireClick(fnRef);
+  assert.ok(view.container.querySelector(".footnote-modal-overlay"));
+  await fireKeyDown(window, "Escape");
+  assert.equal(view.container.querySelector(".footnote-modal-overlay"), null);
   await fireClick(fnRef);
   assert.ok(view.container.querySelector(".footnote-modal-overlay"));
   await fireClick(view.container.querySelector(".footnote-modal-close"));

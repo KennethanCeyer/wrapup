@@ -418,6 +418,12 @@ textarea {
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.docs-mobile-toggle:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
 }
 
 .docs-mobile-toggle-left,
@@ -893,7 +899,9 @@ textarea {
   font-size: 12px;
 }
 
-.wu-powered-by-badge:hover {
+.wu-powered-by-badge:hover,
+.wu-powered-by-pill:hover,
+.wu-powered-by-block:hover {
   border-color: var(--border-strong);
   background-color: var(--bg-elevated);
 }
@@ -969,6 +977,11 @@ textarea {
   text-align: left;
   cursor: pointer;
   color: var(--text-primary);
+  transition: opacity 0.15s ease;
+}
+
+.accordion-trigger:hover {
+  opacity: 0.78;
 }
 
 .accordion-trigger-main,
@@ -1039,6 +1052,11 @@ textarea {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
+  transition: opacity 0.15s ease;
+}
+
+.accordion-more-link:hover {
+  opacity: 0.72;
 }
 
 /* ============================================================================
@@ -1256,7 +1274,27 @@ textarea {
   color: var(--text-primary);
 }
 
-.search-clear-btn,
+.search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.search-clear-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
 .search-esc-btn {
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
@@ -1266,6 +1304,12 @@ textarea {
   font-size: 11px;
   padding: 4px 8px;
   cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.search-esc-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
 .search-results {
@@ -1418,6 +1462,11 @@ textarea {
   color: var(--text-tertiary);
   cursor: pointer;
   padding: 4px;
+  transition: color 0.15s ease;
+}
+
+.search-input-clear:hover {
+  color: var(--text-primary);
 }
 
 .header-search {
@@ -1459,6 +1508,11 @@ textarea {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.header-search-btn:hover {
+  color: var(--text-primary);
 }
 
 /* ============================================================================
@@ -1518,6 +1572,9 @@ textarea {
 .lang-dropdown-item.active {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
+}
+
+.lang-dropdown-item.active {
   font-weight: 600;
 }
 
@@ -1537,10 +1594,13 @@ textarea {
   font-size: 18px;
   cursor: pointer;
   z-index: 45;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .scroll-top-btn:hover {
   background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
 }
 
 .checklist-container {
@@ -1594,11 +1654,21 @@ textarea {
   right: 0;
   width: 36px;
   height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-sm);
   background-color: #000000;
   color: #ffffff;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lightbox-close:hover {
+  background-color: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .lightbox-img {
@@ -1624,7 +1694,14 @@ textarea {
   height: auto;
 }
 
+.theme-asset-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-asset-light { display: none; }
+  :root:not([data-theme="light"]) .theme-asset-dark { display: block; }
+}
 html[data-theme="dark"] .theme-asset-light { display: none; }
+html[data-theme="dark"] .theme-asset-dark { display: block; }
+html[data-theme="light"] .theme-asset-light { display: block; }
 html[data-theme="light"] .theme-asset-dark { display: none; }
 
 .hero-canvas {
@@ -1691,6 +1768,9 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 .toc-link.is-active,
 .toc-link:hover {
   color: var(--text-primary);
+}
+
+.toc-link.is-active {
   font-weight: 600;
 }
 
@@ -1809,10 +1889,19 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   right: 10px;
   width: 32px;
   height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.footnote-modal-close:hover {
+  color: var(--text-primary);
 }
 
 /* ============================================================================
@@ -1848,6 +1937,12 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   color: var(--text-primary);
   font-size: 13px;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.showcase-ctrl-btn:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
 }
 
 .showcase-marquee-stage {
@@ -1881,17 +1976,12 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-strong);
-  background-color: #0b0b0c;
-  color: #ffffff;
+  background-color: var(--wu-showcase-bg);
+  color: var(--wu-showcase-fg);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-}
-
-html[data-theme="dark"] .showcase-spotlight-card {
-  background-color: #ffffff;
-  color: #101216;
 }
 
 .showcase-spotlight-media {
@@ -1908,11 +1998,7 @@ html[data-theme="dark"] .showcase-spotlight-card {
 .showcase-spotlight-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.86) 100%);
-}
-
-html[data-theme="dark"] .showcase-spotlight-scrim {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.92) 100%);
+  background: var(--wu-showcase-scrim);
 }
 
 .showcase-spotlight-content {
@@ -1933,11 +2019,7 @@ html[data-theme="dark"] .showcase-spotlight-scrim {
   font-size: 10.5px;
   padding: 2px 7px;
   border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.14);
-}
-
-html[data-theme="dark"] .showcase-pill {
-  background-color: rgba(16, 18, 22, 0.1);
+  background-color: var(--wu-showcase-pill-bg);
 }
 
 .showcase-spotlight-title-row {

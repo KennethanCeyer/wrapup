@@ -185,11 +185,13 @@ test("SearchModal handles open, query, keyboard navigation, clear, empty state, 
   await fireClick(view.container.querySelector(".search-clear-btn"));
   assert.equal(input.value, "");
 
-  // Escape & backdrop click
+  // Escape (modal + window) & backdrop click
   await fireKeyDown(modal, "Escape");
   assert.ok(closedCount >= 3);
-  await fireClick(view.container.querySelector(".search-backdrop"));
+  await fireKeyDown(window, "Escape");
   assert.ok(closedCount >= 4);
+  await fireClick(view.container.querySelector(".search-backdrop"));
+  assert.ok(closedCount >= 5);
 
   await view.unmount();
   teardownDom();
@@ -225,7 +227,8 @@ test("SearchInput and HeaderSearch handle typing, clearing, toggling, blurring, 
   await fireClick(btn);
   await waitMs(80);
   assert.ok(v2.container.querySelector(".header-search.is-open"));
-  // Toggle closed when empty
+  // Toggle closed when empty (mousedown must not blur-reopen)
+  await fireEvent(btn, "mousedown");
   await fireClick(btn);
   assert.equal(v2.container.querySelector(".header-search.is-open"), null);
   // Open, type, submit via button & form

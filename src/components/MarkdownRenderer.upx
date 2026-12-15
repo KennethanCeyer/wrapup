@@ -1,5 +1,5 @@
 // Structured block renderer for HTML, CodeBlock, Checklist, Accordion, Callout, media embeds, and footnotes.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Accordion } from './Accordion.upx'
 import { Callout } from './Callout.upx'
 import { Checklist } from './Checklist.upx'
@@ -35,6 +35,20 @@ export func MarkdownRenderer({ blocks, previewData, navigate, allowHtmlChecklist
     const [tooltip, setTooltip] = useState(null)
     const [modalHtml, setModalHtml] = useState(null)
 
+    useEffect(() => {
+        setTooltip(null)
+        setModalHtml(null)
+    }, [blocks])
+
+    useEffect(() => {
+        if modalHtml == null || typeof window === "undefined" { return }
+        const onKey = (e) => {
+            if e.key === "Escape" { setModalHtml(null) }
+        }
+        window.addEventListener("keydown", onKey)
+        return () => window.removeEventListener("keydown", onKey)
+    }, [modalHtml])
+
     const handleMouseOver = (e) => {
         if typeof window === "undefined" || window.innerWidth <= 768 { return }
         const target = e.target && e.target.closest ? e.target.closest("a.footnote-ref") : null
@@ -42,16 +56,20 @@ export func MarkdownRenderer({ blocks, previewData, navigate, allowHtmlChecklist
         const content = target.getAttribute("data-footnote-content")
         if !content { return }
         const rect = target.getBoundingClientRect()
+        const preferAbove = window.innerHeight > 0 && (rect.bottom + 120) > window.innerHeight
+        const topPos = preferAbove ? Math.max(16, rect.top - 84) : (rect.bottom + 8)
         setTooltip({
             html: content,
             x: Math.min(window.innerWidth - 320, Math.max(16, rect.left)),
-            y: rect.bottom + 8
+            y: topPos
         })
     }
 
     const handleMouseOut = (e) => {
         const target = e.target && e.target.closest ? e.target.closest("a.footnote-ref") : null
         if target {
+            const related = e.relatedTarget
+            if related && target["contains"] && target["contains"](related) { return }
             setTooltip(null)
         }
     }

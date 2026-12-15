@@ -73,6 +73,10 @@
 
   --pattern-rgb: 16, 18, 22;
   --invert-if-dark: none;
+  --wu-showcase-bg: #0b0b0c;
+  --wu-showcase-fg: #ffffff;
+  --wu-showcase-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.86) 100%);
+  --wu-showcase-pill-bg: rgba(255, 255, 255, 0.14);
 
   /* Compatibility aliases across up ecosystem and personal themes */
   --bg: var(--bg-canvas);
@@ -129,6 +133,10 @@
 
     --pattern-rgb: 255, 255, 255;
     --invert-if-dark: invert(1);
+    --wu-showcase-bg: #ffffff;
+    --wu-showcase-fg: #101216;
+    --wu-showcase-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.92) 100%);
+    --wu-showcase-pill-bg: rgba(16, 18, 22, 0.1);
     --color-border-weak: rgba(255, 255, 255, 0.12);
   }
 }
@@ -170,6 +178,10 @@ html[data-theme="light"] {
 
   --pattern-rgb: 16, 18, 22;
   --invert-if-dark: none;
+  --wu-showcase-bg: #0b0b0c;
+  --wu-showcase-fg: #ffffff;
+  --wu-showcase-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.86) 100%);
+  --wu-showcase-pill-bg: rgba(255, 255, 255, 0.14);
   --color-border-weak: rgba(16, 18, 22, 0.08);
 }
 
@@ -210,5 +222,9 @@ html[data-theme="dark"] {
 
   --pattern-rgb: 255, 255, 255;
   --invert-if-dark: invert(1);
+  --wu-showcase-bg: #ffffff;
+  --wu-showcase-fg: #101216;
+  --wu-showcase-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.92) 100%);
+  --wu-showcase-pill-bg: rgba(16, 18, 22, 0.1);
   --color-border-weak: rgba(255, 255, 255, 0.12);
 }

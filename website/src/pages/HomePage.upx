@@ -12,7 +12,7 @@ import {
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
 import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.0/wrapup-0.1.0.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.1/wrapup-0.1.1.tgz"
 
 export func HomePage({ navigate, theme }) {
     const [previewOpen, setPreviewOpen] = useState(true)

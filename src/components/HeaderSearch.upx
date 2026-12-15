@@ -65,6 +65,7 @@ export func HeaderSearch({ placeholder, onSubmitQuery, className }) {
         <button
             type="button"
             className="header-search-btn"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={handleToggle}
             aria-label="Search"
         >

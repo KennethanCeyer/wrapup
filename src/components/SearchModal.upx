@@ -28,18 +28,23 @@ export func SearchModal({
         if !open { return }
         setQuery("")
         setActiveIdx(0)
-        if typeof document !== "undefined" {
-            const prevOverflow = document.body.style.overflow
-            document.body.style.overflow = "hidden"
-            const timer = setTimeout(() => {
-                if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
-            }, 20)
-            return () => {
-                clearTimeout(timer)
-                document.body.style.overflow = prevOverflow
+        const onWinKey = (e) => {
+            if e.key === "Escape" && !e.defaultPrevented && onClose {
+                onClose()
             }
         }
-    }, [open])
+        window.addEventListener("keydown", onWinKey)
+        const prevOverflow = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+        const timer = setTimeout(() => {
+            if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
+        }, 20)
+        return () => {
+            clearTimeout(timer)
+            document.body.style.overflow = prevOverflow
+            window.removeEventListener("keydown", onWinKey)
+        }
+    }, [open, onClose])
 
     useEffect(() => {
         if !open || !listRef.current { return }
