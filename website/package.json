@@ -1,0 +1,18 @@
+{
+  "name": "wrapup-uplang-dev",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Official wrapup.uplang.dev documentation and interactive Storyboard website built in .upx with uptrans and wrapup.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@kennethanceyer/termrec-player": "https://github.com/KennethanCeyer/termrec/releases/download/player-v0.1.2/kennethanceyer-termrec-player-0.1.2.tgz",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "wrapup": "file:../wrapup-0.1.0.tgz"
+  }
+}

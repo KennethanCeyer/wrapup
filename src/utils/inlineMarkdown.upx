@@ -1,0 +1,82 @@
+// Inline markdown renderer for code spans, strong text, and internal/external links.
+
+export func renderInline(text, navigate) {
+    if !text { return null }
+    const s = String(text)
+    const parts = []
+    let buf = ""
+    let i = 0
+    let key = 0
+
+    const flush = () => {
+        if buf !== "" {
+            parts.push(buf)
+            buf = ""
+        }
+    }
+
+    while i < s.length {
+        const ch = s[i]
+        if ch === "`" {
+            const end = s.indexOf("`", i + 1)
+            if end > i + 1 {
+                flush()
+                parts.push(<code key={"c" + key} className="wu-inline-code inline-code">{s.slice(i + 1, end)}</code>)
+                key = key + 1
+                i = end + 1
+                continue
+            }
+        }
+        if ch === "*" && s[i + 1] === "*" {
+            const end = s.indexOf("**", i + 2)
+            if end > i + 2 {
+                flush()
+                parts.push(<strong key={"b" + key}>{s.slice(i + 2, end)}</strong>)
+                key = key + 1
+                i = end + 2
+                continue
+            }
+        }
+        if ch === "[" {
+            const closeBracket = s.indexOf("]", i + 1)
+            if closeBracket > i + 1 && s[closeBracket + 1] === "(" {
+                const closeParen = s.indexOf(")", closeBracket + 2)
+                if closeParen > closeBracket + 2 {
+                    flush()
+                    const label = s.slice(i + 1, closeBracket)
+                    const href = s.slice(closeBracket + 2, closeParen)
+                    const isInternal = href.startsWith("/")
+                    if isInternal {
+                        parts.push(<a
+                            key={"a" + key}
+                            href={href}
+                            className="wu-inline-link inline-link"
+                            onClick={(e) => {
+                                if navigate {
+                                    e.preventDefault()
+                                    navigate(href)
+                                }
+                            }}
+                        >{label}</a>)
+                    } else {
+                        parts.push(<a
+                            key={"a" + key}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="wu-inline-link inline-link"
+                        >{label}</a>)
+                    }
+                    key = key + 1
+                    i = closeParen + 1
+                    continue
+                }
+            }
+        }
+        buf = buf + ch
+        i = i + 1
+    }
+
+    flush()
+    return parts
+}

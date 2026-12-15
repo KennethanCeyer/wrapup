@@ -1,0 +1,576 @@
+import { useState } from 'react'
+import { mountTermrecPlayer } from '@kennethanceyer/termrec-player'
+import {
+    SiteHeader,
+    DocsMegaPanel,
+    buildDocsMegaColumns,
+    SiteFooter,
+    PoweredByWrapup,
+    AttributionGallery,
+    Tabs,
+    ThemeSwitcher,
+    LanguageSwitcher,
+    ScrollToTop,
+    DocsLayout,
+    SearchModal,
+    SearchInput,
+    HeaderSearch,
+    TableOfContents,
+    Accordion,
+    CodeBlock,
+    CopyButton,
+    Callout,
+    Checklist,
+    MarkdownRenderer,
+    ImageLightbox,
+    ThemeAsset,
+    AsciiHeroCanvas,
+    AnimatedRoles,
+    ShowcaseMarquee,
+    TermrecPlayer,
+    buildDocsSearchIndex,
+    generatePattern,
+    renderInline,
+    renderSuperscriptText
+} from 'wrapup'
+import { STORYBOARD_GROUPS, STORYBOARD_ITEMS, findStoryboardItem } from '../data/storyboard.upx'
+import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
+
+const SAMPLE_CAST = [
+    '{"version":2,"width":64,"height":10,"title":"wrapup-demo"}',
+    '[0.1,"o","$ npm run test:coverage\\r\\n"]',
+    '[0.5,"o","✔ 27 tests passed (0 failed)\\r\\n"]',
+    '[0.9,"o","Statements: 99.93% | Functions: 100.00% | Lines: 99.93%\\r\\n"]',
+    '[1.3,"o","Design-style audit PASSED (0 violations).\\r\\n"]'
+].join("\n")
+
+const DEMO_PROJECTS = [
+    {
+        name: "up",
+        category: "Systems Language",
+        platforms: ["Linux", "macOS", "Windows"],
+        summary: "Compiled LLVM 18 programming language using canonical wrapup Docs panel.",
+        thumbLight: "/favicon.svg",
+        thumbDark: "/favicon.svg",
+        href: "https://uplang.dev"
+    },
+    {
+        name: "upx",
+        category: "JIT & VM",
+        platforms: ["CLI", "Web"],
+        summary: "Native script engine unified on wrapup SiteHeader and DocsLayout.",
+        thumbLight: "/favicon.svg",
+        thumbDark: "/favicon.svg",
+        href: "https://upx.uplang.dev"
+    },
+    {
+        name: "uplift",
+        category: "Async HTTP",
+        platforms: ["Linux", "macOS"],
+        summary: "High-throughput server portal powered by wrapup components.",
+        thumbLight: "/favicon.svg",
+        thumbDark: "/favicon.svg",
+        href: "https://uplift.uplang.dev"
+    },
+    {
+        name: "uptrans",
+        category: "Transpiler",
+        platforms: ["Web", "Android", "iOS"],
+        summary: "Zero-dependency .upx web bundler compiling wrapup directly.",
+        thumbLight: "/favicon.svg",
+        thumbDark: "/favicon.svg",
+        href: "https://uptrans.uplang.dev"
+    }
+]
+
+const SAMPLE_DOCS = WRAPUP_DOC_CHAPTERS.slice(0, 3)
+
+export func StoryboardPage({ componentId, navigate, theme }) {
+    const item = findStoryboardItem(componentId || "site-header")
+    const [filter, setFilter] = useState("")
+    const [viewport, setViewport] = useState("desktop")
+    const [stageTheme, setStageTheme] = useState(theme || "light")
+
+    // Live interactive state per component story
+    const [megaOpen, setMegaOpen] = useState(true)
+    const [megaColsMode, setMegaColsMode] = useState("3-wide")
+    const [poweredVariant, setPoweredVariant] = useState("badge")
+    const [poweredArrow, setPoweredArrow] = useState(true)
+    const [tabDemo, setTabDemo] = useState("overview")
+    const [langDemo, setLangDemo] = useState("en")
+    const [accMulti, setAccMulti] = useState(false)
+    const [calloutTone, setCalloutTone] = useState("info")
+    const [searchVal, setSearchVal] = useState("")
+    const [headerQuery, setHeaderQuery] = useState("")
+    const [modalOpen, setModalOpen] = useState(false)
+    const [lightboxOpen, setLightboxOpen] = useState(false)
+    const [patternSeed, setPatternSeed] = useState("wrapup-grid")
+    const [demoRoute, setDemoRoute] = useState("/docs/getting-started")
+
+    const q = filter.trim().toLowerCase()
+    const filteredItems = STORYBOARD_ITEMS.filter((it) => {
+        if q === "" { return true }
+        return it.name.toLowerCase().indexOf(q) >= 0 || it.group.toLowerCase().indexOf(q) >= 0 || it.summary.toLowerCase().indexOf(q) >= 0
+    })
+
+    const stageWidth = viewport === "mobile" ? "390px" : (viewport === "tablet" ? "768px" : "100%")
+    const stageCls = stageTheme === "dark" ? "sb-stage-frame stage-dark" : "sb-stage-frame stage-light"
+
+    const demoSearchItems = buildDocsSearchIndex({
+        pages: [{ id: "sb", title: "Storyboard", excerpt: "Interactive component showcase", path: "/storyboard" }],
+        chapters: SAMPLE_DOCS
+    })
+
+    const renderLiveStage = () => {
+        if item.id === "site-header" {
+            return <div style={{ minHeight: "460px", position: "relative" }}>
+                <p style={{ margin: "0 0 12px 0", fontSize: "12.5px", color: "var(--text-tertiary)" }}>
+                    Hover or focus Docs below to expand the canonical full-width header-anchored panel. Active route: <code>{demoRoute}</code>
+                </p>
+                <SiteHeader
+                    brand={{ name: "demo-portal", badge: "v0.1", href: "/" }}
+                    navItems={[
+                        { label: "Docs", href: "/docs", isDocs: true },
+                        { label: "Storyboard", href: "/storyboard" },
+                        { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
+                    ]}
+                    docsChapters={WRAPUP_DOC_CHAPTERS}
+                    docsGroups={WRAPUP_DOC_GROUPS}
+                    route={demoRoute}
+                    navigate={setDemoRoute}
+                    theme={stageTheme}
+                    toggleTheme={() => setStageTheme((t) => (t === "dark" ? "light" : "dark"))}
+                    onOpenSearch={() => setModalOpen(true)}
+                    autoHide={false}
+                />
+                <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} items={demoSearchItems} navigate={setDemoRoute} />
+            </div>
+        }
+
+        if item.id === "docs-mega-panel" {
+            const colsAll = buildDocsMegaColumns(WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS, "/docs")
+            let cols = colsAll.slice(0, 3)
+            if megaColsMode === "1" { cols = colsAll.slice(0, 1) }
+            else if megaColsMode === "2" { cols = colsAll.slice(0, 2) }
+            else if megaColsMode === "3-even" { cols = colsAll.slice(0, 3).map((c) => ({ heading: c.heading, wide: false, items: c.items })) }
+            return <div style={{ minHeight: "430px", position: "relative" }}>
+                <div className="sb-controls-row" style={{ marginBottom: "12px" }}>
+                    <button type="button" className={megaOpen ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setMegaOpen((p) => !p)}>
+                        {megaOpen ? "Open" : "Closed"}
+                    </button>
+                    {["1", "2", "3-wide", "3-even"].map((m) => <button
+                        key={m}
+                        type="button"
+                        className={megaColsMode === m ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setMegaColsMode(m)}
+                    >{m}</button>)}
+                </div>
+                <div style={{ position: "relative", minHeight: "260px" }}>
+                    <DocsMegaPanel
+                        open={megaOpen}
+                        columns={cols}
+                        activeSlug="docs-panel-spec"
+                        onSelect={(e, href) => { e.preventDefault(); setDemoRoute(href) }}
+                    />
+                </div>
+            </div>
+        }
+
+        if item.id === "site-footer" {
+            return <SiteFooter
+                brandName="demo-site"
+                metaText="Apache-2.0. Built in .upx with uptrans."
+                links={[
+                    { label: "Docs", href: "/docs" },
+                    { label: "Storyboard", href: "/storyboard" },
+                    { label: "Attribution", href: "/attribution" }
+                ]}
+                ecosystemSites={[
+                    { label: "up", href: "https://uplang.dev" },
+                    { label: "upx", href: "https://upx.uplang.dev" },
+                    { label: "wrapup", href: "https://wrapup.uplang.dev", current: true }
+                ]}
+                attributionVariant={poweredVariant}
+                showAttributionArrow={poweredArrow}
+                navigate={setDemoRoute}
+            />
+        }
+
+        if item.id === "powered-by-wrapup" {
+            return <div>
+                <div className="sb-controls-row" style={{ marginBottom: "16px" }}>
+                    {["inline", "badge", "pill", "block"].map((v) => <button
+                        key={v}
+                        type="button"
+                        className={poweredVariant === v ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setPoweredVariant(v)}
+                    >{v}</button>)}
+                    <button type="button" className={poweredArrow ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setPoweredArrow((p) => !p)}>
+                        showArrow: {poweredArrow ? "true" : "false"}
+                    </button>
+                </div>
+                <PoweredByWrapup variant={poweredVariant} showArrow={poweredArrow} />
+            </div>
+        }
+
+        if item.id === "attribution-gallery" {
+            return <AttributionGallery defaultFormatId="upx-component" />
+        }
+
+        if item.id === "tabs" {
+            return <div>
+                <Tabs
+                    tabs={[
+                        { id: "overview", label: "Overview", icon: "ri-layout-line" },
+                        { id: "props", label: "Props", icon: "ri-list-settings-line" },
+                        { id: "tests", label: "Tests", icon: "ri-test-tube-line" }
+                    ]}
+                    activeId={tabDemo}
+                    onChange={setTabDemo}
+                    ariaLabel="Storyboard tabs preview"
+                />
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)" }}>
+                    Selected tab: <code>{tabDemo}</code> (try ArrowRight, ArrowLeft, Home, and End keys while focused).
+                </p>
+            </div>
+        }
+
+        if item.id === "theme-switcher" {
+            return <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                <ThemeSwitcher theme={stageTheme} toggleTheme={() => setStageTheme((t) => (t === "dark" ? "light" : "dark"))} iconStyle="line" />
+                <ThemeSwitcher theme={stageTheme} toggleTheme={() => setStageTheme((t) => (t === "dark" ? "light" : "dark"))} iconStyle="fill" />
+                <span style={{ fontSize: "13.5px", color: "var(--text-secondary)" }}>Stage theme: <code>{stageTheme}</code></span>
+            </div>
+        }
+
+        if item.id === "language-switcher" {
+            return <div style={{ minHeight: "120px", display: "flex", alignItems: "flex-start", gap: "16px" }}>
+                <LanguageSwitcher lang={langDemo} languages={[{ code: "en", label: "EN" }, { code: "ko", label: "KO" }, { code: "ja", label: "JA" }]} onSwitchLanguage={setLangDemo} />
+                <span style={{ fontSize: "13.5px", color: "var(--text-secondary)", marginTop: "8px" }}>Active locale: <code>{langDemo}</code></span>
+            </div>
+        }
+
+        if item.id === "scroll-to-top" {
+            return <div>
+                <p style={{ margin: "0 0 12px 0", fontSize: "14px", color: "var(--text-secondary)" }}>
+                    ScrollToTop renders fixed at the bottom-right corner once <code>window.scrollY</code> exceeds its threshold (default 360px). Preview of the rendered button below:
+                </p>
+                <button type="button" className="scroll-top-btn" style={{ position: "static" }} aria-label="Scroll to top preview">
+                    <i className="ri-arrow-up-line" aria-hidden="true" />
+                </button>
+                <ScrollToTop threshold={360} />
+            </div>
+        }
+
+        if item.id === "docs-layout" {
+            return <DocsLayout
+                chapters={SAMPLE_DOCS}
+                activeSlug={demoRoute.startsWith("/docs/") ? demoRoute.slice(6) : "getting-started"}
+                navigate={setDemoRoute}
+                theme={stageTheme}
+            />
+        }
+
+        if item.id === "search-modal" {
+            return <div>
+                <button type="button" className="wu-btn-primary" onClick={() => setModalOpen(true)}>
+                    <i className="ri-search-line" aria-hidden="true" />
+                    <span>Launch Live SearchModal</span>
+                </button>
+                <p style={{ margin: "12px 0 0 0", fontSize: "13.5px", color: "var(--text-secondary)" }}>
+                    Last selected route: <code>{demoRoute}</code>
+                </p>
+                <SearchModal
+                    open={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                    items={demoSearchItems}
+                    navigate={(p) => setDemoRoute(p)}
+                />
+            </div>
+        }
+
+        if item.id === "search-input" {
+            return <div style={{ maxWidth: "420px" }}>
+                <SearchInput value={searchVal} onChange={setSearchVal} placeholder="Type to test clear button..." />
+                <p style={{ margin: "10px 0 0 0", fontSize: "13px", color: "var(--text-tertiary)" }}>
+                    Current value: <code>{searchVal || "(empty)"}</code>
+                </p>
+            </div>
+        }
+
+        if item.id === "header-search" {
+            return <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                <HeaderSearch placeholder="Search articles..." onSubmitQuery={setHeaderQuery} />
+                <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>Submitted: <code>{headerQuery || "(none)"}</code></span>
+            </div>
+        }
+
+        if item.id === "table-of-contents" {
+            return <div style={{ maxWidth: "240px" }}>
+                <TableOfContents
+                    headings={[
+                        { level: 2, text: "Architecture", slug: "sb-props" },
+                        { level: 3, text: "Accessibility", slug: "sb-a11y" },
+                        { level: 2, text: "Testing Guide", slug: "sb-testing" }
+                    ]}
+                />
+            </div>
+        }
+
+        if item.id === "accordion" {
+            return <div>
+                <div className="sb-controls-row" style={{ marginBottom: "14px" }}>
+                    <button type="button" className={accMulti ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setAccMulti((p) => !p)}>
+                        allowMultiple: {accMulti ? "true" : "false"}
+                    </button>
+                </div>
+                <Accordion
+                    allowMultiple={accMulti}
+                    defaultOpenIndex={0}
+                    navigate={setDemoRoute}
+                    items={[
+                        { id: "1", icon: "ri-layout-top-2-line", title: "Canonical `DocsMegaPanel`", meta: "Standard", body: "Anchors edge-to-edge below `SiteHeader` with 160ms hover grace.", bullets: ["Matches up panel expansion", "Zero floating popover drift"] },
+                        { id: "2", icon: "ri-palette-line", title: "Adaptive Light & Dark tokens", meta: "Zero shadows", body: "Pure `#ffffff` and `#000000` monochrome contrast." }
+                    ]}
+                />
+            </div>
+        }
+
+        if item.id === "code-block" {
+            return <CodeBlock
+                title="hello.up"
+                lang="up"
+                code={'func main() {\n    const target = "wrapup"\n    print("Hello from " + target)\n}'}
+                runnable={true}
+                onExecute={async () => ({ ok: true, output: "Hello from wrapup\n", engine: "sandbox preview", elapsedMs: 2 })}
+                actionLabel="Inspect Docs"
+                onAction={() => navigate("/docs/content-components")}
+            />
+        }
+
+        if item.id === "copy-button" {
+            return <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <CopyButton text="Powered by @wrapup" showText={true} label="Copy attribution" copiedLabel="Copied!" />
+                <CopyButton text="npm install wrapup" showText={false} label="Icon only copy" />
+            </div>
+        }
+
+        if item.id === "callout" {
+            return <div>
+                <div className="sb-controls-row" style={{ marginBottom: "14px" }}>
+                    {["info", "note", "tip", "warning", "danger"].map((t) => <button
+                        key={t}
+                        type="button"
+                        className={calloutTone === t ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setCalloutTone(t)}
+                    >{t}</button>)}
+                </div>
+                <Callout
+                    tone={calloutTone}
+                    title={"Tone: " + calloutTone}
+                    body="Restrained monochrome surface with `inline code` and **strong text**."
+                    href="/docs/design-tokens"
+                    linkLabel="Design tokens"
+                    navigate={navigate}
+                />
+            </div>
+        }
+
+        if item.id === "checklist" {
+            return <Checklist
+                items={[
+                    "Compiled from `.upx` with **uptrans emit-js**",
+                    "Zero drop shadows, zero emojis, zero personal data",
+                    "Automated coverage above **95%** lines and functions"
+                ]}
+            />
+        }
+
+        if item.id === "markdown-renderer" {
+            return <MarkdownRenderer
+                blocks={[
+                    { type: "html", html: "<p>Structured blocks combine prose, code, checklists, and callouts seamlessly.</p>" },
+                    { type: "callout", tone: "tip", title: "Embedded Callout", body: "Rendered directly inside `MarkdownRenderer`." },
+                    { type: "checklist", items: ["Supports desktop footnote hover tooltips", "Supports mobile footnote modals"] },
+                    { type: "code", lang: "upx", title: "snippet.upx", code: "export func Demo() { return <div /> }" }
+                ]}
+            />
+        }
+
+        if item.id === "image-lightbox" {
+            return <div>
+                <button type="button" className="wu-btn-secondary" onClick={() => setLightboxOpen(true)}>
+                    <i className="ri-zoom-in-line" aria-hidden="true" />
+                    <span>Open ImageLightbox</span>
+                </button>
+                <ImageLightbox
+                    item={lightboxOpen ? { src: "/favicon.svg", alt: "wrapup mark", caption: "Press Escape or click backdrop to close." } : null}
+                    onClose={() => setLightboxOpen(false)}
+                />
+            </div>
+        }
+
+        if item.id === "theme-asset" {
+            return <div style={{ maxWidth: "120px" }}>
+                <ThemeAsset lightSrc="/favicon.svg" darkSrc="/favicon.svg" alt="wrapup theme-aware mark" />
+            </div>
+        }
+
+        if item.id === "ascii-hero-canvas" {
+            return <div style={{ position: "relative", height: "180px", overflow: "hidden", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)" }}>
+                <AsciiHeroCanvas theme={stageTheme} cellSize={22} />
+                <div style={{ position: "relative", zIndex: 2, padding: "20px", fontFamily: "var(--font-mono)", fontSize: "13px" }}>
+                    Move pointer over this frame to inspect reactive monochrome ASCII density.
+                </div>
+            </div>
+        }
+
+        if item.id === "animated-roles" {
+            return <div style={{ fontSize: "24px", fontWeight: 700 }}>
+                Built for <AnimatedRoles roles={["up portals.", "documentation sites.", "personal blogs."]} initialRestInterval={1400} displayInterval={1600} />
+            </div>
+        }
+
+        if item.id === "showcase-marquee" {
+            return <ShowcaseMarquee
+                projects={DEMO_PROJECTS}
+                theme={stageTheme}
+                eyebrow="Interactive Preview"
+                title="Ecosystem Gallery"
+                lead="Drag cards horizontally or use controls to slide."
+            />
+        }
+
+        if item.id === "termrec-player" {
+            return <TermrecPlayer
+                cast={SAMPLE_CAST}
+                mountPlayer={mountTermrecPlayer}
+                title="wrapup-coverage"
+                themeOverride={stageTheme}
+            />
+        }
+
+        // Utilities interactive sandbox
+        return <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <label style={{ fontSize: "13px", fontFamily: "var(--font-mono)" }}>Pattern seed:</label>
+                <div style={{ maxWidth: "240px", flex: 1 }}>
+                    <SearchInput value={patternSeed} onChange={setPatternSeed} placeholder="Enter seed..." />
+                </div>
+            </div>
+            <div className="wu-pattern-swatch" style={{ backgroundImage: generatePattern(stageTheme, patternSeed) }} />
+            <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
+                <strong>renderInline:</strong> {renderInline("Compile `.upx` with **uptrans** or read [Docs](/docs/getting-started).", navigate)}
+            </div>
+            <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
+                <strong>renderSuperscriptText:</strong> {renderSuperscriptText("Flat monochrome tokens (^v0.1) with zero drop shadows ^(strict).")}
+            </div>
+        </div>
+    }
+
+    return <div className="sb-shell">
+        <aside className="sb-sidebar" aria-label="Storyboard component catalog">
+            <div style={{ marginBottom: "16px" }}>
+                <SearchInput value={filter} onChange={setFilter} placeholder="Filter components..." />
+            </div>
+            {STORYBOARD_GROUPS.map((grp) => {
+                const items = filteredItems.filter((it) => it.group === grp)
+                if items.length === 0 { return null }
+                return <div key={grp} className="docs-group">
+                    <p className="docs-group-label">{grp}</p>
+                    {items.map((it) => <button
+                        key={it.id}
+                        type="button"
+                        className={it.id === item.id ? "docs-nav-btn is-active" : "docs-nav-btn"}
+                        onClick={() => navigate("/storyboard/" + it.id)}
+                    >{it.name}</button>)}
+                </div>
+            })}
+        </aside>
+
+        <div className="sb-main">
+            <div className="sb-header-row">
+                <div>
+                    <p className="section-eyebrow">{item.group}</p>
+                    <h1 className="sb-title">{item.name}</h1>
+                    <p style={{ margin: 0, fontSize: "15px", color: "var(--text-secondary)", maxWidth: "68ch", lineHeight: 1.65 }}>
+                        {item.summary}
+                    </p>
+                </div>
+                <span className="sb-badge">
+                    <i className="ri-shield-check-line" aria-hidden="true" />
+                    <span>{item.coverage}</span>
+                </span>
+            </div>
+
+            <div>
+                <div className="sb-toolbar">
+                    <div className="sb-toolbar-group" role="group" aria-label="Viewport size">
+                        {["desktop", "tablet", "mobile"].map((vp) => <button
+                            key={vp}
+                            type="button"
+                            className={viewport === vp ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                            onClick={() => setViewport(vp)}
+                        >{vp}</button>)}
+                    </div>
+                    <div className="sb-toolbar-group" role="group" aria-label="Stage theme">
+                        <button
+                            type="button"
+                            className={stageTheme === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                            onClick={() => setStageTheme("light")}
+                        >Light</button>
+                        <button
+                            type="button"
+                            className={stageTheme === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                            onClick={() => setStageTheme("dark")}
+                        >Dark</button>
+                    </div>
+                </div>
+                <div className="sb-stage-outer">
+                    <div className={stageCls} style={{ width: stageWidth, maxWidth: "100%" }}>
+                        {renderLiveStage()}
+                    </div>
+                </div>
+            </div>
+
+            <section>
+                <h2 className="sb-panel-heading">Usage Example (.upx)</h2>
+                <CodeBlock title={item.name + ".upx"} lang="upx" code={item.code} />
+            </section>
+
+            <section id="sb-props">
+                <h2 className="sb-panel-heading">Props & API Contract</h2>
+                <div style={{ overflowX: "auto" }}>
+                    <table className="docs-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {item.props.map((pr) => <tr key={pr.name}>
+                                <td><code className="inline-code">{pr.name}</code></td>
+                                <td><code className="inline-code">{pr.type}</code></td>
+                                <td><code className="inline-code">{pr.def}</code></td>
+                                <td>{pr.desc}</td>
+                            </tr>)}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sb-a11y">
+                <h2 className="sb-panel-heading">Accessibility & Keyboard Contract</h2>
+                <Checklist items={item.a11y} />
+            </section>
+
+            <section id="sb-testing">
+                <h2 className="sb-panel-heading">Component Testing Guide</h2>
+                <Checklist items={item.testingGuide} />
+            </section>
+        </div>
+    </div>
+}

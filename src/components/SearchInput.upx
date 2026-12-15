@@ -1,0 +1,31 @@
+// Inline filterable search input with clear button.
+
+export func SearchInput({ value, onChange, placeholder, ariaLabel, className }) {
+    const hasValue = Boolean(value && value.length > 0)
+    const wrapCls = className ? ("search-input-wrap " + className) : "search-input-wrap"
+
+    return <div className={wrapCls}>
+        <input
+            type="text"
+            className="search-input-field"
+            value={value || ""}
+            onChange={(e) => { if onChange { onChange(e.target.value) } }}
+            placeholder={placeholder || "Search..."}
+            aria-label={ariaLabel || placeholder || "Search"}
+        />
+        {hasValue ? (
+            <button
+                type="button"
+                className="search-input-clear"
+                onClick={() => { if onChange { onChange("") } }}
+                aria-label="Clear search"
+            >
+                <i className="ri-close-line" aria-hidden="true" />
+            </button>
+        ) : (
+            <span className="search-input-icon" aria-hidden="true">
+                <i className="ri-search-line" />
+            </span>
+        )}
+    </div>
+}

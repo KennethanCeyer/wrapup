@@ -1,0 +1,214 @@
+/* wrapup Design System Tokens
+ * Flat, monochrome minimalist palette with adaptive Light (#ffffff) and Dark (#000000) themes.
+ * Zero drop shadows. 4px spatial rhythm. Gilroy / Plus Jakarta Sans + Pretendard + Roboto Mono.
+ */
+
+:root {
+  --font-sans: "Gilroy", "Plus Jakarta Sans", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --gutter-x: 16px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-input: 16px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --header-height: 64px;
+  --max-width: 1200px;
+
+  /* Light theme defaults */
+  --bg-canvas: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-elevated: #f4f4f5;
+  --bg-active: #e4e4e7;
+  --bg-code: #fafafa;
+
+  --text-primary: #101216;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+
+  --border-subtle: #eaeaea;
+  --border-strong: #d4d4d8;
+  --border-focus: #101216;
+
+  --accent: #101216;
+  --accent-soft: rgba(16, 18, 22, 0.06);
+  --accent-contrast: #ffffff;
+
+  --status-success: #27272a;
+  --status-success-soft: rgba(16, 18, 22, 0.06);
+  --status-warning: #3f3f46;
+  --status-warning-soft: rgba(16, 18, 22, 0.07);
+  --status-danger: #991b1b;
+  --status-danger-soft: rgba(153, 27, 27, 0.06);
+
+  --tok-cmt: #71717a;
+  --tok-kw: #101216;
+  --tok-type: #3f3f46;
+  --tok-str: #52525b;
+  --tok-num: #101216;
+  --tok-fn: #18181b;
+  --tok-ann: #52525b;
+
+  --pattern-rgb: 16, 18, 22;
+  --invert-if-dark: none;
+
+  /* Compatibility aliases across up ecosystem and personal themes */
+  --bg: var(--bg-canvas);
+  --fg: var(--text-primary);
+  --fg-muted: var(--text-secondary);
+  --border: var(--border-subtle);
+  --color-body: var(--bg-canvas);
+  --color-text: var(--text-primary);
+  --color-background: var(--bg-subtle);
+  --color-border: var(--border-subtle);
+  --color-border-weak: rgba(16, 18, 22, 0.08);
+  --color-primary: var(--accent);
+  --color-inline-bg: var(--bg-elevated);
+  --color-inline-text: var(--text-primary);
+  --code-block-bg: var(--bg-code);
+  --code-block-fg: var(--text-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-canvas: #000000;
+    --bg-subtle: #111111;
+    --bg-elevated: #1a1a1a;
+    --bg-active: #27272a;
+    --bg-code: #0c0c0d;
+
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1aa;
+    --text-tertiary: #71717a;
+
+    --border-subtle: #262626;
+    --border-strong: #3f3f46;
+    --border-focus: #ffffff;
+
+    --accent: #ffffff;
+    --accent-soft: rgba(255, 255, 255, 0.08);
+    --accent-contrast: #000000;
+
+    --status-success: #e4e4e7;
+    --status-success-soft: rgba(255, 255, 255, 0.08);
+    --status-warning: #d4d4d8;
+    --status-warning-soft: rgba(255, 255, 255, 0.1);
+    --status-danger: #e5a0a0;
+    --status-danger-soft: rgba(229, 160, 160, 0.09);
+
+    --tok-cmt: #71717a;
+    --tok-kw: #ffffff;
+    --tok-type: #d4d4d8;
+    --tok-str: #a1a1aa;
+    --tok-num: #e4e4e7;
+    --tok-fn: #f4f4f5;
+    --tok-ann: #a1a1aa;
+
+    --pattern-rgb: 255, 255, 255;
+    --invert-if-dark: invert(1);
+    --color-border-weak: rgba(255, 255, 255, 0.12);
+  }
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-elevated: #f4f4f5;
+  --bg-active: #e4e4e7;
+  --bg-code: #fafafa;
+
+  --text-primary: #101216;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+
+  --border-subtle: #eaeaea;
+  --border-strong: #d4d4d8;
+  --border-focus: #101216;
+
+  --accent: #101216;
+  --accent-soft: rgba(16, 18, 22, 0.06);
+  --accent-contrast: #ffffff;
+
+  --status-success: #27272a;
+  --status-success-soft: rgba(16, 18, 22, 0.06);
+  --status-warning: #3f3f46;
+  --status-warning-soft: rgba(16, 18, 22, 0.07);
+  --status-danger: #991b1b;
+  --status-danger-soft: rgba(153, 27, 27, 0.06);
+
+  --tok-cmt: #71717a;
+  --tok-kw: #101216;
+  --tok-type: #3f3f46;
+  --tok-str: #52525b;
+  --tok-num: #101216;
+  --tok-fn: #18181b;
+  --tok-ann: #52525b;
+
+  --pattern-rgb: 16, 18, 22;
+  --invert-if-dark: none;
+  --color-border-weak: rgba(16, 18, 22, 0.08);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-subtle: #111111;
+  --bg-elevated: #1a1a1a;
+  --bg-active: #27272a;
+  --bg-code: #0c0c0d;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+
+  --border-subtle: #262626;
+  --border-strong: #3f3f46;
+  --border-focus: #ffffff;
+
+  --accent: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-contrast: #000000;
+
+  --status-success: #e4e4e7;
+  --status-success-soft: rgba(255, 255, 255, 0.08);
+  --status-warning: #d4d4d8;
+  --status-warning-soft: rgba(255, 255, 255, 0.1);
+  --status-danger: #e5a0a0;
+  --status-danger-soft: rgba(229, 160, 160, 0.09);
+
+  --tok-cmt: #71717a;
+  --tok-kw: #ffffff;
+  --tok-type: #d4d4d8;
+  --tok-str: #a1a1aa;
+  --tok-num: #e4e4e7;
+  --tok-fn: #f4f4f5;
+  --tok-ann: #a1a1aa;
+
+  --pattern-rgb: 255, 255, 255;
+  --invert-if-dark: invert(1);
+  --color-border-weak: rgba(255, 255, 255, 0.12);
+}

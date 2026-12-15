@@ -1,0 +1,124 @@
+// Canonical full-width header-anchored Docs expansion panel (up standard).
+
+export func buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks) {
+    const base = docsBasePath || "/docs"
+    const list = chapters || []
+    const grpList = groups && groups.length > 0 ? groups : []
+
+    if grpList.length === 0 {
+        const seen = {}
+        for (let i = 0; i < list.length; i = i + 1) {
+            const g = list[i].group || "Documentation"
+            if !seen[g] {
+                seen[g] = true
+                grpList.push(g)
+            }
+        }
+    }
+
+    const columns = []
+    for (let i = 0; i < grpList.length; i = i + 1) {
+        const grp = grpList[i]
+        const items = list
+            .filter((ch) => (ch.group || "Documentation") === grp)
+            .map((ch) => ({
+                slug: ch.slug,
+                title: ch.title,
+                subtitle: ch.subtitle || ch.shortDesc || "",
+                href: ch.href || (base + "/" + ch.slug),
+                external: Boolean(ch.external)
+            }))
+        if items.length > 0 {
+            columns.push({
+                heading: grp,
+                wide: i === 0 && items.length >= 4 && grpList.length >= 2,
+                items: items
+            })
+        }
+    }
+
+    if extraLinks && extraLinks.length > 0 && columns.length > 0 {
+        const lastCol = columns[columns.length - 1]
+        for (let i = 0; i < extraLinks.length; i = i + 1) {
+            lastCol.items.push(extraLinks[i])
+        }
+    }
+
+    return columns
+}
+
+export func DocsMegaPanel({
+    open,
+    columns,
+    activeSlug,
+    activeRoute,
+    onSelect,
+    onMouseEnter,
+    onMouseLeave,
+    onFocus,
+    onBlur,
+    ariaLabel
+}) {
+    if !open || !columns || columns.length === 0 { return null }
+
+    let innerCls = "docs-mega-inner"
+    if columns.length === 1 {
+        innerCls = "docs-mega-inner cols-1"
+    } else if columns.length === 2 {
+        innerCls = "docs-mega-inner cols-2"
+    } else if !columns[0].wide {
+        innerCls = "docs-mega-inner cols-3-even"
+    }
+
+    return <div
+        className="docs-mega-panel"
+        role="region"
+        aria-label={ariaLabel || "Documentation menu"}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onFocus={onFocus}
+        onBlur={onBlur}
+    >
+        <div className={innerCls}>
+            {columns.map((col, colIdx) => {
+                const isWide = Boolean(col.wide)
+                const colCls = isWide ? "docs-mega-col docs-mega-col-wide" : "docs-mega-col"
+                const listCls = isWide ? "docs-mega-syntax-grid" : "docs-mega-list"
+                return <div key={col.heading || ("col-" + colIdx)} className={colCls}>
+                    {col.heading && <p className="docs-mega-heading">{col.heading}</p>}
+                    <div className={listCls}>
+                        {(col.items || []).map((item, itemIdx) => {
+                            const isActive = (activeSlug && item.slug && activeSlug === item.slug) || (activeRoute && item.href && activeRoute === item.href)
+                            const linkCls = isActive ? "docs-mega-link is-active" : "docs-mega-link"
+                            if item.external {
+                                return <a
+                                    key={item.slug || item.href || ("item-" + itemIdx)}
+                                    href={item.href}
+                                    className={linkCls}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <span className="docs-mega-title">{item.title}</span>
+                                    {item.subtitle && <span className="docs-mega-sub">{item.subtitle}</span>}
+                                </a>
+                            }
+                            return <a
+                                key={item.slug || item.href || ("item-" + itemIdx)}
+                                href={item.href}
+                                className={linkCls}
+                                onClick={(e) => {
+                                    if onSelect {
+                                        onSelect(e, item.href)
+                                    }
+                                }}
+                            >
+                                <span className="docs-mega-title">{item.title}</span>
+                                {item.subtitle && <span className="docs-mega-sub">{item.subtitle}</span>}
+                            </a>
+                        })}
+                    </div>
+                </div>
+            })}
+        </div>
+    </div>
+}

@@ -1,0 +1,28 @@
+// Official Powered by @wrapup footer attribution component.
+import { WRAPUP_ATTRIBUTION_HANDLE, WRAPUP_ATTRIBUTION_PREFIX, WRAPUP_ATTRIBUTION_URL } from '../utils/attribution.upx'
+
+export func PoweredByWrapup({ variant, showArrow, href, className, prefix, handle }) {
+    const mode = variant || "inline"
+    const targetHref = href || WRAPUP_ATTRIBUTION_URL
+    const labelPrefix = prefix != null ? prefix : WRAPUP_ATTRIBUTION_PREFIX
+    const labelHandle = handle != null ? handle : WRAPUP_ATTRIBUTION_HANDLE
+
+    let cls = "wu-powered-by"
+    if mode === "badge" { cls = "wu-powered-by wu-powered-by-badge" }
+    else if mode === "pill" { cls = "wu-powered-by wu-powered-by-pill" }
+    else if mode === "block" { cls = "wu-powered-by wu-powered-by-block" }
+    if className { cls = cls + " " + className }
+
+    return <a
+        href={targetHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cls}
+        aria-label={labelPrefix + " " + labelHandle}
+    >
+        <span>
+            {labelPrefix}{" "}<strong>{labelHandle}</strong>
+        </span>
+        {showArrow && <i className="ri-arrow-right-up-line" aria-hidden="true" />}
+    </a>
+}

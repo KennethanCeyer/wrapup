@@ -1,0 +1,21 @@
+// Accessible Light/Dark theme toggle button.
+
+export func ThemeSwitcher({ theme, toggleTheme, iconStyle, className, ariaLabel }) {
+    const isDark = theme === "dark"
+    const filled = iconStyle === "fill"
+    const iconCls = isDark
+        ? (filled ? "ri-sun-fill" : "ri-sun-line")
+        : (filled ? "ri-moon-fill" : "ri-moon-line")
+    const cls = className || "theme-switcher-btn"
+    const label = ariaLabel || (isDark ? "Switch to light theme" : "Switch to dark theme")
+
+    return <button
+        type="button"
+        className={cls}
+        onClick={toggleTheme}
+        aria-label={label}
+        title={isDark ? "Light mode" : "Dark mode"}
+    >
+        <i className={iconCls} aria-hidden="true" />
+    </button>
+}

@@ -1,0 +1,46 @@
+// Flat monochrome underline Tabs with ARIA roles and keyboard arrow navigation.
+
+export func Tabs({ tabs, activeId, onChange, ariaLabel, className }) {
+    const list = tabs || []
+    if list.length === 0 { return null }
+
+    const currentId = activeId != null ? activeId : list[0].id
+
+    const handleKeyDown = (e, idx) => {
+        if !onChange || list.length <= 1 { return }
+        if e.key === "ArrowRight" {
+            e.preventDefault()
+            onChange(list[(idx + 1) % list.length].id)
+        } else if e.key === "ArrowLeft" {
+            e.preventDefault()
+            onChange(list[(idx - 1 + list.length) % list.length].id)
+        } else if e.key === "Home" {
+            e.preventDefault()
+            onChange(list[0].id)
+        } else if e.key === "End" {
+            e.preventDefault()
+            onChange(list[list.length - 1].id)
+        }
+    }
+
+    const barCls = className ? ("wu-tabs-bar tab-strip " + className) : "wu-tabs-bar tab-strip"
+
+    return <div className={barCls} role="tablist" aria-label={ariaLabel || "Tabs"}>
+        {list.map((tab, idx) => {
+            const isActive = tab.id === currentId
+            return <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+                className={isActive ? "wu-tab-btn tab-btn is-active" : "wu-tab-btn tab-btn"}
+                onClick={() => { if onChange { onChange(tab.id) } }}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+            >
+                {tab.icon && <i className={tab.icon} aria-hidden="true" />}
+                <span>{tab.label}</span>
+            </button>
+        })}
+    </div>
+}

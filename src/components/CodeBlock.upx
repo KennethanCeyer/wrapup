@@ -1,0 +1,116 @@
+// Syntax-highlighted CodeBlock with Copy button, optional async execution, and inline output pane.
+import { useEffect, useRef, useState } from 'react'
+import { CopyButton } from './CopyButton.upx'
+import { highlightLine } from '../utils/syntax.upx'
+
+export func CodeBlock({
+    code,
+    title,
+    lang,
+    runnable,
+    onExecute,
+    actionLabel,
+    onAction,
+    className
+}) {
+    const [running, setRunning] = useState(false)
+    const [runResult, setRunResult] = useState(null)
+    const runSeqRef = useRef(0)
+
+    const source = String(code == null ? "" : code)
+    const lines = source.split("\n")
+    const resolvedLang = lang || "up"
+
+    useEffect(() => {
+        runSeqRef.current = runSeqRef.current + 1
+        setRunning(false)
+        setRunResult(null)
+    }, [source])
+
+    const handleRun = async () => {
+        if running || !onExecute { return }
+        const seq = runSeqRef.current + 1
+        runSeqRef.current = seq
+        setRunning(true)
+        try {
+            const res = await onExecute(source)
+            if runSeqRef.current !== seq { return }
+            setRunResult(res)
+        } catch (err) {
+            if runSeqRef.current !== seq { return }
+            setRunResult({
+                ok: false,
+                output: "",
+                error: String(err && err.message ? err.message : err),
+                engine: "runtime",
+                elapsedMs: 0
+            })
+        }
+        setRunning(false)
+    }
+
+    const blockCls = className ? ("code-block " + className) : "code-block"
+    const isShell = resolvedLang === "bash" || resolvedLang === "sh" || resolvedLang === "shell"
+
+    return <div className={blockCls}>
+        <div className="code-header">
+            <span className="code-title">
+                <i className={isShell ? "ri-terminal-line" : "ri-file-code-line"} aria-hidden="true" />
+                <span>{title || resolvedLang}</span>
+            </span>
+            <div className="code-actions">
+                {runnable && onExecute && <button
+                    type="button"
+                    className="code-action-btn code-run-btn"
+                    onClick={handleRun}
+                    disabled={running}
+                >
+                    <i className={running ? "ri-loader-4-line" : "ri-play-fill"} aria-hidden="true" />
+                    <span>{running ? "Running..." : "Run"}</span>
+                </button>}
+                {actionLabel && onAction && <button
+                    type="button"
+                    className="code-action-btn"
+                    onClick={() => onAction(source)}
+                >
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                    <span>{actionLabel}</span>
+                </button>}
+                <CopyButton text={source} className="code-action-btn" showText={true} label="Copy" copiedLabel="Copied" />
+            </div>
+        </div>
+        <pre className="code-pre">
+            <code>{lines.map((ln, idx) => <span key={idx}>{highlightLine(ln, resolvedLang, idx)}{idx < lines.length - 1 ? "\n" : ""}</span>)}</code>
+        </pre>
+        {runResult != null && <div className="code-output" role="region" aria-label="Execution output">
+            <div className="code-output-bar">
+                <div className="code-output-meta">
+                    <i className={runResult.ok ? "ri-terminal-line" : "ri-error-warning-line"} aria-hidden="true" />
+                    <span>{runResult.ok ? "Output" : "Error"}</span>
+                    <span className="code-output-time tnum">
+                        {(runResult.engine || "runtime") + " | " + (runResult.elapsedMs || 0) + " ms"}
+                    </span>
+                </div>
+                <div className="code-actions">
+                    {onAction && <button type="button" className="code-action-btn" onClick={() => onAction(source)}>
+                        <i className="ri-external-link-line" aria-hidden="true" />
+                        <span>{actionLabel || "Open"}</span>
+                    </button>}
+                    <button
+                        type="button"
+                        className="code-action-btn"
+                        onClick={() => setRunResult(null)}
+                        aria-label="Clear output"
+                    >
+                        <i className="ri-close-line" aria-hidden="true" />
+                        <span>Clear</span>
+                    </button>
+                </div>
+            </div>
+            <pre className="code-output-pre">
+                {runResult.output}
+                {!runResult.ok && <div className="pg-error">{runResult.output ? "\n" : ""}Error: {runResult.error}</div>}
+            </pre>
+        </div>}
+    </div>
+}

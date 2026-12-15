@@ -1,0 +1,218 @@
+// Opposite-theme counter-scrolling interactive ShowcaseMarquee with drag and button controls.
+import { useRef, useState } from 'react'
+
+const STEP_PX = 404
+const MAX_OFFSET = STEP_PX * 3
+
+func ShowcaseCard({ proj, theme, suppressClickRef }) {
+    const imgSrc = theme === "dark" ? proj.thumbLight : proj.thumbDark
+
+    const handleClick = (e) => {
+        if suppressClickRef.current {
+            e.preventDefault()
+        }
+    }
+
+    return <a
+        href={proj.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="showcase-spotlight-card"
+        onClick={handleClick}
+        draggable={false}
+    >
+        <div className="showcase-spotlight-media">
+            <img
+                src={imgSrc}
+                alt={proj.alt || proj.name}
+                className="showcase-spotlight-img"
+                loading="eager"
+                decoding="async"
+                width="640"
+                height="400"
+                draggable={false}
+            />
+        </div>
+        <div className="showcase-spotlight-scrim" aria-hidden="true" />
+        <div className="showcase-spotlight-content">
+            <div className="showcase-spotlight-tags">
+                {(proj.platforms || []).map((pl) => <span key={pl} className="showcase-pill">{pl}</span>)}
+                {proj.category && <span className="showcase-pill is-cat">{proj.category}</span>}
+            </div>
+            <div className="showcase-spotlight-title-row">
+                <h3 className="showcase-spotlight-title">{proj.name}</h3>
+                <span className="showcase-spotlight-arrow" aria-hidden="true">
+                    <i className="ri-arrow-right-up-line" />
+                </span>
+            </div>
+            {proj.summary && <p className="showcase-spotlight-desc">{proj.summary}</p>}
+        </div>
+    </a>
+}
+
+export func ShowcaseMarquee({
+    projects,
+    theme,
+    id,
+    eyebrow,
+    title,
+    lead,
+    hint,
+    className
+}) {
+    const [paused, setPaused] = useState(false)
+    const [offsetTop, setOffsetTop] = useState(0)
+    const [offsetBottom, setOffsetBottom] = useState(0)
+    const [dragging, setDragging] = useState(false)
+    const dragRef = useRef({ active: false, startX: 0, baseTop: 0, baseBottom: 0, moved: false })
+    const suppressClickRef = useRef(false)
+
+    const list = projects || []
+    if list.length === 0 { return null }
+
+    const mid = Math.ceil(list.length / 2)
+    const rowTop = list.slice(0, mid)
+    const rowBottom = list.length > 1 ? list.slice(mid) : []
+
+    const clampOffset = (val) => {
+        if val > MAX_OFFSET { return MAX_OFFSET }
+        if val < -MAX_OFFSET { return -MAX_OFFSET }
+        return val
+    }
+
+    const slidePrev = () => {
+        setOffsetTop((prev) => clampOffset(prev + STEP_PX))
+        setOffsetBottom((prev) => clampOffset(prev - STEP_PX))
+    }
+
+    const slideNext = () => {
+        setOffsetTop((prev) => clampOffset(prev - STEP_PX))
+        setOffsetBottom((prev) => clampOffset(prev + STEP_PX))
+    }
+
+    const onPointerDown = (e) => {
+        if e.button !== 0 { return }
+        dragRef.current = {
+            active: true,
+            startX: e.clientX,
+            baseTop: offsetTop,
+            baseBottom: offsetBottom,
+            moved: false
+        }
+        suppressClickRef.current = false
+        setDragging(true)
+    }
+
+    const onPointerMove = (e) => {
+        if !dragRef.current.active { return }
+        const dx = e.clientX - dragRef.current.startX
+        if Math.abs(dx) > 6 {
+            dragRef.current.moved = true
+            suppressClickRef.current = true
+        }
+        setOffsetTop(clampOffset(dragRef.current.baseTop + dx))
+        setOffsetBottom(clampOffset(dragRef.current.baseBottom - dx * 0.7))
+    }
+
+    const endDrag = () => {
+        if !dragRef.current.active { return }
+        dragRef.current.active = false
+        setDragging(false)
+        if suppressClickRef.current {
+            setTimeout(() => { suppressClickRef.current = false }, 80)
+        }
+    }
+
+    const stageCls = [
+        "showcase-marquee-stage",
+        paused ? "is-paused" : "",
+        dragging ? "is-dragging" : ""
+    ].filter(Boolean).join(" ")
+
+    const sectionCls = className ? ("section showcase-section " + className) : "section showcase-section"
+
+    return <section id={id || "showcase"} className={sectionCls}>
+        <div className="container">
+            <div className="showcase-head">
+                <div>
+                    {eyebrow && <p className="section-eyebrow">{eyebrow}</p>}
+                    {title && <h2 className="section-title">{title}</h2>}
+                    {lead && <p className="section-lead">{lead}</p>}
+                </div>
+                <div className="showcase-controls" aria-label="Showcase slider controls">
+                    <button
+                        type="button"
+                        className="showcase-ctrl-btn"
+                        onClick={slidePrev}
+                        aria-label="Slide showcase left"
+                        title="Previous"
+                    >
+                        <i className="ri-arrow-left-s-line" aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        className="showcase-ctrl-btn showcase-ctrl-toggle"
+                        onClick={() => setPaused((p) => !p)}
+                        aria-pressed={paused}
+                        aria-label={paused ? "Resume showcase motion" : "Pause showcase motion"}
+                    >
+                        <i className={paused ? "ri-play-fill" : "ri-pause-fill"} aria-hidden="true" />
+                        <span>{paused ? "Play" : "Pause"}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className="showcase-ctrl-btn"
+                        onClick={slideNext}
+                        aria-label="Slide showcase right"
+                        title="Next"
+                    >
+                        <i className="ri-arrow-right-s-line" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div
+            className={stageCls}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerLeave={endDrag}
+            onPointerCancel={endDrag}
+            aria-label="Interactive showcase gallery"
+        >
+            <div className="showcase-marquee-row showcase-marquee-row-fwd">
+                <div className="showcase-marquee-offset" style={{ transform: "translate3d(" + offsetTop + "px, 0, 0)" }}>
+                    <div className="showcase-marquee-track">
+                        <div className="showcase-marquee-group">
+                            {rowTop.map((proj) => <ShowcaseCard key={"t1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                        </div>
+                        <div className="showcase-marquee-group" aria-hidden="true">
+                            {rowTop.map((proj) => <ShowcaseCard key={"t2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {rowBottom.length > 0 && <div className="showcase-marquee-row showcase-marquee-row-rev">
+                <div className="showcase-marquee-offset" style={{ transform: "translate3d(" + offsetBottom + "px, 0, 0)" }}>
+                    <div className="showcase-marquee-track">
+                        <div className="showcase-marquee-group">
+                            {rowBottom.map((proj) => <ShowcaseCard key={"b1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                        </div>
+                        <div className="showcase-marquee-group" aria-hidden="true">
+                            {rowBottom.map((proj) => <ShowcaseCard key={"b2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                        </div>
+                    </div>
+                </div>
+            </div>}
+        </div>
+
+        {hint !== false && <div className="container">
+            <p className="showcase-hint">
+                <i className="ri-drag-move-2-line" aria-hidden="true" />
+                <span>{hint || "Hover to inspect, drag or use arrows to slide. Click any item to open."}</span>
+            </p>
+        </div>}
+    </section>
+}

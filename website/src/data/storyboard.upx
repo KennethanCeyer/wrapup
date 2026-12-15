@@ -1,0 +1,586 @@
+// Exhaustive Storyboard catalog for all 26 components and 8 utilities in wrapup.
+// Zero omissions: every item includes description, props table, keyboard/a11y spec, test guide, and copyable code.
+
+export const STORYBOARD_GROUPS = [
+    "Navigation & Shell",
+    "Docs & Search",
+    "Content & Controls",
+    "Media & Motion",
+    "Utilities"
+]
+
+export const STORYBOARD_ITEMS = [
+    {
+        id: "site-header",
+        name: "SiteHeader",
+        group: "Navigation & Shell",
+        summary: "Sticky top bar with canonical up-style full-width DocsMegaPanel, scroll auto-hide, Cmd/Ctrl+K search trigger, theme/language switchers, and mobile drawer.",
+        coverage: "99.7% lines / 100% funcs",
+        props: [
+            { name: "brand", type: "{ name, badge, href, logoNode, logoSrc, logoHeight, ariaLabel }", def: "{ name: 'wrapup', href: '/' }", desc: "Brand link configuration supporting either an inline SVG React node or an image URL." },
+            { name: "navItems", type: "SiteNavItem[]", def: "[]", desc: "Top-level navigation links. Set isDocs: true on the Docs item to attach the canonical full-width DocsMegaPanel." },
+            { name: "docsChapters", type: "DocChapter[]", def: "undefined", desc: "Chapters auto-grouped into DocsMegaPanel columns and rendered inside the mobile drawer." },
+            { name: "docsGroups", type: "string[]", def: "auto", desc: "Explicit column ordering for DocsMegaPanel groups." },
+            { name: "docsColumns", type: "DocsMegaColumn[]", def: "auto", desc: "Manual column definition overriding auto-grouping from docsChapters." },
+            { name: "extraDocsLinks", type: "DocsMegaItem[]", def: "undefined", desc: "Optional quick links appended to the final column of DocsMegaPanel (e.g., API Reference, Playground)." },
+            { name: "route / navigate", type: "string / (path) => void", def: "'/'", desc: "Active route string for link highlighting and SPA navigation callback." },
+            { name: "theme / toggleTheme", type: "'light'|'dark' / () => void", def: "undefined", desc: "Current theme and toggle callback wired to ThemeSwitcher." },
+            { name: "onOpenSearch", type: "() => void", def: "undefined", desc: "Renders the Cmd K / Ctrl K search button when provided." },
+            { name: "repoUrl", type: "string", def: "undefined", desc: "Optional GitHub repository icon shortcut." },
+            { name: "lang / languages / onSwitchLanguage", type: "string / string[] / fn", def: "undefined", desc: "Renders an integrated LanguageSwitcher when onSwitchLanguage is provided." },
+            { name: "autoHide", type: "boolean", def: "true", desc: "Hides the header when scrolling down past 80px unless DocsMegaPanel is open." }
+        ],
+        a11y: [
+            "Docs link exposes aria-expanded and aria-haspopup=\"true\" and opens DocsMegaPanel on pointer enter or keyboard focus.",
+            "Focus moving between the Docs trigger and links inside DocsMegaPanel stays open; tabbing outside closes after 160ms.",
+            "Escape closes both DocsMegaPanel and the full-screen mobile drawer immediately.",
+            "Mobile drawer uses role=\"dialog\" and aria-modal=\"true\" with 44px minimum touch rows."
+        ],
+        testingGuide: [
+            "Verify hovering .nav-docs-trigger mounts .docs-mega-panel directly inside <header> (edge-to-edge full width, never a floating popover).",
+            "Verify hovering a sibling link closes .docs-mega-panel immediately.",
+            "Verify scrolling down > 80px applies .is-hidden ONLY when docsOpen is false.",
+            "Verify clicking a chapter link inside .docs-mega-panel invokes navigate and closes the panel.",
+            "Verify Escape and 160ms mouseleave timer dismiss the panel cleanly without leaking timers on unmount."
+        ],
+        code: "import { SiteHeader } from 'wrapup'\n\n<SiteHeader\n    brand={{ name: \"wrapup\", badge: \"v0.1\", href: \"/\" }}\n    navItems={[\n        { label: \"Docs\", href: \"/docs\", isDocs: true },\n        { label: \"Storyboard\", href: \"/storyboard\" }\n    ]}\n    docsChapters={CHAPTERS}\n    route={route}\n    navigate={navigate}\n    theme={theme}\n    toggleTheme={toggleTheme}\n    onOpenSearch={() => setSearchOpen(true)}\n/>"
+    },
+    {
+        id: "docs-mega-panel",
+        name: "DocsMegaPanel",
+        group: "Navigation & Shell",
+        summary: "Standalone canonical full-width header-anchored documentation expansion panel matching the exact up specification.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "open", type: "boolean", def: "false", desc: "Controls visibility. Returns null when false or when columns is empty." },
+            { name: "columns", type: "DocsMegaColumn[]", def: "[]", desc: "Array of { heading, wide, items } columns. Use buildDocsMegaColumns() to generate automatically." },
+            { name: "activeSlug / activeRoute", type: "string", def: "undefined", desc: "Highlights the currently active chapter with .is-active." },
+            { name: "onSelect", type: "(event, href) => void", def: "undefined", desc: "Intercepts internal link clicks for client-side routing." },
+            { name: "onMouseEnter / onMouseLeave / onFocus / onBlur", type: "EventHandler", def: "undefined", desc: "Coordinates open/close state with parent SiteHeader." }
+        ],
+        a11y: [
+            "Uses role=\"region\" with descriptive aria-label.",
+            "External items automatically attach target=\"_blank\" and rel=\"noopener noreferrer\"."
+        ],
+        testingGuide: [
+            "Assert 1-column (.cols-1), 2-column (.cols-2), 3-even (.cols-3-even), and 3-wide (.docs-mega-inner) layouts render the expected CSS modifiers.",
+            "Assert activeSlug and activeRoute both apply .is-active to matching items.",
+            "Assert buildDocsMegaColumns marks the first column wide when it has >= 4 items across >= 2 groups."
+        ],
+        code: "import { DocsMegaPanel, buildDocsMegaColumns } from 'wrapup'\n\nconst columns = buildDocsMegaColumns(CHAPTERS, GROUPS, \"/docs\")\n<DocsMegaPanel open={docsOpen} columns={columns} activeSlug={slug} onSelect={go} />"
+    },
+    {
+        id: "site-footer",
+        name: "SiteFooter",
+        group: "Navigation & Shell",
+        summary: "Unified page footer with brand metadata, navigation links, social icons, optional ecosystem directory, and built-in Powered by @wrapup notice.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "brandName", type: "string", def: "undefined", desc: "Bold project name rendered in the left metadata slot." },
+            { name: "metaText", type: "string", def: "undefined", desc: "License or toolchain description displayed beside brandName." },
+            { name: "copyright", type: "string", def: "undefined", desc: "Optional copyright line rendered in the primary or bottom metadata bar." },
+            { name: "links", type: "{ label, href, external }[]", def: "undefined", desc: "Horizontal text navigation links." },
+            { name: "socialLinks", type: "{ name, href, icon }[]", def: "undefined", desc: "Icon-only external social links using Remix Icon classes." },
+            { name: "ecosystemSites", type: "{ label, href, current }[]", def: "undefined", desc: "Optional short-named ecosystem bar highlighting the current site." },
+            { name: "attributionVariant", type: "'inline'|'badge'|'pill'|'block'", def: "'inline'", desc: "Visual style passed to the built-in PoweredByWrapup notice." }
+        ],
+        a11y: [
+            "Social links include explicit aria-label values while icons carry aria-hidden=\"true\".",
+            "Ecosystem bar carries aria-label=\"Ecosystem\" (customizable via ecosystemLabel).",
+            "Powered by @wrapup always links directly to https://wrapup.uplang.dev with visible contrast."
+        ],
+        testingGuide: [
+            "Verify internal links call navigate() with preventDefault while external links open in a new tab.",
+            "Verify Powered by @wrapup is rendered in both full ecosystem mode and minimal copyright-only mode."
+        ],
+        code: "import { SiteFooter } from 'wrapup'\n\n<SiteFooter\n    brandName=\"wrapup\"\n    metaText=\"Apache-2.0\"\n    links={[{ label: \"Docs\", href: \"/docs\" }]}\n    attributionVariant=\"badge\"\n    navigate={navigate}\n/>"
+    },
+    {
+        id: "powered-by-wrapup",
+        name: "PoweredByWrapup",
+        group: "Navigation & Shell",
+        summary: "Official attribution lockup fulfilling the wrapup footer license policy across 4 flat monochrome variants.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "variant", type: "'inline'|'badge'|'pill'|'block'|'minimal'", def: "'inline'", desc: "Selects visual container treatment." },
+            { name: "showArrow", type: "boolean", def: "false", desc: "Displays a trailing ri-arrow-right-up-line indicator." },
+            { name: "href", type: "string", def: "'https://wrapup.uplang.dev'", desc: "Destination URL for the attribution link." },
+            { name: "prefix / handle", type: "string", def: "'Powered by' / '@wrapup'", desc: "Customizable wording when localizing surrounding copy while preserving @wrapup." }
+        ],
+        a11y: [
+            "Renders a native <a> with aria-label=\"Powered by @wrapup\", target=\"_blank\", and rel=\"noopener noreferrer\"."
+        ],
+        testingGuide: [
+            "Render all 4 variants (inline, badge, pill, block) and confirm href points to https://wrapup.uplang.dev and text contains @wrapup."
+        ],
+        code: "import { PoweredByWrapup } from 'wrapup'\n\n<PoweredByWrapup variant=\"badge\" showArrow={true} />"
+    },
+    {
+        id: "attribution-gallery",
+        name: "AttributionGallery",
+        group: "Navigation & Shell",
+        summary: "Interactive tabbed gallery providing 8 copy-ready Powered by @wrapup formats (UPX, HTML, Markdown, SVG, plain text).",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "defaultFormatId", type: "string", def: "'upx-component'", desc: "Initial active format tab ID from ATTRIBUTION_SNIPPETS." },
+            { name: "className", type: "string", def: "undefined", desc: "Optional wrapper CSS class." }
+        ],
+        a11y: [
+            "Uses wrapup Tabs (role=\"tablist\") and CodeBlock with accessible CopyButton confirmation."
+        ],
+        testingGuide: [
+            "Click across all 8 tabs and confirm the live preview variant and copyable code snippet update cleanly."
+        ],
+        code: "import { AttributionGallery } from 'wrapup'\n\n<AttributionGallery defaultFormatId=\"upx-component\" />"
+    },
+    {
+        id: "tabs",
+        name: "Tabs",
+        group: "Navigation & Shell",
+        summary: "Flat monochrome underline tab strip with full WAI-ARIA tablist keyboard navigation (zero rounded pill capsules).",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "tabs", type: "{ id, label, icon? }[]", def: "[]", desc: "Ordered list of tab definitions." },
+            { name: "activeId", type: "string", def: "tabs[0].id", desc: "Currently selected tab ID." },
+            { name: "onChange", type: "(id) => void", def: "undefined", desc: "Called when a tab is clicked or selected via keyboard." },
+            { name: "ariaLabel", type: "string", def: "'Tabs'", desc: "Accessible label for the tablist container." }
+        ],
+        a11y: [
+            "Implements role=\"tablist\", role=\"tab\", aria-selected, and roving tabIndex (0 on active, -1 on inactive).",
+            "ArrowRight, ArrowLeft, Home, and End cycle active tabs without page scroll."
+        ],
+        testingGuide: [
+            "Dispatch ArrowRight, ArrowLeft, Home, and End keydown events and verify wrap-around index changes.",
+            "Verify empty tabs array returns null cleanly."
+        ],
+        code: "import { Tabs } from 'wrapup'\n\n<Tabs tabs={[{ id: \"a\", label: \"Alpha\" }, { id: \"b\", label: \"Beta\" }]} activeId={tab} onChange={setTab} />"
+    },
+    {
+        id: "theme-switcher",
+        name: "ThemeSwitcher",
+        group: "Navigation & Shell",
+        summary: "Accessible Light/Dark theme toggle button using Remix sun and moon icons.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "theme", type: "'light'|'dark'", def: "'light'", desc: "Current active theme." },
+            { name: "toggleTheme", type: "() => void", def: "required", desc: "Click callback that updates theme state and html[data-theme]." },
+            { name: "iconStyle", type: "'line'|'fill'", def: "'line'", desc: "Switches between ri-*-line and ri-*-fill icons." }
+        ],
+        a11y: [
+            "Updates aria-label and title dynamically to describe the target theme (Switch to light/dark theme)."
+        ],
+        testingGuide: [
+            "Verify dark theme renders sun icon, light theme renders moon icon, and clicking triggers toggleTheme."
+        ],
+        code: "import { ThemeSwitcher } from 'wrapup'\n\n<ThemeSwitcher theme={theme} toggleTheme={toggleTheme} />"
+    },
+    {
+        id: "language-switcher",
+        name: "LanguageSwitcher",
+        group: "Navigation & Shell",
+        summary: "Accessible dropdown locale selector supporting arbitrary language lists with outside-click and Escape dismissal.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "lang", type: "string", def: "'en'", desc: "Active locale code." },
+            { name: "languages", type: "(string | { code, label })[]", def: "['en', 'ko']", desc: "Available locales displayed in the menu." },
+            { name: "onSwitchLanguage", type: "(code) => void", def: "undefined", desc: "Called when a different locale is chosen." }
+        ],
+        a11y: [
+            "Trigger button sets aria-expanded and aria-haspopup=\"menu\"; dropdown renders role=\"menu\" and role=\"menuitem\"."
+        ],
+        testingGuide: [
+            "Verify clicking outside the menu or pressing Escape closes the dropdown.",
+            "Verify selecting a new locale invokes onSwitchLanguage and closes the menu."
+        ],
+        code: "import { LanguageSwitcher } from 'wrapup'\n\n<LanguageSwitcher lang={lang} languages={[\"en\", \"ko\"]} onSwitchLanguage={setLang} />"
+    },
+    {
+        id: "scroll-to-top",
+        name: "ScrollToTop",
+        group: "Navigation & Shell",
+        summary: "Fixed circular scroll-to-top button that mounts only once window.scrollY crosses the configured threshold.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "threshold", type: "number", def: "360", desc: "Vertical scroll distance in pixels required before rendering." },
+            { name: "ariaLabel", type: "string", def: "'Scroll to top'", desc: "Accessible button label." }
+        ],
+        a11y: [
+            "Minimum 44x44px hit target with explicit aria-label and smooth scrolling."
+        ],
+        testingGuide: [
+            "Assert button is absent at scrollY = 0, appears when scrollY > threshold, and calls window.scrollTo({ top: 0, behavior: 'smooth' }) on click."
+        ],
+        code: "import { ScrollToTop } from 'wrapup'\n\n<ScrollToTop threshold={360} />"
+    },
+    {
+        id: "docs-layout",
+        name: "DocsLayout",
+        group: "Docs & Search",
+        summary: "Unified 3-column documentation workspace with sticky filterable sidebar, mobile chapter drawer, scroll-spy ToC, rich section renderer, and chapter pager.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "chapters", type: "DocChapter[]", def: "[]", desc: "Ordered list of documentation chapters." },
+            { name: "groups", type: "string[]", def: "auto", desc: "Optional explicit sidebar group order." },
+            { name: "activeSlug", type: "string", def: "chapters[0].slug", desc: "Slug of the currently active chapter." },
+            { name: "navigate", type: "(path) => void", def: "undefined", desc: "SPA router callback." },
+            { name: "theme", type: "'light'|'dark'", def: "'light'", desc: "Used to select Light or Dark demo figures." },
+            { name: "onExecuteCode / onOpenPlayground", type: "Function", def: "undefined", desc: "Optional callbacks forwarded to runnable section CodeBlocks." },
+            { name: "renderWidget", type: "(name, section) => ReactNode", def: "undefined", desc: "Renders custom interactive widgets declared on section.widget." },
+            { name: "editUrl / issueUrl", type: "string", def: "undefined", desc: "Renders the GitHub Edit and Issue contribution bar when provided." }
+        ],
+        a11y: [
+            "Mobile chapter toggle exposes aria-expanded and closes automatically upon selecting a chapter.",
+            "Sidebar, article, pagination nav, and right ToC use distinct semantic landmarks."
+        ],
+        testingGuide: [
+            "Verify sidebar filter matches chapter titles, descriptions, and deep section headings.",
+            "Verify mobile chapter drawer toggles open/closed and navigates cleanly.",
+            "Verify scroll events update .docs-toc-link.is-active to match the section nearest the viewport top."
+        ],
+        code: "import { DocsLayout } from 'wrapup'\n\n<DocsLayout\n    chapters={DOC_CHAPTERS}\n    groups={DOC_GROUPS}\n    activeSlug={slug}\n    navigate={navigate}\n    theme={theme}\n/>"
+    },
+    {
+        id: "search-modal",
+        name: "SearchModal",
+        group: "Docs & Search",
+        summary: "Instant Cmd/Ctrl+K modal with weighted multi-token search, focused excerpts, full keyboard navigation, and body scroll locking.",
+        coverage: "99.4% lines / 100% funcs",
+        props: [
+            { name: "open", type: "boolean", def: "false", desc: "Controls modal visibility and body overflow lock." },
+            { name: "onClose", type: "() => void", def: "required", desc: "Dismissal callback invoked on Escape, ESC button, backdrop click, or item activation." },
+            { name: "items", type: "SearchEntry[]", def: "[]", desc: "Pre-built index from buildDocsSearchIndex()." },
+            { name: "navigate", type: "(path, hash) => void", def: "undefined", desc: "Default navigation handler when selecting a result." },
+            { name: "onSelectItem", type: "(item) => boolean|void", def: "undefined", desc: "Optional interceptor returning true when custom handling (e.g., loading a playground preset) occurred." }
+        ],
+        a11y: [
+            "Uses role=\"dialog\", aria-modal=\"true\", role=\"listbox\", and role=\"option\" with aria-selected.",
+            "Focuses the search input automatically when opened and restores body overflow on close."
+        ],
+        testingGuide: [
+            "Verify ArrowDown, ArrowUp, Enter, Escape, Clear button, ESC button, backdrop click, and empty-query quick navigation."
+        ],
+        code: "import { SearchModal } from 'wrapup'\n\n<SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} items={searchItems} navigate={navigate} />"
+    },
+    {
+        id: "search-input",
+        name: "SearchInput",
+        group: "Docs & Search",
+        summary: "Controlled inline search field with automatic clear button toggle.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "value", type: "string", def: "''", desc: "Controlled query string." },
+            { name: "onChange", type: "(nextValue) => void", def: "required", desc: "Fires on input change and when the clear button is clicked." },
+            { name: "placeholder", type: "string", def: "'Search...'", desc: "Input placeholder and fallback aria-label." }
+        ],
+        a11y: [
+            "Uses 16px font size on mobile to prevent Safari zoom and exposes aria-label=\"Clear search\" on the reset button."
+        ],
+        testingGuide: [
+            "Verify empty value renders magnifying glass icon, non-empty value renders clear button, and clicking clear calls onChange('')."
+        ],
+        code: "import { SearchInput } from 'wrapup'\n\n<SearchInput value={query} onChange={setQuery} placeholder=\"Filter components...\" />"
+    },
+    {
+        id: "header-search",
+        name: "HeaderSearch",
+        group: "Docs & Search",
+        summary: "Expandable inline search form designed for compact header slots.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "placeholder", type: "string", def: "'Search...'", desc: "Input placeholder." },
+            { name: "onSubmitQuery", type: "(trimmedQuery) => void", def: "undefined", desc: "Called on form submit or button click when query is non-empty." }
+        ],
+        a11y: [
+            "Auto-focuses input after opening and cleans up pending focus timers on unmount."
+        ],
+        testingGuide: [
+            "Verify toggle open/close on empty query, query submission via button and form submit, and collapse on empty blur."
+        ],
+        code: "import { HeaderSearch } from 'wrapup'\n\n<HeaderSearch placeholder=\"Search posts...\" onSubmitQuery={(q) => navigate('/posts?search=' + q)} />"
+    },
+    {
+        id: "table-of-contents",
+        name: "TableOfContents",
+        group: "Docs & Search",
+        summary: "Proportional vertical article outline with continuous scroll progress bar and automatic H3 collapse for long articles.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "headings", type: "{ level, text, slug }[]", def: "[]", desc: "Extracted H2 and H3 heading metadata." },
+            { name: "endElementId", type: "string", def: "undefined", desc: "Optional DOM element ID marking the end of the article for final-section progress interpolation." },
+            { name: "maxH3Threshold", type: "number", def: "12", desc: "When H2+H3 count exceeds this value, H3 items collapse automatically to keep the rail uncluttered." }
+        ],
+        a11y: [
+            "Wraps items in <nav aria-label=\"Table of contents\"> and updates URL hash via history.pushState on smooth jump."
+        ],
+        testingGuide: [
+            "Verify >12 headings collapses H3 items, scroll events advance activeSlug and progress bar height, and clicking a link scrolls with header offset."
+        ],
+        code: "import { TableOfContents } from 'wrapup'\n\n<TableOfContents headings={post.headings} endElementId=\"article-footer\" />"
+    },
+    {
+        id: "accordion",
+        name: "Accordion",
+        group: "Content & Controls",
+        summary: "Flat monochrome grid-animated expandable list supporting single or multi-expand modes and inline markdown.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "items", type: "{ id, icon, title, meta, body, bullets, docHref, docLabel }[]", def: "[]", desc: "Accordion rows." },
+            { name: "defaultOpenIndex", type: "number", def: "0", desc: "Index expanded on initial render (-1 starts all collapsed)." },
+            { name: "allowMultiple", type: "boolean", def: "false", desc: "Allows multiple rows to remain open simultaneously." },
+            { name: "navigate", type: "(path) => void", def: "undefined", desc: "SPA navigation callback for internal docHref and inline links." }
+        ],
+        a11y: [
+            "Each trigger button manages aria-expanded while collapsed panels set aria-hidden=\"true\"."
+        ],
+        testingGuide: [
+            "Verify single-open mode closes previously active row when opening another; verify allowMultiple keeps both open."
+        ],
+        code: "import { Accordion } from 'wrapup'\n\n<Accordion items={FAQ_ITEMS} defaultOpenIndex={0} allowMultiple={false} navigate={navigate} />"
+    },
+    {
+        id: "code-block",
+        name: "CodeBlock",
+        group: "Content & Controls",
+        summary: "Zero-dependency syntax-highlighted code viewer with CopyButton, optional action link, and async inline execution output pane.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "code", type: "string", def: "''", desc: "Source code to render and copy." },
+            { name: "title", type: "string", def: "lang", desc: "Filename or label displayed in the top bar." },
+            { name: "lang", type: "string", def: "'up'", desc: "Language hint for highlightLine (up, upx, bash, js, ts, css, html, json, java, swift, c)." },
+            { name: "runnable / onExecute", type: "boolean / async (code) => Result", def: "false", desc: "Enables inline Run button and displays returned { ok, output, error, engine, elapsedMs }." },
+            { name: "actionLabel / onAction", type: "string / (code) => void", def: "undefined", desc: "Optional secondary header action such as Playground." }
+        ],
+        a11y: [
+            "Execution output drawer uses role=\"region\" and aria-label=\"Execution output\" with an accessible Clear button."
+        ],
+        testingGuide: [
+            "Test successful execution, error object (ok: false), rejected promise catch handling, output clearing, and code prop reset."
+        ],
+        code: "import { CodeBlock } from 'wrapup'\n\n<CodeBlock title=\"hello.up\" lang=\"up\" code={'func main() { print(\"ok\") }'} />"
+    },
+    {
+        id: "copy-button",
+        name: "CopyButton",
+        group: "Content & Controls",
+        summary: "Standalone clipboard copy button with icon swap, optional text label, and automatic timer cleanup.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "text", type: "string", def: "''", desc: "Payload copied to navigator.clipboard." },
+            { name: "showText", type: "boolean", def: "false", desc: "Shows Copy / Copied text beside the Remix icon." },
+            { name: "resetMs", type: "number", def: "1600", desc: "Duration before returning from Copied to idle state." },
+            { name: "onCopy", type: "(payload) => void", def: "undefined", desc: "Optional callback invoked after click." }
+        ],
+        a11y: [
+            "Switches aria-label from Copy to Copied while confirmation state is active."
+        ],
+        testingGuide: [
+            "Verify clipboard write, rejected clipboard promise graceful fallback, confirmation state timeout reset, and unmount timer cleanup."
+        ],
+        code: "import { CopyButton } from 'wrapup'\n\n<CopyButton text=\"npm install wrapup\" showText={true} />"
+    },
+    {
+        id: "callout",
+        name: "Callout",
+        group: "Content & Controls",
+        summary: "Restrained monochrome note and alert panel supporting 5 semantic tones and inline markdown.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "tone", type: "'info'|'note'|'tip'|'warning'|'danger'", def: "'info'", desc: "Selects icon and hairline border accent." },
+            { name: "title", type: "string", def: "undefined", desc: "Optional bold heading." },
+            { name: "body", type: "string", def: "undefined", desc: "Inline-markdown body text." },
+            { name: "href / linkLabel", type: "string", def: "undefined", desc: "Optional trailing link supporting SPA navigate." }
+        ],
+        a11y: [
+            "Uses role=\"note\" and keeps icons decorative via aria-hidden=\"true\"."
+        ],
+        testingGuide: [
+            "Render all tones including unknown fallback and verify internal vs external link behavior."
+        ],
+        code: "import { Callout } from 'wrapup'\n\n<Callout tone=\"info\" title=\"Attribution\" body=\"Include `Powered by @wrapup` in your footer.\" />"
+    },
+    {
+        id: "checklist",
+        name: "Checklist",
+        group: "Content & Controls",
+        summary: "Structured checklist using Remix checkbox icons with inline markdown or trusted HTML mode.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "items", type: "string[]", def: "[]", desc: "List of checklist entries." },
+            { name: "allowHtml", type: "boolean", def: "false", desc: "Renders raw HTML when true; parses safe inline markdown by default." }
+        ],
+        a11y: [
+            "Explicit role=\"list\" and role=\"listitem\" preserve list semantics when CSS list-style is none."
+        ],
+        testingGuide: [
+            "Verify empty array returns null, safe markdown mode renders <code> and <strong>, and allowHtml renders HTML cleanly."
+        ],
+        code: "import { Checklist } from 'wrapup'\n\n<Checklist items={[\"Zero drop shadows\", \"Adaptive Light and Dark tokens\"]} />"
+    },
+    {
+        id: "markdown-renderer",
+        name: "MarkdownRenderer",
+        group: "Content & Controls",
+        summary: "Structured editorial block renderer supporting HTML, CodeBlock, Checklist, Accordion, Callout, link previews, media embeds, and interactive footnotes.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "blocks", type: "ContentBlock[]", def: "[]", desc: "Array of typed blocks (html, code, checklist, accordion, callout, page-preview, youtube, pdf, audio)." },
+            { name: "previewData", type: "Record<string, PreviewMeta>", def: "undefined", desc: "Metadata map for page-preview cards." },
+            { name: "navigate", type: "(path) => void", def: "undefined", desc: "SPA router forwarded to embedded blocks." }
+        ],
+        a11y: [
+            "Desktop footnote hover displays a positioned tooltip; mobile tap (<=768px) opens an accessible dismissible footnote modal."
+        ],
+        testingGuide: [
+            "Render every block type, test desktop hover tooltip and jump, test mobile footnote modal open and close, and test backref/hash links."
+        ],
+        code: "import { MarkdownRenderer } from 'wrapup'\n\n<MarkdownRenderer blocks={post.blocks} previewData={post.previews} navigate={navigate} />"
+    },
+    {
+        id: "image-lightbox",
+        name: "ImageLightbox",
+        group: "Media & Motion",
+        summary: "Full-viewport modal image viewer with Escape key and backdrop dismissal.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "item", type: "{ src, alt?, caption? } | null", def: "null", desc: "Image descriptor; returns null when falsy." },
+            { name: "onClose", type: "() => void", def: "required", desc: "Invoked on backdrop click, close button click, or Escape key." }
+        ],
+        a11y: [
+            "Uses role=\"dialog\", aria-modal=\"true\", and stops click propagation inside the image stage."
+        ],
+        testingGuide: [
+            "Verify clicking stage keeps lightbox open while clicking backdrop, close button, or pressing Escape calls onClose."
+        ],
+        code: "import { ImageLightbox } from 'wrapup'\n\n<ImageLightbox item={zoomed} onClose={() => setZoomed(null)} />"
+    },
+    {
+        id: "theme-asset",
+        name: "ThemeAsset",
+        group: "Media & Motion",
+        summary: "Flicker-free Light/Dark image pair toggled strictly via CSS html[data-theme] selectors.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "lightSrc", type: "string", def: "required", desc: "Asset URL displayed when html[data-theme='light']." },
+            { name: "darkSrc", type: "string", def: "required", desc: "Asset URL displayed when html[data-theme='dark']." },
+            { name: "alt", type: "string", def: "''", desc: "Accessible alternative text." },
+            { name: "loading", type: "'eager'|'lazy'", def: "'eager'", desc: "Native image loading hint." }
+        ],
+        a11y: [
+            "Both image nodes carry descriptive alt attributes and avoid layout shift."
+        ],
+        testingGuide: [
+            "Verify both lightSrc and darkSrc render with .theme-asset-light and .theme-asset-dark classes."
+        ],
+        code: "import { ThemeAsset } from 'wrapup'\n\n<ThemeAsset lightSrc=\"/assets/logo_light.svg\" darkSrc=\"/assets/logo_dark.svg\" alt=\"wrapup\" />"
+    },
+    {
+        id: "ascii-hero-canvas",
+        name: "AsciiHeroCanvas",
+        group: "Media & Motion",
+        summary: "Pointer-reactive monochrome ASCII grid canvas with HiDPI scaling and prefers-reduced-motion compliance.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "theme", type: "'light'|'dark'", def: "'light'", desc: "Selects dark ink on light canvas or white ink on dark canvas." },
+            { name: "glyphs", type: "string", def: "'.:+-=*#'", desc: "Ordered density ramp of ASCII characters." },
+            { name: "cellSize", type: "number", def: "24", desc: "Grid spacing in CSS pixels." }
+        ],
+        a11y: [
+            "Decorative canvas sets aria-hidden=\"true\", pointer-events: none, and halts animation frames under prefers-reduced-motion: reduce."
+        ],
+        testingGuide: [
+            "Mock 2D context and verify draw() renders glyphs across cells, responds to pointermove/resize, and cancels requestAnimationFrame on unmount."
+        ],
+        code: "import { AsciiHeroCanvas } from 'wrapup'\n\n<AsciiHeroCanvas theme={theme} cellSize={24} />"
+    },
+    {
+        id: "animated-roles",
+        name: "AnimatedRoles",
+        group: "Media & Motion",
+        summary: "Character-staggered rotating headline display for hero subtitles.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "roles", type: "string[]", def: "['']", desc: "Sequence of role labels to cycle through." },
+            { name: "displayInterval", type: "number", def: "2000", desc: "Milliseconds per subsequent label." },
+            { name: "initialRestInterval", type: "number", def: "5000", desc: "Initial hold duration on the first label." }
+        ],
+        a11y: [
+            "Preserves whitespace via non-breaking spaces so screen readers read words cleanly."
+        ],
+        testingGuide: [
+            "Mount with short intervals and verify role transitions cleanly across array boundaries and cleans up timers on unmount."
+        ],
+        code: "import { AnimatedRoles } from 'wrapup'\n\n<AnimatedRoles roles={[\"UI Framework\", \"Design System\", \"Storyboard\"]} />"
+    },
+    {
+        id: "showcase-marquee",
+        name: "ShowcaseMarquee",
+        group: "Media & Motion",
+        summary: "Opposite-theme counter-scrolling interactive project gallery with Prev/Next/Pause controls and pointer drag-to-scrub.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "projects", type: "ShowcaseProject[]", def: "[]", desc: "Project cards with name, category, platforms, summary, thumbLight, thumbDark, and href." },
+            { name: "theme", type: "'light'|'dark'", def: "'light'", desc: "Applies opposite-theme media selection (Light site -> thumbDark, Dark site -> thumbLight)." },
+            { name: "eyebrow / title / lead / hint", type: "string | false", def: "undefined", desc: "Optional section header copy and drag hint." }
+        ],
+        a11y: [
+            "Pause button exposes aria-pressed; pointer drags > 6px suppress unintended link navigation."
+        ],
+        testingGuide: [
+            "Verify opposite-theme thumbnail selection, left/right offset clamping, Pause toggle, and drag click suppression."
+        ],
+        code: "import { ShowcaseMarquee } from 'wrapup'\n\n<ShowcaseMarquee projects={PROJECTS} theme={theme} eyebrow=\"Showcase\" title=\"Built with wrapup\" />"
+    },
+    {
+        id: "termrec-player",
+        name: "TermrecPlayer",
+        group: "Media & Motion",
+        summary: "Adaptive wrapper for @kennethanceyer/termrec-player that automatically syncs terminal theme to html[data-theme] mutations.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "cast", type: "string", def: "required", desc: "asciicast v2 (.cast) payload." },
+            { name: "mountPlayer", type: "Function", def: "required", desc: "Injected mountTermrecPlayer function so wrapup stays decoupled from optional peer packages." },
+            { name: "title / autoplay / loop", type: "string / boolean", def: "'terminal' / true / true", desc: "Player chrome and playback options." },
+            { name: "themeOverride", type: "'light'|'dark'|null", def: "null", desc: "Optional explicit theme override." }
+        ],
+        a11y: [
+            "Cleans up MutationObserver and destroys the mounted player handle cleanly on unmount."
+        ],
+        testingGuide: [
+            "Inject a mock mountPlayer, mutate document.documentElement data-theme, and verify setTheme('minimal-dark') and destroy() execute."
+        ],
+        code: "import { TermrecPlayer } from 'wrapup'\nimport { mountTermrecPlayer } from '@kennethanceyer/termrec-player'\n\n<TermrecPlayer cast={CAST_DATA} mountPlayer={mountTermrecPlayer} title=\"wrapup-demo\" />"
+    },
+    {
+        id: "utils-suite",
+        name: "Runtime Utilities (8 Modules)",
+        group: "Utilities",
+        summary: "Pure, tree-shakeable helpers: inlineMarkdown, pattern, superscript, router, theme, search, syntax, and attribution.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "renderInline(text, navigate)", type: "Function", def: "-", desc: "Parses inline code spans, bold runs, and internal/external links." },
+            { name: "generatePattern(theme, seed)", type: "Function", def: "-", desc: "Deterministic monochrome CSS background pattern across 20 geometric presets." },
+            { name: "renderSuperscriptText / formatPlainSuperscriptText", type: "Function", def: "-", desc: "Transforms (^note) and ^(note) into <sup> elements or plain text." },
+            { name: "normalizePath / parseRouteHash / isRouteActive / scrollToElementById", type: "Function", def: "-", desc: "Consistent SPA routing, alias matching, and offset hash scrolling." },
+            { name: "resolveInitialTheme / applyTheme / toggleThemeValue", type: "Function", def: "-", desc: "Safe Light/Dark state synchronization with localStorage and prefers-color-scheme." },
+            { name: "buildDocsSearchIndex / runSearchQuery / scoreSearchEntry / makeSearchSnippet", type: "Function", def: "-", desc: "Weighted multi-token client search engine." },
+            { name: "highlightLine / highlightCode", type: "Function", def: "-", desc: "Monochrome syntax tokenizer supporting 12+ languages." },
+            { name: "ATTRIBUTION_SNIPPETS / getAttributionSnippet", type: "Constant / Function", def: "-", desc: "All 8 official Powered by @wrapup copyable attribution formats." }
+        ],
+        a11y: [
+            "All utilities safely guard browser globals so SSR execution in Node.js never throws."
+        ],
+        testingGuide: [
+            "See tests/utils.test.mjs and tests/edge-coverage.test.mjs covering 100% of lines and functions across all 8 utility modules."
+        ],
+        code: "import { generatePattern, renderInline, renderSuperscriptText, normalizePath, applyTheme } from 'wrapup'\n\nconst bg = generatePattern(\"dark\", \"project-card\")\nconst route = normalizePath(\"/docs/getting-started/\")"
+    }
+]
+
+export func findStoryboardItem(id) {
+    for (let i = 0; i < STORYBOARD_ITEMS.length; i = i + 1) {
+        if STORYBOARD_ITEMS[i].id === id {
+            return STORYBOARD_ITEMS[i]
+        }
+    }
+    return STORYBOARD_ITEMS[0]
+}

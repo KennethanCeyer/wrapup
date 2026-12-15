@@ -1,0 +1,11 @@
+// Dual Light/Dark adaptive image or SVG asset controlled via html[data-theme].
+
+export func ThemeAsset({ lightSrc, darkSrc, alt, className, loading }) {
+    const cls = className ? ("theme-asset-frame " + className) : "theme-asset-frame"
+    const loadMode = loading || "eager"
+
+    return <div className={cls}>
+        <img src={lightSrc} alt={alt || ""} className="theme-asset-img theme-asset-light" loading={loadMode} />
+        <img src={darkSrc} alt={alt || ""} className="theme-asset-img theme-asset-dark" loading={loadMode} />
+    </div>
+}

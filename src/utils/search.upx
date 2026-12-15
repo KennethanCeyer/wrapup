@@ -1,0 +1,177 @@
+// Weighted full-text search index builder and scorer for documentation portals.
+
+export func cleanSearchText(s) {
+    if !s { return "" }
+    return String(s).split("`").join("").split("**").join("").replace(new RegExp("\\s+", "g"), " ").trim()
+}
+
+export func makeSearchSnippet(text, query) {
+    const clean = cleanSearchText(text)
+    if clean.length <= 120 { return clean }
+    if !query { return clean.slice(0, 117) + "..." }
+    const lower = clean.toLowerCase()
+    const idx = lower.indexOf(String(query).toLowerCase())
+    if idx < 0 { return clean.slice(0, 117) + "..." }
+    const start = idx > 36 ? idx - 36 : 0
+    const end = start + 116 < clean.length ? start + 116 : clean.length
+    const prefix = start > 0 ? "..." : ""
+    const suffix = end < clean.length ? "..." : ""
+    return prefix + clean.slice(start, end) + suffix
+}
+
+export func buildDocsSearchIndex(options) {
+    const opts = options || {}
+    const items = []
+    const pages = opts.pages || []
+    const chapters = opts.chapters || []
+    const presets = opts.presets || []
+    const docsBasePath = opts.docsBasePath || "/docs"
+
+    for (let i = 0; i < pages.length; i = i + 1) {
+        const pg = pages[i]
+        items.push({
+            id: pg.id || ("page-" + i),
+            kind: pg.kind || "page",
+            icon: pg.icon || "ri-file-text-line",
+            title: pg.title || "",
+            crumb: pg.crumb || "Page",
+            excerpt: cleanSearchText(pg.excerpt || pg.description || ""),
+            searchText: cleanSearchText(
+                (pg.title || "") + " " + (pg.excerpt || pg.description || "") + " " + (pg.keywords || "")
+            ).toLowerCase(),
+            path: pg.path || "/",
+            hash: pg.hash || ""
+        })
+    }
+
+    for (let i = 0; i < chapters.length; i = i + 1) {
+        const ch = chapters[i]
+        const chPath = docsBasePath + "/" + ch.slug
+        items.push({
+            id: "ch-" + ch.slug,
+            kind: "chapter",
+            icon: ch.icon || "ri-book-open-line",
+            title: ch.title || ch.slug,
+            crumb: "Docs / " + (ch.group || "Guide"),
+            excerpt: cleanSearchText(ch.description || ch.subtitle || ""),
+            searchText: cleanSearchText(
+                (ch.title || "") + " " + (ch.subtitle || "") + " " + (ch.group || "") + " " + (ch.description || "")
+            ).toLowerCase(),
+            path: chPath,
+            hash: ""
+        })
+
+        const sections = ch.sections || []
+        for (let j = 0; j < sections.length; j = j + 1) {
+            const sec = sections[j]
+            let blob = (sec.heading || "") + " " + (sec.body || "") + " " + (sec.note || "") + " " + (sec.codeTitle || "")
+            if sec.paragraphs {
+                blob = blob + " " + sec.paragraphs.join(" ")
+            }
+            if sec.bullets {
+                blob = blob + " " + sec.bullets.join(" ")
+            }
+            if sec.steps {
+                for (let k = 0; k < sec.steps.length; k = k + 1) {
+                    blob = blob + " " + (sec.steps[k].title || "") + " " + (sec.steps[k].text || "")
+                }
+            }
+            if sec.table && sec.table.rows {
+                for (let r = 0; r < sec.table.rows.length; r = r + 1) {
+                    blob = blob + " " + sec.table.rows[r].join(" ")
+                }
+            }
+            const excerptSource = sec.body || (sec.paragraphs && sec.paragraphs[0]) || (sec.bullets && sec.bullets[0]) || sec.note || ch.description || ""
+            items.push({
+                id: "sec-" + ch.slug + "-" + sec.id,
+                kind: "section",
+                icon: "ri-hashtag",
+                title: sec.heading || sec.id,
+                crumb: ch.title || ch.slug,
+                excerpt: cleanSearchText(excerptSource),
+                fullText: cleanSearchText(blob),
+                searchText: cleanSearchText((ch.title || "") + " " + blob).toLowerCase(),
+                path: chPath,
+                hash: sec.id
+            })
+        }
+    }
+
+    for (let p = 0; p < presets.length; p = p + 1) {
+        const preset = presets[p]
+        items.push({
+            id: "preset-" + (preset.id || p),
+            kind: "preset",
+            icon: preset.icon || "ri-play-circle-line",
+            title: preset.label || preset.title || ("Preset " + (p + 1)),
+            crumb: preset.crumb || "Playground Preset",
+            excerpt: cleanSearchText(preset.description || preset.code || "").slice(0, 100),
+            searchText: cleanSearchText("preset " + (preset.label || "") + " " + (preset.code || "")).toLowerCase(),
+            code: preset.code || "",
+            path: preset.path || "/playground",
+            hash: ""
+        })
+    }
+
+    return items
+}
+
+export func scoreSearchEntry(item, q, tokens) {
+    const titleLow = String(item.title || "").toLowerCase()
+    const crumbLow = String(item.crumb || "").toLowerCase()
+    const hay = String(item.searchText || "")
+
+    for (let i = 0; i < tokens.length; i = i + 1) {
+        if hay.indexOf(tokens[i]) < 0 && titleLow.indexOf(tokens[i]) < 0 {
+            return 0
+        }
+    }
+
+    let score = 10
+    if titleLow === q { score = score + 120 }
+    else if titleLow.startsWith(q) { score = score + 80 }
+    else if titleLow.indexOf(q) >= 0 { score = score + 55 }
+
+    if crumbLow.indexOf(q) >= 0 { score = score + 20 }
+    if hay.indexOf(q) >= 0 { score = score + 25 }
+    if item.kind === "chapter" { score = score + 12 }
+    else if item.kind === "page" { score = score + 8 }
+    return score
+}
+
+export func runSearchQuery(items, rawQuery, limit) {
+    const list = items || []
+    const maxItems = typeof limit === "number" && limit > 0 ? limit : 14
+    const q = String(rawQuery || "").trim().toLowerCase()
+
+    if q === "" {
+        const featured = []
+        const featuredLimit = maxItems < 10 ? maxItems : 10
+        for (let i = 0; i < list.length; i = i + 1) {
+            const it = list[i]
+            if it.kind === "chapter" || it.kind === "page" {
+                featured.push(it)
+            }
+            if featured.length >= featuredLimit { break }
+        }
+        return featured
+    }
+
+    const tokens = q.split(new RegExp("\\s+")).filter((t) => t.length > 0)
+    const scored = []
+    for (let i = 0; i < list.length; i = i + 1) {
+        const it = list[i]
+        const sc = scoreSearchEntry(it, q, tokens)
+        if sc > 0 {
+            scored.push({ item: it, score: sc })
+        }
+    }
+    scored.sort((a, b) => b.score - a.score)
+
+    const out = []
+    const count = scored.length < maxItems ? scored.length : maxItems
+    for (let i = 0; i < count; i = i + 1) {
+        out.push(scored[i].item)
+    }
+    return out
+}

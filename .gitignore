@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.cache/
+.ssr/
+*.tgz
+website/node_modules/
+website/dist/
+website/.ssr/
+website/.cache/
+.DS_Store

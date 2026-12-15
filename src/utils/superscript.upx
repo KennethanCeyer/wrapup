@@ -1,0 +1,35 @@
+// Superscript text formatting and JSX rendering helpers for (^note) and ^(note).
+
+export func formatPlainSuperscriptText(text) {
+    if !text { return "" }
+    const s = String(text)
+    const step1 = s.replace(new RegExp("\\s*\\(\\^([^)]+)\\)", "g"), " ($1)")
+    return step1.replace(new RegExp("\\s*\\^\\(([^)]+)\\)", "g"), " ($1)")
+}
+
+export func renderSuperscriptText(text) {
+    if !text { return null }
+    const s = String(text)
+    const re = new RegExp("(?:\\s*)\\(\\^([^)]+)\\)|\\^\\(([^)]+)\\)", "g")
+    const parts = []
+    let lastIdx = 0
+    let m = re.exec(s)
+    let k = 0
+
+    while m != null {
+        if m.index > lastIdx {
+            parts.push(s.slice(lastIdx, m.index))
+        }
+        const supText = m[1] || m[2] || ""
+        parts.push(<sup key={"sup-" + k} className="wu-inline-sup inline-sup">{supText}</sup>)
+        k = k + 1
+        lastIdx = m.index + m[0].length
+        m = re.exec(s)
+    }
+
+    if lastIdx < s.length {
+        parts.push(s.slice(lastIdx))
+    }
+
+    return parts.length === 1 && typeof parts[0] === "string" ? parts[0] : parts
+}

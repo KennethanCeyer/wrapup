@@ -1,0 +1,125 @@
+<p align="center">
+  <img src="./docs/assets/logo_dark.svg#gh-dark-mode-only" width="440" alt="wrapup logo" />
+  <img src="./docs/assets/logo_light.svg#gh-light-mode-only" width="440" alt="wrapup logo" />
+</p>
+
+<p align="center">
+  Independent flat monochrome UI component framework authored in .upx and compiled with uptrans for unified navigation, Docs panels, and interactive storyboards.
+</p>
+
+<p align="center">
+  <a href="https://wrapup.uplang.dev">Website</a> |
+  <a href="https://wrapup.uplang.dev/storyboard">Storyboard</a> |
+  <a href="https://wrapup.uplang.dev/docs/getting-started">Docs</a> |
+  <a href="https://wrapup.uplang.dev/reference">Reference</a> |
+  <a href="https://wrapup.uplang.dev/attribution">Attribution</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/storyboard_dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/storyboard_light.png">
+    <img src="./docs/assets/storyboard_light.png" alt="wrapup interactive Storyboard preview" width="840">
+  </picture>
+</p>
+
+The capture above shows the live `wrapup.uplang.dev` Interactive Storyboard rendering `SiteHeader` and the canonical full-width `DocsMegaPanel`, complete with viewport width switching, Light and Dark stage toggles, prop reference tables, accessibility rules, and per-component testing checklists.
+
+## Quick Start
+
+Install `wrapup` alongside React 18 or 19 in any `.upx` project bundled with `uptrans`:
+
+```bash
+npm install react react-dom
+npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.0/wrapup-0.1.0.tgz
+```
+
+Load the flat monochrome stylesheet once in `src/main.upx` so `uptrans web bundle` merges design tokens and component rules automatically while keeping `src/ssr.upx` free of CSS imports:
+
+```upx
+import 'wrapup/styles.css'
+import './styles/global.css'
+import { createRoot } from 'react-dom/client'
+import { App } from './App.upx'
+
+const root = document.getElementById("root")
+if root != null {
+    createRoot(root).render(<App />)
+}
+```
+
+Compose `SiteHeader`, `DocsLayout`, `SiteFooter`, `SearchModal`, and `ScrollToTop` in `src/App.upx`:
+
+```upx
+import { useState } from 'react'
+import { SiteHeader, DocsLayout, SiteFooter, ScrollToTop } from 'wrapup'
+
+export func App({ initialPath }) {
+    const [route, setRoute] = useState(initialPath || "/")
+    const [theme, setTheme] = useState("light")
+
+    return <div>
+        <SiteHeader
+            brand={{ name: "mysite", badge: "v1.0", href: "/" }}
+            navItems={[{ label: "Docs", href: "/docs", isDocs: true }]}
+            docsChapters={CHAPTERS}
+            route={route}
+            navigate={setRoute}
+            theme={theme}
+            toggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+        />
+        <DocsLayout chapters={CHAPTERS} activeSlug="intro" navigate={setRoute} theme={theme} />
+        <SiteFooter brandName="mysite" metaText="Apache-2.0" navigate={setRoute} />
+        <ScrollToTop />
+    </div>
+}
+```
+
+Every component receives branding, routes, chapters, and runtime hooks strictly through props, with zero personal data or site-specific coupling inside the package.
+
+## Unified Docs Panel Standard
+
+`wrapup` standardizes documentation panel expansion on the `up` full-width header-anchored pattern via `SiteHeader` and `DocsMegaPanel`:
+
+- Spans edge-to-edge directly beneath `<header class="site-header">` with `.docs-mega-inner` aligned to `1200px`.
+- Opens immediately on pointer enter or keyboard focus (`aria-expanded="true"`), locks header auto-hide while open, dismisses immediately when hovering sibling navigation links, applies a 160 ms grace window on header leave, and closes cleanly on `Escape` or route change.
+- Collapses gracefully on tablet and mobile into `.mobile-drawer` and `DocsLayout`'s `.docs-mobile-bar`.
+
+Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.md).
+
+## Component Catalog (26 Components & 8 Utilities)
+
+| Category | Exports |
+| --- | --- |
+| Navigation & Shell | `SiteHeader`, `DocsMegaPanel`, `buildDocsMegaColumns`, `SiteFooter`, `PoweredByWrapup`, `AttributionGallery`, `Tabs`, `ThemeSwitcher`, `LanguageSwitcher`, `ScrollToTop` |
+| Docs & Search | `DocsLayout`, `SearchModal`, `SearchInput`, `HeaderSearch`, `TableOfContents` |
+| Content & Controls | `Accordion`, `CodeBlock`, `CopyButton`, `Callout`, `Checklist`, `MarkdownRenderer` |
+| Media & Motion | `ImageLightbox`, `ThemeAsset`, `AsciiHeroCanvas`, `AnimatedRoles`, `ShowcaseMarquee`, `TermrecPlayer`, `resolveTermrecTheme` |
+| Runtime Utilities | `renderInline`, `generatePattern`, `hashPatternSeed`, `formatPlainSuperscriptText`, `renderSuperscriptText`, `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue`, `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery`, `highlightLine`, `highlightCode`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` |
+
+Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
+
+## Testing and Coverage
+
+`wrapup` compiles all 35 `.upx` modules via `uptrans emit-js` and tests the emitted ESM output with HappyDOM, React 19, and `c8` V8 coverage mapped back to `.upx` sources via v3 source maps:
+
+```bash
+npm run build
+npm run test:coverage
+```
+
+Verified baseline across all 26 components and 8 utilities:
+
+- Statements: `99.93%` (threshold `>= 95%`)
+- Lines: `99.93%` (threshold `>= 95%`)
+- Functions: `100.00%` (threshold `>= 95%`)
+- Branches: `85.16%` (threshold `>= 85%`)
+- Flat design-style static audit: `0` violations
+
+## License and Footer Attribution Policy
+
+`wrapup` is licensed under the Apache License 2.0 with a required footer attribution notice. Any website rendered with `wrapup` components or stylesheets must include a legible `Powered by @wrapup` link to `https://wrapup.uplang.dev` in its footer.
+
+Using `<SiteFooter />` satisfies this requirement automatically. For custom footers, render `<PoweredByWrapup />` or copy any of the 8 ready-made formats (UPX, HTML, Markdown, SVG, plain text) from [ATTRIBUTION.md](./ATTRIBUTION.md) or [wrapup.uplang.dev/attribution](https://wrapup.uplang.dev/attribution).
+
+See [LICENSE](./LICENSE) for the complete license text and attribution notice.

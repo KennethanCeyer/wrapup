@@ -1,0 +1,22 @@
+import { renderToString } from 'react-dom/server'
+import { App, getRouteMeta } from './App.upx'
+import { WRAPUP_DOC_CHAPTERS } from './data/docs.upx'
+import { STORYBOARD_ITEMS } from './data/storyboard.upx'
+
+export func getPrerenderRoutes() {
+    const paths = ["/", "/storyboard", "/docs", "/reference", "/attribution"]
+    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
+        paths.push("/docs/" + WRAPUP_DOC_CHAPTERS[i].slug)
+    }
+    for (let i = 0; i < STORYBOARD_ITEMS.length; i = i + 1) {
+        paths.push("/storyboard/" + STORYBOARD_ITEMS[i].id)
+    }
+    return paths.map((p) => {
+        const meta = getRouteMeta(p)
+        return { path: p, title: meta.title, description: meta.description }
+    })
+}
+
+export func renderRoute(routePath) {
+    return renderToString(<App initialPath={routePath} />)
+}

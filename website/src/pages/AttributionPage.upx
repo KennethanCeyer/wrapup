@@ -1,0 +1,63 @@
+import { AttributionGallery, Callout, Checklist, PoweredByWrapup } from 'wrapup'
+
+export func AttributionPage({ navigate }) {
+    return <div className="wu-container" style={{ paddingTop: "48px", paddingBottom: "72px" }}>
+        <p className="section-eyebrow">License & Attribution Policy</p>
+        <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
+            Powered by @wrapup
+        </h1>
+        <p className="wu-section-lead">
+            wrapup is released under the Apache License 2.0 with a footer attribution requirement. Any public or internal website rendered with wrapup components or stylesheets must display a visible Powered by @wrapup notice linking to https://wrapup.uplang.dev in its footer.
+        </p>
+
+        <Callout
+            tone="info"
+            title="Automatic Compliance with SiteFooter"
+            body="If your site renders wrapup's `SiteFooter` component, the required `Powered by @wrapup` notice is already included automatically. Use the copyable formats below when building a custom footer or integrating wrapup stylesheets into static templates."
+            href="/storyboard/site-footer"
+            linkLabel="Inspect SiteFooter in Storyboard"
+            navigate={navigate}
+        />
+
+        <h2 className="sb-panel-heading" style={{ marginTop: "36px" }}>Requirements Checklist</h2>
+        <Checklist
+            items={[
+                "Place `Powered by @wrapup` inside the page footer (`<footer>`) where visitors can read it without opening a hidden menu.",
+                "Link `@wrapup` (or the full phrase) to `https://wrapup.uplang.dev`.",
+                "Maintain legible contrast in both Light (`#ffffff`) and Dark (`#000000`) themes.",
+                "Do not hide the notice via `display: none`, `opacity: 0`, `font-size: 0`, or zero-contrast colors.",
+                "Retain the attribution notice when redistributing starter templates or themes built on wrapup."
+            ]}
+        />
+
+        <h2 className="sb-panel-heading" style={{ marginTop: "36px" }}>Built-In Component Variants</h2>
+        <div className="wu-attr-variants">
+            <div className="wu-attr-card">
+                <span className="section-eyebrow">variant="inline"</span>
+                <div><PoweredByWrapup variant="inline" /></div>
+                <p className="wu-attr-desc">Default low-noise footer link suited for minimalist documentation portals and personal portfolios.</p>
+            </div>
+            <div className="wu-attr-card">
+                <span className="section-eyebrow">variant="badge" showArrow={true}</span>
+                <div><PoweredByWrapup variant="badge" showArrow={true} /></div>
+                <p className="wu-attr-desc">Flat hairline monospace badge that stands out clearly on subtle footer surfaces.</p>
+            </div>
+            <div className="wu-attr-card">
+                <span className="section-eyebrow">variant="pill"</span>
+                <div><PoweredByWrapup variant="pill" /></div>
+                <p className="wu-attr-desc">Compact rounded-pill attribution notice for centered editorial footers.</p>
+            </div>
+            <div className="wu-attr-card">
+                <span className="section-eyebrow">variant="block" showArrow={true}</span>
+                <div><PoweredByWrapup variant="block" showArrow={true} /></div>
+                <p className="wu-attr-desc">Full-width footer bar strip for narrow sidebars or mobile-first templates.</p>
+            </div>
+        </div>
+
+        <h2 className="sb-panel-heading" style={{ marginTop: "40px" }}>Copy-Ready Snippets (8 Formats)</h2>
+        <p className="wu-section-lead" style={{ marginBottom: "20px" }}>
+            Select a format tab below to preview the notice and copy the exact UPX, HTML, Markdown, SVG, or plain text markup into your repository.
+        </p>
+        <AttributionGallery defaultFormatId="upx-component" />
+    </div>
+}

@@ -1,0 +1,239 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+    SiteHeader,
+    SiteFooter,
+    ScrollToTop,
+    SearchModal,
+    buildDocsSearchIndex,
+    normalizePath,
+    parseRouteHash,
+    scrollToElementById,
+    resolveInitialTheme,
+    applyTheme,
+    toggleThemeValue
+} from 'wrapup'
+import { HomePage } from './pages/HomePage.upx'
+import { StoryboardPage } from './pages/StoryboardPage.upx'
+import { DocsPage } from './pages/DocsPage.upx'
+import { ReferencePage } from './pages/ReferencePage.upx'
+import { AttributionPage } from './pages/AttributionPage.upx'
+import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS, findWrapupDocChapter } from './data/docs.upx'
+import { STORYBOARD_ITEMS, findStoryboardItem } from './data/storyboard.upx'
+
+const ECOSYSTEM_SITES = [
+    { label: "up", href: "https://uplang.dev" },
+    { label: "upx", href: "https://upx.uplang.dev" },
+    { label: "uptrans", href: "https://uptrans.uplang.dev" },
+    { label: "upkg", href: "https://upkg.uplang.dev" },
+    { label: "uplift", href: "https://uplift.uplang.dev" },
+    { label: "upkit", href: "https://upkit.uplang.dev" },
+    { label: "upterm", href: "https://upterm.uplang.dev" },
+    { label: "upped", href: "https://upped.uplang.dev" },
+    { label: "upcom", href: "https://upcom.uplang.dev" },
+    { label: "termrec", href: "https://termrec.uplang.dev" },
+    { label: "coffee-bun", href: "https://coffee-bun.uplang.dev" },
+    { label: "wrapup", href: "https://wrapup.uplang.dev", current: true }
+]
+
+func WrapupMark() {
+    return <svg viewBox="0 0 28 24" width="24" height="20" fill="none">
+        <rect x="2" y="4" width="5" height="14" fill="currentColor" />
+        <rect x="11.5" y="8" width="5" height="10" fill="currentColor" />
+        <rect x="21" y="4" width="5" height="14" fill="currentColor" />
+        <rect x="2" y="20" width="24" height="2" fill="var(--text-tertiary)" />
+    </svg>
+}
+
+export func getRouteMeta(route) {
+    const p = normalizePath(route)
+    if p === "/storyboard" || p.startsWith("/storyboard/") {
+        const id = p === "/storyboard" ? "site-header" : p.slice(12)
+        const item = findStoryboardItem(id)
+        return {
+            title: item.name + " | wrapup Storyboard",
+            description: item.summary
+        }
+    }
+    if p === "/docs" || p.startsWith("/docs/") {
+        const slug = p === "/docs" ? "getting-started" : p.slice(6)
+        const ch = findWrapupDocChapter(slug)
+        return {
+            title: ch.title + " | wrapup Docs",
+            description: ch.description
+        }
+    }
+    if p === "/reference" {
+        return {
+            title: "API Reference | wrapup",
+            description: "Complete prop-by-prop API reference for all 26 wrapup components and 8 utility modules."
+        }
+    }
+    if p === "/attribution" {
+        return {
+            title: "Attribution Policy | wrapup",
+            description: "License requirements and 8 copy-ready Powered by @wrapup footer snippets in UPX, HTML, Markdown, SVG, and plain text."
+        }
+    }
+    return {
+        title: "wrapup | Flat Monochrome UI Framework for .upx",
+        description: "Independent, zero-shadow flat monochrome UI component framework for .upx and uptrans web applications with unified Docs panel expansion and interactive Storyboard."
+    }
+}
+
+export func App({ initialPath }) {
+    const [route, setRoute] = useState(() => {
+        if initialPath { return normalizePath(initialPath) }
+        if typeof window !== "undefined" { return normalizePath(window.location.pathname) }
+        return "/"
+    })
+    const [theme, setTheme] = useState("light")
+    const [searchOpen, setSearchOpen] = useState(false)
+
+    const searchItems = useMemo(() => {
+        const sbPages = STORYBOARD_ITEMS.map((it) => ({
+            id: "sb-" + it.id,
+            kind: "page",
+            icon: "ri-layout-grid-line",
+            title: it.name,
+            crumb: "Storyboard / " + it.group,
+            excerpt: it.summary,
+            keywords: it.props.map((pr) => pr.name).join(" "),
+            path: "/storyboard/" + it.id
+        }))
+        return buildDocsSearchIndex({
+            pages: [
+                { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 26 components and 8 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
+                { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
+                { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }
+            ].concat(sbPages),
+            chapters: WRAPUP_DOC_CHAPTERS,
+            docsBasePath: "/docs"
+        })
+    }, [])
+
+    useEffect(() => {
+        if typeof window === "undefined" { return }
+        const resolved = resolveInitialTheme("wrapup-theme")
+        applyTheme(resolved, "wrapup-theme")
+        setTheme(resolved)
+
+        const onPop = () => setRoute(normalizePath(window.location.pathname))
+        const onGlobalKey = (e) => {
+            if (e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === "k" {
+                e.preventDefault()
+                setSearchOpen((prev) => !prev)
+                return
+            }
+            if e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey {
+                const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : ""
+                if tag !== "input" && tag !== "textarea" && tag !== "select" && !(e.target && e.target.isContentEditable) {
+                    e.preventDefault()
+                    setSearchOpen(true)
+                }
+            }
+        }
+        window.addEventListener("popstate", onPop)
+        window.addEventListener("keydown", onGlobalKey)
+        return () => {
+            window.removeEventListener("popstate", onPop)
+            window.removeEventListener("keydown", onGlobalKey)
+        }
+    }, [])
+
+    useEffect(() => {
+        if typeof document === "undefined" { return }
+        document.title = getRouteMeta(route).title
+    }, [route])
+
+    const toggleTheme = () => {
+        const next = applyTheme(toggleThemeValue(theme), "wrapup-theme")
+        setTheme(next)
+    }
+
+    const navigate = (nextPath, hash) => {
+        const resolvedHash = parseRouteHash(nextPath, hash)
+        const target = normalizePath(nextPath)
+        if typeof window !== "undefined" {
+            const fullUrl = resolvedHash ? (target + "#" + resolvedHash) : target
+            if window.location.pathname !== target || (resolvedHash && window.location.hash !== "#" + resolvedHash) {
+                window.history.pushState({}, "", fullUrl)
+            }
+            if !resolvedHash {
+                window.scrollTo(0, 0)
+            } else {
+                setTimeout(() => {
+                    if !scrollToElementById(resolvedHash, 88) {
+                        window.scrollTo(0, 0)
+                    }
+                }, 60)
+            }
+        }
+        setRoute(target)
+    }
+
+    let page = <HomePage navigate={navigate} theme={theme} />
+    if route === "/storyboard" || route.startsWith("/storyboard/") {
+        const compId = route === "/storyboard" ? "site-header" : route.slice(12)
+        page = <StoryboardPage componentId={compId} navigate={navigate} theme={theme} />
+    } else if route === "/docs" || route.startsWith("/docs/") {
+        const slug = route === "/docs" ? "getting-started" : route.slice(6)
+        page = <DocsPage slug={slug} navigate={navigate} theme={theme} />
+    } else if route === "/reference" {
+        page = <ReferencePage navigate={navigate} />
+    } else if route === "/attribution" {
+        page = <AttributionPage navigate={navigate} />
+    }
+
+    return <div className="app-shell">
+        <SiteHeader
+            brand={{ name: "wrapup", badge: "v0.1", href: "/", logoNode: <WrapupMark /> }}
+            navItems={[
+                { label: "Storyboard", href: "/storyboard", matchPrefix: true },
+                { label: "Docs", href: "/docs", isDocs: true },
+                { label: "Reference", href: "/reference" },
+                { label: "Attribution", href: "/attribution" },
+                { label: "up", href: "https://uplang.dev", external: true }
+            ]}
+            docsChapters={WRAPUP_DOC_CHAPTERS}
+            docsGroups={WRAPUP_DOC_GROUPS}
+            defaultDocSlug="getting-started"
+            extraDocsLinks={[
+                { slug: "sb-link", title: "Interactive Storyboard", subtitle: "Live component workspace", href: "/storyboard" },
+                { slug: "attr-link", title: "Attribution Policy", subtitle: "Copy Powered by @wrapup tags", href: "/attribution" }
+            ]}
+            route={route}
+            navigate={navigate}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onOpenSearch={() => setSearchOpen(true)}
+            repoUrl="https://github.com/KennethanCeyer/wrapup"
+            repoTitle="GitHub: KennethanCeyer/wrapup"
+        />
+        <main className="app-main">{page}</main>
+        <SiteFooter
+            brandName="wrapup"
+            metaText="Apache-2.0. Built in .upx with uptrans."
+            links={[
+                { label: "Storyboard", href: "/storyboard" },
+                { label: "Docs", href: "/docs" },
+                { label: "Reference", href: "/reference" },
+                { label: "Attribution", href: "/attribution" },
+                { label: "Sponsor", href: "https://github.com/sponsors/KennethanCeyer", external: true },
+                { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
+            ]}
+            ecosystemSites={ECOSYSTEM_SITES}
+            attributionVariant="badge"
+            showAttributionArrow={true}
+            navigate={navigate}
+        />
+        <ScrollToTop />
+        <SearchModal
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            items={searchItems}
+            navigate={navigate}
+            placeholder="Search components, props, Docs panel spec, attribution..."
+            emptyHint="Try searching for DocsMegaPanel, SiteHeader, Accordion, or attribution."
+        />
+    </div>
+}

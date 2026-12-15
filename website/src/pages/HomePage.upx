@@ -1,0 +1,258 @@
+import { useState } from 'react'
+import {
+    AsciiHeroCanvas,
+    AnimatedRoles,
+    CopyButton,
+    DocsMegaPanel,
+    buildDocsMegaColumns,
+    PoweredByWrapup,
+    Accordion,
+    CodeBlock
+} from 'wrapup'
+import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
+import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
+
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.0/wrapup-0.1.0.tgz"
+
+export func HomePage({ navigate, theme }) {
+    const [previewOpen, setPreviewOpen] = useState(true)
+    const [previewCols, setPreviewCols] = useState("wide")
+
+    const allCols = buildDocsMegaColumns(
+        WRAPUP_DOC_CHAPTERS,
+        WRAPUP_DOC_GROUPS,
+        "/docs",
+        [{ slug: "sb", title: "Interactive Storyboard", subtitle: "Test all 26 components live", href: "/storyboard" }]
+    )
+    const shownCols = previewCols === "2" ? allCols.slice(0, 2) : allCols.slice(0, 3)
+
+    const highlights = [
+        {
+            id: "h-panel",
+            icon: "ri-layout-top-2-line",
+            title: "Unified up-standard Docs panel expansion",
+            meta: "SiteHeader + DocsMegaPanel",
+            body: "Replaces drifting floating popovers and broken mobile drawers with one full-width, header-anchored panel shared across up, upx, uplift, uptrans, upkg, upkit, upterm, upped, upcom, termrec, coffee-bun, and any external portfolio or blog built on wrapup.",
+            docHref: "/docs/docs-panel-spec",
+            docLabel: "Read panel spec"
+        },
+        {
+            id: "h-clean",
+            icon: "ri-shield-check-line",
+            title: "Independent and completely cleansed of personal data",
+            meta: "Zero PII",
+            body: "Every component accepts branding, routes, chapters, social links, and runtime callbacks strictly through props. No personal names, domains, or repository URLs are coupled inside component code.",
+            docHref: "/docs/getting-started",
+            docLabel: "Getting started"
+        },
+        {
+            id: "h-tested",
+            icon: "ri-test-tube-line",
+            title: "Compiled with uptrans and tested above 95% coverage",
+            meta: "99.9% lines / 100% funcs",
+            body: "All 35 .upx source modules compile through uptrans emit-js into standard ESM with v3 source maps and pass automated HappyDOM, React 19, SSR, and flat design-style verification.",
+            docHref: "/docs/testing-and-coverage",
+            docLabel: "Testing architecture"
+        }
+    ]
+
+    return <div>
+        <section className="wu-hero">
+            <AsciiHeroCanvas theme={theme} cellSize={26} />
+            <div className="wu-hero-inner">
+                <div className="wu-hero-grid">
+                    <div>
+                        <p className="section-eyebrow">wrapup v0.1.0 | .upx + uptrans UI Framework</p>
+                        <h1 className="wu-hero-title">
+                            One flat monochrome<br />
+                            <AnimatedRoles roles={["component framework.", "Docs panel standard.", "interactive storyboard."]} />
+                        </h1>
+                        <p className="wu-hero-lead">
+                            Independent, zero-shadow UI components authored in .upx and compiled with uptrans. Built to keep navigation, documentation panels, search, and adaptive Light/Dark themes consistent across every website.
+                        </p>
+                        <div className="wu-hero-actions">
+                            <button type="button" className="wu-btn-primary" onClick={() => navigate("/storyboard")}>
+                                <i className="ri-layout-grid-line" aria-hidden="true" />
+                                <span>Open Storyboard</span>
+                            </button>
+                            <button type="button" className="wu-btn-secondary" onClick={() => navigate("/docs/getting-started")}>
+                                <i className="ri-book-open-line" aria-hidden="true" />
+                                <span>Read Docs</span>
+                            </button>
+                            <button type="button" className="wu-btn-secondary" onClick={() => navigate("/attribution")}>
+                                <i className="ri-copyright-line" aria-hidden="true" />
+                                <span>Attribution Tags</span>
+                            </button>
+                        </div>
+                        <div className="wu-install-strip">
+                            <i className="ri-terminal-line" aria-hidden="true" />
+                            <code className="wu-install-cmd">{INSTALL_CMD}</code>
+                            <CopyButton text={INSTALL_CMD} label="Copy install command" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <CodeBlock
+                            title="src/App.upx"
+                            lang="upx"
+                            code={"import 'wrapup/styles.css'\nimport { SiteHeader, DocsLayout, SiteFooter } from 'wrapup'\n\nexport func App({ route, navigate, theme, toggleTheme }) {\n    return <>\n        <SiteHeader\n            brand={{ name: \"mysite\", badge: \"v1.0\", href: \"/\" }}\n            navItems={[{ label: \"Docs\", href: \"/docs\", isDocs: true }]}\n            docsChapters={CHAPTERS}\n            route={route}\n            navigate={navigate}\n            theme={theme}\n            toggleTheme={toggleTheme}\n        />\n        <DocsLayout chapters={CHAPTERS} activeSlug=\"intro\" navigate={navigate} theme={theme} />\n        <SiteFooter brandName=\"mysite\" metaText=\"Apache-2.0\" navigate={navigate} />\n    </>\n}"}
+                        />
+                    </div>
+                </div>
+
+                <div className="wu-metrics">
+                    <div>
+                        <div className="wu-metric-val tnum">26</div>
+                        <div className="wu-metric-label">Independent .upx components</div>
+                    </div>
+                    <div>
+                        <div className="wu-metric-val tnum">8</div>
+                        <div className="wu-metric-label">Pure runtime utility modules</div>
+                    </div>
+                    <div>
+                        <div className="wu-metric-val tnum">99.9%</div>
+                        <div className="wu-metric-label">Line & statement test coverage</div>
+                    </div>
+                    <div>
+                        <div className="wu-metric-val tnum">0</div>
+                        <div className="wu-metric-label">Drop shadows, emojis, or PII</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section">
+            <div className="wu-container">
+                <p className="section-eyebrow">Canonical Docs Panel Expansion</p>
+                <h2 className="wu-section-title">Exact up-style full-width panel on every site.</h2>
+                <p className="wu-section-lead">
+                    Instead of mixing floating popovers in upx, partial drawers in uplift, and missing panels in sibling portals, wrapup anchors a single edge-to-edge panel directly beneath the header with identical hover, focus, scroll-lock, and Escape semantics.
+                </p>
+
+                <div className="sb-controls-row" style={{ marginBottom: "16px" }}>
+                    <button
+                        type="button"
+                        className={previewOpen ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setPreviewOpen((p) => !p)}
+                    >
+                        <i className={previewOpen ? "ri-eye-line" : "ri-eye-off-line"} aria-hidden="true" />
+                        <span>{previewOpen ? "Panel Open" : "Panel Closed"}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={previewCols === "wide" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setPreviewCols("wide")}
+                    >3-Column Wide</button>
+                    <button
+                        type="button"
+                        className={previewCols === "2" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setPreviewCols("2")}
+                    >2-Column</button>
+                </div>
+
+                <div style={{ position: "relative", minHeight: previewOpen ? "420px" : "64px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
+                    <div style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}>
+                        <strong style={{ fontFamily: "var(--font-mono)", fontSize: "14px" }}>wrapup-header-preview</strong>
+                        <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
+                            Docs <i className={previewOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                        </span>
+                    </div>
+                    <DocsMegaPanel
+                        open={previewOpen}
+                        columns={shownCols}
+                        activeSlug="docs-panel-spec"
+                        onSelect={(e, href) => { e.preventDefault(); navigate(href) }}
+                    />
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section">
+            <div className="wu-container">
+                <p className="section-eyebrow">Architecture</p>
+                <h2 className="wu-section-title">Designed for long-term multi-site maintenance.</h2>
+                <Accordion items={highlights} defaultOpenIndex={0} navigate={navigate} />
+            </div>
+        </section>
+
+        <section className="wu-section">
+            <div className="wu-container">
+                <p className="section-eyebrow">Interactive Storyboard</p>
+                <h2 className="wu-section-title">Inspect every component before you import it.</h2>
+                <p className="wu-section-lead">
+                    Click any component below to launch its live Storyboard workspace with viewport switching, Light and Dark preview toggle, interactive prop controls, full prop documentation, and testing guides.
+                </p>
+                <div className="wu-grid-3">
+                    {STORYBOARD_ITEMS.slice(0, 9).map((item) => <button
+                        key={item.id}
+                        type="button"
+                        className="wu-catalog-card"
+                        onClick={() => navigate("/storyboard/" + item.id)}
+                    >
+                        <div className="wu-catalog-top">
+                            <span className="wu-catalog-name">{item.name}</span>
+                            <span className="wu-catalog-cov">{item.group}</span>
+                        </div>
+                        <p className="wu-catalog-desc">{item.summary}</p>
+                    </button>)}
+                </div>
+                <div style={{ marginTop: "24px" }}>
+                    <button type="button" className="wu-btn-secondary" onClick={() => navigate("/storyboard")}>
+                        <span>View all {STORYBOARD_ITEMS.length} entries in Storyboard</span>
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section">
+            <div className="wu-container">
+                <p className="section-eyebrow">Attribution Policy</p>
+                <h2 className="wu-section-title">Free under Apache-2.0 with footer attribution.</h2>
+                <p className="wu-section-lead">
+                    Websites built with wrapup components must include a legible Powered by @wrapup link in the footer. SiteFooter renders this automatically, and standalone copy-ready formats are provided for custom layouts.
+                </p>
+                <div className="wu-attr-preview-bar">
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
+                        <PoweredByWrapup variant="inline" />
+                        <PoweredByWrapup variant="badge" showArrow={true} />
+                        <PoweredByWrapup variant="pill" />
+                    </div>
+                    <button type="button" className="wu-btn-secondary" onClick={() => navigate("/attribution")}>
+                        <span>Copy HTML, UPX, Markdown & SVG snippets</span>
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section" style={{ borderBottom: 0 }}>
+            <div className="wu-container">
+                <div className="wu-sponsor-band">
+                    <div>
+                        <div className="wu-sponsor-mark">
+                            <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
+                                <path d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.565 20.565 0 0 0 8 13.393a20.561 20.561 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z" />
+                            </svg>
+                            <span>GitHub Sponsors</span>
+                        </div>
+                        <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.65 }}>
+                            wrapup is open source and maintained alongside the up language toolchain. Sponsorship directly funds ongoing cross-browser testing, documentation, and ecosystem tooling.
+                        </p>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                        <a
+                            href="https://github.com/sponsors/KennethanCeyer"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="wu-btn-primary"
+                        >
+                            <i className="ri-heart-line" aria-hidden="true" />
+                            <span>Sponsor on GitHub</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+}

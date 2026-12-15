@@ -1,0 +1,66 @@
+// Accessible dropdown language switcher with outside-click and Escape handling.
+import { useEffect, useRef, useState } from 'react'
+
+export func LanguageSwitcher({ lang, languages, onSwitchLanguage, className }) {
+    const [open, setOpen] = useState(false)
+    const ref = useRef(null)
+
+    const options = (languages && languages.length > 0 ? languages : ["en", "ko"]).map((item) => {
+        if typeof item === "string" {
+            return { code: item, label: item.toUpperCase() }
+        }
+        return { code: item.code, label: item.label || String(item.code || "").toUpperCase() }
+    })
+
+    useEffect(() => {
+        if typeof document === "undefined" { return }
+        const onDown = (e) => {
+            if ref.current && ref.current["contains"] && !ref.current["contains"](e.target) {
+                setOpen(false)
+            }
+        }
+        const onKey = (e) => {
+            if e.key === "Escape" { setOpen(false) }
+        }
+        document.addEventListener("mousedown", onDown)
+        document.addEventListener("keydown", onKey)
+        return () => {
+            document.removeEventListener("mousedown", onDown)
+            document.removeEventListener("keydown", onKey)
+        }
+    }, [])
+
+    const selectLang = (next) => {
+        setOpen(false)
+        if next !== lang && onSwitchLanguage {
+            onSwitchLanguage(next)
+        }
+    }
+
+    const activeOpt = options.find((o) => o.code === lang) || options[0]
+    const label = activeOpt ? activeOpt.label : String(lang || "en").toUpperCase()
+    const wrapCls = className ? ("lang-switcher " + className) : "lang-switcher"
+
+    return <div className={wrapCls} ref={ref}>
+        <button
+            type="button"
+            className={open ? "lang-switcher-btn open" : "lang-switcher-btn"}
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            aria-label="Change language"
+        >
+            <i className="ri-global-line" aria-hidden="true" />
+            <span>{label}</span>
+            <i className="ri-arrow-down-s-line lang-arrow" aria-hidden="true" />
+        </button>
+        {open && <ul className="lang-dropdown" role="menu">
+            {options.map((opt) => <li
+                key={opt.code}
+                role="menuitem"
+                className={lang === opt.code ? "lang-dropdown-item active" : "lang-dropdown-item"}
+                onClick={() => selectLang(opt.code)}
+            >{opt.label}</li>)}
+        </ul>}
+    </div>
+}

@@ -1,0 +1,85 @@
+// Unified SiteFooter with navigation links, social icons, ecosystem bar, and Powered by @wrapup notice.
+import { PoweredByWrapup } from './PoweredByWrapup.upx'
+
+export func SiteFooter({
+    brandName,
+    metaText,
+    copyright,
+    links,
+    socialLinks,
+    ecosystemSites,
+    ecosystemLabel,
+    navigate,
+    attributionVariant,
+    showAttributionArrow,
+    className
+}) {
+    const go = (e, href) => {
+        if navigate && href && href.startsWith("/") {
+            e.preventDefault()
+            navigate(href)
+        }
+    }
+
+    const footerCls = className ? ("site-footer no-print " + className) : "site-footer no-print"
+    const hasLinks = links && links.length > 0
+    const hasSocials = socialLinks && socialLinks.length > 0
+    const hasEcosystem = ecosystemSites && ecosystemSites.length > 0
+
+    return <footer className={footerCls}>
+        <div className="footer-container">
+            <div className="footer-inner">
+                <div className="footer-copy">
+                    {brandName && <strong>{brandName}</strong>}
+                    {brandName && metaText && " | "}
+                    {metaText}
+                    {!brandName && !metaText && copyright}
+                </div>
+                {hasLinks && <div className="footer-links">
+                    {links.map((item) => {
+                        const isExt = item.external || (item.href && !item.href.startsWith("/"))
+                        return <a
+                            key={item.href || item.label}
+                            href={item.href}
+                            target={isExt ? "_blank" : undefined}
+                            rel={isExt ? "noopener noreferrer" : undefined}
+                            onClick={isExt ? undefined : (e) => go(e, item.href)}
+                        >{item.label}</a>
+                    })}
+                </div>}
+                {hasSocials && <div className="footer-socials">
+                    {socialLinks.map((link) => <a
+                        key={link.name || link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={link.name}
+                        className="footer-social-link"
+                    >
+                        <i className={link.icon} aria-hidden="true" />
+                    </a>)}
+                </div>}
+            </div>
+
+            {hasEcosystem && <div className="footer-eco" aria-label={ecosystemLabel || "Ecosystem"}>
+                <span className="footer-eco-label">{ecosystemLabel || "Ecosystem"}</span>
+                {ecosystemSites.map((site) => <a
+                    key={site.label}
+                    href={site.href}
+                    className={site.current ? "is-current" : ""}
+                    target={site.current ? undefined : "_blank"}
+                    rel={site.current ? undefined : "noopener noreferrer"}
+                    onClick={site.current ? (e) => go(e, "/") : undefined}
+                >{site.label}</a>)}
+            </div>}
+
+            <div className="footer-bottom-meta">
+                {copyright && (brandName || metaText) ? <span className="footer-copy">{copyright}</span> : <span />}
+                <PoweredByWrapup
+                    variant={attributionVariant || "inline"}
+                    showArrow={showAttributionArrow}
+                />
+            </div>
+        </div>
+    </footer>
+}

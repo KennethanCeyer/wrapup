@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="640" height="120" role="img" aria-label="wrapup logo">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&amp;display=swap');
+      .t { font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; white-space: pre; }
+    </style>
+  </defs>
+  <rect width="640" height="120" fill="#ffffff" />
+  <g class="t" fill="#0a0a0a">
+    <text x="28" y="34" xml:space="preserve">█▀▀▀▀▀█   █   █ █▀▀▀█ █▀▀▀█ █▀▀▀█ █   █ █▀▀▀█</text>
+    <text x="28" y="49.6" xml:space="preserve">█ █▄█ █   █   █ █▄▄▄▀ █▄▄▄█ █▄▄▄█ █   █ █▄▄▄█</text>
+    <text x="28" y="65.2" xml:space="preserve">█ ▀█▀ █   █ █ █ █  █  █   █ █     █   █ █    </text>
+    <text x="28" y="80.8" xml:space="preserve">█▄▄▄▄▄█   ▀▄▀▄▀ ▀   ▀ ▀   ▀ ▀     ▀▀▀▀▀ ▀    </text>
+  </g>
+  <g class="t" fill="#6e6e6e">
+    <text x="28" y="96.4" xml:space="preserve">▀▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀</text>
+  </g>
+</svg>

@@ -1,0 +1,107 @@
+// Zero-dependency monochrome syntax highlighter for up, upx, bash, JS/TS, HTML/CSS, JSON, Java, Swift, and C.
+
+const KEYWORDS = new Set([
+    "func", "function", "class", "interface", "enum", "type", "import", "from", "as", "export",
+    "const", "let", "var", "return", "if", "else", "for", "in", "of", "while", "break", "continue",
+    "match", "switch", "case", "default", "try", "catch", "finally", "throw", "with", "out", "up", "down", "side",
+    "where", "orderby", "select", "desc", "asc", "true", "false", "nil", "null", "undefined", "this", "self", "it",
+    "super", "override", "async", "await", "test", "implements", "extends", "public", "private",
+    "protected", "static", "void", "new", "package", "extension", "struct", "typeof", "instanceof"
+])
+
+const TYPES = new Set([
+    "int", "float", "str", "bool", "byte", "List", "Array", "Bytes", "Map", "Set", "UpFlow", "Side", "Weak",
+    "Span", "StrSpan", "StrBuf", "FlowGroup", "Pipe", "Error", "Ptr", "CMem", "Int", "String", "Bool", "Double",
+    "Promise", "Record", "HTMLElement", "Response", "Request"
+])
+
+const SLASH_COMMENT_LANGS = new Set([
+    "js", "jsx", "ts", "tsx", "java", "swift", "c", "cpp", "css", "upx", "json"
+])
+
+export func highlightLine(line, lang, lineIdx) {
+    const s = String(line == null ? "" : line)
+    const l = String(lang || "up").toLowerCase()
+
+    if l === "bash" || l === "sh" || l === "shell" {
+        if s.trim().startsWith("#") {
+            return <span key={lineIdx} className="tok-cmt">{s}</span>
+        }
+        return <span key={lineIdx}>{s}</span>
+    }
+
+    if l === "text" || l === "plain" {
+        return <span key={lineIdx}>{s}</span>
+    }
+
+    const tokens = []
+    let i = 0
+    const n = s.length
+    let tokId = 0
+    const isSlashLang = SLASH_COMMENT_LANGS.has(l)
+
+    while i < n {
+        const ch = s[i]
+        if (ch === "#" && !isSlashLang) || (isSlashLang && ch === "/" && i + 1 < n && s[i + 1] === "/") {
+            tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i)}</span>)
+            break
+        }
+        if ch === "\"" || ch === "'" || ch === "`" {
+            let j = i + 1
+            while j < n {
+                if s[j] === "\\" { j = j + 2; continue }
+                if s[j] === ch { j = j + 1; break }
+                j = j + 1
+            }
+            tokens.push(<span key={tokId} className="tok-str">{s.slice(i, j)}</span>)
+            tokId = tokId + 1
+            i = j
+            continue
+        }
+        if ch === "@" {
+            let j = i + 1
+            while j < n && new RegExp("[A-Za-z0-9_.-]").test(s[j]) { j = j + 1 }
+            tokens.push(<span key={tokId} className="tok-ann">{s.slice(i, j)}</span>)
+            tokId = tokId + 1
+            i = j
+            continue
+        }
+        if ch >= "0" && ch <= "9" {
+            let j = i + 1
+            while j < n && new RegExp("[0-9._xXa-fA-F]").test(s[j]) { j = j + 1 }
+            tokens.push(<span key={tokId} className="tok-num">{s.slice(i, j)}</span>)
+            tokId = tokId + 1
+            i = j
+            continue
+        }
+        if new RegExp("[A-Za-z_]").test(ch) {
+            let j = i + 1
+            while j < n && new RegExp("[A-Za-z0-9_]").test(s[j]) { j = j + 1 }
+            const word = s.slice(i, j)
+            const nextCh = j < n ? s[j] : ""
+            if KEYWORDS.has(word) {
+                tokens.push(<span key={tokId} className="tok-kw">{word}</span>)
+            } else if TYPES.has(word) || (word[0] >= "A" && word[0] <= "Z") {
+                tokens.push(<span key={tokId} className="tok-type">{word}</span>)
+            } else if nextCh === "(" {
+                tokens.push(<span key={tokId} className="tok-fn">{word}</span>)
+            } else {
+                tokens.push(<span key={tokId}>{word}</span>)
+            }
+            tokId = tokId + 1
+            i = j
+            continue
+        }
+        let j = i + 1
+        while j < n && !new RegExp("[A-Za-z0-9_\"'`#@/]").test(s[j]) { j = j + 1 }
+        tokens.push(<span key={tokId}>{s.slice(i, j)}</span>)
+        tokId = tokId + 1
+        i = j
+    }
+    return <span key={lineIdx}>{tokens}</span>
+}
+
+export func highlightCode(code, lang) {
+    const lines = String(code || "").split("\n")
+    return lines.map((ln, idx) => <span key={idx}>{highlightLine(ln, lang || "up", idx)}{idx < lines.length - 1 ? "\n" : ""}</span>)
+}

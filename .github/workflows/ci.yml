@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install uptrans
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v0.1.0/uptrans-linux-x86_64" \
+            -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
+          echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build wrapup package
+        run: npm run build
+
+      - name: Verify >=95% coverage
+        run: npm run test:coverage
+
+      - name: Pack local wrapup tarball
+        run: npm pack --silent
+
+      - name: Build wrapup.uplang.dev website
+        working-directory: website
+        run: |
+          npm install
+          npm run build
+          test -f dist/index.html
+          test -f dist/storyboard/index.html
+          test -f dist/attribution/index.html

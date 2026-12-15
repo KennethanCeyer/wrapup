@@ -1,0 +1,32 @@
+// Floating scroll-to-top button with configurable visibility threshold.
+import { useEffect, useState } from 'react'
+
+export func ScrollToTop({ threshold, className, ariaLabel }) {
+    const minY = typeof threshold === "number" ? threshold : 360
+    const [visible, setVisible] = useState(false)
+
+    useEffect(() => {
+        if typeof window === "undefined" { return }
+        const onScroll = () => setVisible((window.scrollY || 0) > minY)
+        onScroll()
+        window.addEventListener("scroll", onScroll, { passive: true })
+        return () => window.removeEventListener("scroll", onScroll)
+    }, [minY])
+
+    if !visible { return null }
+
+    const cls = className ? ("scroll-top-btn " + className) : "scroll-top-btn"
+
+    return <button
+        type="button"
+        className={cls}
+        aria-label={ariaLabel || "Scroll to top"}
+        onClick={() => {
+            if typeof window !== "undefined" && window.scrollTo {
+                window.scrollTo({ top: 0, behavior: "smooth" })
+            }
+        }}
+    >
+        <i className="ri-arrow-up-line" aria-hidden="true" />
+    </button>
+}

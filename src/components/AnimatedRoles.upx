@@ -1,0 +1,36 @@
+// Character-staggered rotating role text display.
+import { useEffect, useRef, useState } from 'react'
+
+export func AnimatedRoles({ roles, displayInterval, initialRestInterval, className }) {
+    const list = roles && roles.length > 0 ? roles : [""]
+    const dispMs = typeof displayInterval === "number" ? displayInterval : 2000
+    const restMs = typeof initialRestInterval === "number" ? initialRestInterval : 5000
+    const [currentIndex, setCurrentIndex] = useState(0)
+    const isInitial = useRef(true)
+
+    useEffect(() => {
+        if list.length <= 1 { return }
+        const delay = isInitial.current && currentIndex === 0 ? restMs : dispMs
+        const timer = setTimeout(() => {
+            if isInitial.current && currentIndex === 0 {
+                isInitial.current = false
+            }
+            setCurrentIndex((prev) => (prev + 1) % list.length)
+        }, delay)
+        return () => clearTimeout(timer)
+    }, [currentIndex, list.length, dispMs, restMs])
+
+    const currentRole = list[currentIndex] || ""
+    const chars = currentRole.split("")
+    const wrapCls = className ? ("animated-roles-wrap " + className) : "animated-roles-wrap"
+
+    return <span className={wrapCls}>
+        <span key={currentRole} className="animated-role-line">
+            {chars.map((ch, idx) => <span
+                key={idx}
+                className="animated-role-char"
+                style={{ animationDelay: (idx * 0.045) + "s" }}
+            >{ch === " " ? "\u00A0" : ch}</span>)}
+        </span>
+    </span>
+}

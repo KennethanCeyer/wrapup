@@ -1,0 +1,46 @@
+// Accessible copy-to-clipboard button with visual confirmation state.
+import { useEffect, useRef, useState } from 'react'
+
+export func CopyButton({ text, className, label, copiedLabel, showText, resetMs, onCopy }) {
+    const [copied, setCopied] = useState(false)
+    const timerRef = useRef(null)
+
+    useEffect(() => {
+        return () => {
+            if timerRef.current != null {
+                clearTimeout(timerRef.current)
+            }
+        }
+    }, [])
+
+    const handleCopy = () => {
+        const payload = String(text == null ? "" : text)
+        if typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText {
+            try {
+                const p = navigator.clipboard.writeText(payload)
+                if p && p.catch { p.catch(() => {}) }
+            } catch (e) {}
+        }
+        setCopied(true)
+        if onCopy { onCopy(payload) }
+        if timerRef.current != null { clearTimeout(timerRef.current) }
+        timerRef.current = setTimeout(() => {
+            setCopied(false)
+            timerRef.current = null
+        }, typeof resetMs === "number" ? resetMs : 1600)
+    }
+
+    const cls = className ? ("copy-btn " + className) : "copy-btn"
+    const idleText = label || "Copy"
+    const doneText = copiedLabel || "Copied"
+
+    return <button
+        type="button"
+        className={cls}
+        onClick={handleCopy}
+        aria-label={copied ? doneText : idleText}
+    >
+        <i className={copied ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+        {showText && <span>{copied ? doneText : idleText}</span>}
+    </button>
+}

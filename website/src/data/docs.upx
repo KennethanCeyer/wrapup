@@ -1,0 +1,420 @@
+// Exhaustive, zero-omission documentation chapters for wrapup.uplang.dev.
+
+export const WRAPUP_DOC_GROUPS = [
+    "Core Architecture",
+    "Navigation & Docs",
+    "Components & Media",
+    "Quality & Migration"
+]
+
+export const WRAPUP_DOC_CHAPTERS = [
+    {
+        slug: "getting-started",
+        group: "Core Architecture",
+        title: "Getting Started",
+        subtitle: "Install wrapup with uptrans and React 19",
+        description: "Install wrapup, load the flat monochrome stylesheet, configure uptrans bundling and static SSR pre-rendering, and render your first page with the required footer attribution.",
+        sections: [
+            {
+                id: "why-wrapup",
+                heading: "Why wrapup Exists",
+                body: "Web applications across the up ecosystem and personal portfolios previously maintained independent copies of headers, documentation panels, accordions, syntax highlighters, search modals, and footers. Over time, each site drifted in behavior: some portals rendered a floating popover for documentation links while others expanded a full-width panel below the navigation bar, and mobile chapter drawers broke when stylesheets diverged.",
+                paragraphs: [
+                    "wrapup consolidates all 26 UI components and 8 runtime utilities into a single, PII-free package authored in .upx and compiled through uptrans emit-js. Every website imports the exact same compiled ESM modules and semantic CSS tokens, so navigation behavior, keyboard shortcuts, and visual hierarchy remain identical everywhere."
+                ]
+            },
+            {
+                id: "installation",
+                heading: "Installation",
+                body: "Add wrapup alongside react and react-dom in your website package.json, or register it in upkg.toml for up toolchain discovery.",
+                codeTitle: "Install via npm or release tarball",
+                codeLang: "bash",
+                code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.0/wrapup-0.1.0.tgz"
+            },
+            {
+                id: "stylesheet-entry",
+                heading: "Loading Styles in main.upx",
+                body: "Import wrapup/styles.css once in your client entrypoint (src/main.upx) before your site-specific CSS file. Keep src/App.upx free of CSS imports so Node.js static SSR pre-rendering executes without needing a CSS loader.",
+                steps: [
+                    {
+                        title: "Load base tokens and component styles",
+                        text: "Add `import 'wrapup/styles.css'` at the top of `src/main.upx`. uptrans web bundle resolves the package export automatically and emits a single merged CSS bundle."
+                    },
+                    {
+                        title: "Add site-specific layout overrides second",
+                        text: "Import `./styles/global.css` immediately after `wrapup/styles.css` so your landing page grids can reference tokens such as `--bg-canvas`, `--bg-subtle`, `--text-primary`, and `--border-subtle`."
+                    },
+                    {
+                        title: "Keep SSR entrypoints pure JavaScript",
+                        text: "Render `<App initialPath={route} />` from `src/ssr.upx` using `react-dom/server`. Every wrapup component guards `window` and `document` access for deterministic server rendering."
+                    }
+                ],
+                codeTitle: "src/main.upx",
+                codeLang: "upx",
+                code: "import 'wrapup/styles.css'\nimport './styles/global.css'\nimport { createRoot } from 'react-dom/client'\nimport { App } from './App.upx'\n\nconst rootEl = document.getElementById(\"root\")\nif rootEl != null {\n    createRoot(rootEl).render(<App />)\n}"
+            },
+            {
+                id: "minimal-app",
+                heading: "Minimal Complete Application",
+                body: "Compose SiteHeader, DocsLayout, SiteFooter, ScrollToTop, and SearchModal from wrapup to launch a complete documentation portal in under 40 lines of .upx.",
+                codeTitle: "src/App.upx",
+                codeLang: "upx",
+                code: "import { useState } from 'react'\nimport { SiteHeader, DocsLayout, SiteFooter, ScrollToTop, applyTheme, toggleThemeValue } from 'wrapup'\n\nexport func App({ initialPath }) {\n    const [route, setRoute] = useState(initialPath || \"/\")\n    const [theme, setTheme] = useState(\"light\")\n    const toggleTheme = () => setTheme((prev) => applyTheme(toggleThemeValue(prev)))\n\n    return <div>\n        <SiteHeader\n            brand={{ name: \"mysite\", badge: \"v1.0\", href: \"/\" }}\n            navItems={[{ label: \"Docs\", href: \"/docs\", isDocs: true }]}\n            docsChapters={CHAPTERS}\n            route={route}\n            navigate={setRoute}\n            theme={theme}\n            toggleTheme={toggleTheme}\n        />\n        <main>\n            <DocsLayout chapters={CHAPTERS} activeSlug=\"intro\" navigate={setRoute} theme={theme} />\n        </main>\n        <SiteFooter brandName=\"mysite\" metaText=\"Apache-2.0\" navigate={setRoute} />\n        <ScrollToTop />\n    </div>\n}"
+            },
+            {
+                id: "package-exports",
+                heading: "Package Exports Map",
+                body: "wrapup exposes tree-shakeable ESM entrypoints and standalone stylesheets via standard package.json exports recognized by both uptrans npm_linker and Node.js 20+.",
+                table: {
+                    headers: ["Import Path", "Contents", "Recommended Usage"],
+                    rows: [
+                        ["wrapup", "All 26 components and 8 utility modules", "Default import for applications and SSR"],
+                        ["wrapup/styles.css", "Design tokens plus all component rules", "Single CSS import in src/main.upx"],
+                        ["wrapup/tokens.css", "Only CSS custom properties (Light and Dark)", "Headless token usage with custom CSS"],
+                        ["wrapup/components/<Name>", "Individual compiled component module", "Direct single-component import"],
+                        ["wrapup/utils/<name>", "Individual utility module", "Pure helper imports in scripts or tests"]
+                    ]
+                },
+                note: "Every production site built with wrapup must display Powered by @wrapup in the footer. SiteFooter renders this notice automatically; see the Attribution Policy page for standalone formats."
+            }
+        ]
+    },
+    {
+        slug: "design-tokens",
+        group: "Core Architecture",
+        title: "Design Tokens & Flat Monochrome System",
+        subtitle: "Light (#ffffff) and Dark (#000000) semantic variables",
+        description: "Understand the strict flat monochrome token ramp, typography stack, 4px spatial rhythm, compatibility aliases, and prohibited patterns enforced across every wrapup component.",
+        sections: [
+            {
+                id: "palette-ramp",
+                heading: "Achromatic Surface and Ink Ramp",
+                body: "wrapup communicates depth through tonal surface contrast and hairline borders rather than blur shadows or saturated status colors. Both themes switch atomically through the html[data-theme] attribute while honoring prefers-color-scheme on first load.",
+                table: {
+                    headers: ["Token", "Light (#ffffff)", "Dark (#000000)", "Role"],
+                    rows: [
+                        ["--bg-canvas", "#ffffff", "#000000", "Primary page canvas and sticky header surface"],
+                        ["--bg-subtle", "#fafafa", "#111111", "Secondary chrome, code headers, search inputs, callout backgrounds"],
+                        ["--bg-elevated", "#f4f4f5", "#1a1a1a", "Active nav items, inline code spans, hover highlights"],
+                        ["--bg-active", "#e4e4e7", "#27272a", "Pressed control surface"],
+                        ["--text-primary", "#101216", "#ffffff", "Headings, primary labels, active tabs, strong ink"],
+                        ["--text-secondary", "#52525b", "#a1a1aa", "Body paragraphs, inactive navigation links, excerpts"],
+                        ["--text-tertiary", "#71717a", "#71717a", "Eyebrow labels, breadcrumbs, keyboard hints, timestamps"],
+                        ["--border-subtle", "#eaeaea", "#262626", "Hairline structural boundaries"],
+                        ["--border-strong", "#d4d4d8", "#3f3f46", "Interactive hover borders and modal frames"],
+                        ["--status-danger", "#991b1b", "#e5a0a0", "Minimal functional error text only"]
+                    ]
+                }
+            },
+            {
+                id: "typography-grid",
+                heading: "Typography and 4px Spatial Rhythm",
+                body: "Headings and Latin numerals pair Gilroy or Plus Jakarta Sans with Pretendard for Korean and CJK copy, while code, shortcuts, metrics, and metadata render in Roboto Mono with tabular numerals (.tnum).",
+                bullets: [
+                    "Every spacing token follows the 4px base grid: --space-1 (4px), --space-2 (8px), --space-3 (12px), --space-4 (16px), --space-5 (20px), --space-6 (24px), --space-8 (32px).",
+                    "Mobile form inputs lock font-size at 16px inside the max-width: 768px media query to prevent iOS Safari focus auto-zoom.",
+                    "Interactive mobile buttons maintain at least 44px minimum touch height.",
+                    "Iconography uses Remix Icons (ri-*) exclusively with zero Unicode emojis anywhere in labels, empty states, or headings."
+                ]
+            },
+            {
+                id: "compatibility-aliases",
+                heading: "Cross-Site Compatibility Aliases",
+                body: "To let existing up ecosystem sites and personal portfolios migrate incrementally without rewriting hundreds of CSS lines, tokens.css defines aliases that track the canonical variables.",
+                codeTitle: "Compatibility aliases included in wrapup/tokens.css",
+                codeLang: "css",
+                code: ":root {\n  --bg: var(--bg-canvas);\n  --fg: var(--text-primary);\n  --fg-muted: var(--text-secondary);\n  --border: var(--border-subtle);\n  --color-body: var(--bg-canvas);\n  --color-text: var(--text-primary);\n  --color-background: var(--bg-subtle);\n  --color-border: var(--border-subtle);\n}"
+            },
+            {
+                id: "prohibited-patterns",
+                heading: "Prohibited Visual Patterns",
+                body: "Every commit in wrapup is validated by the static design audit script to guarantee zero drift from flat minimalism.",
+                bullets: [
+                    "Zero box-shadow, drop-shadow, or text-shadow declarations.",
+                    "Zero multi-colored rainbow badges, pills, or decorative gradient backgrounds.",
+                    "Zero nested card-inside-card frames or redundant full-width divider lines.",
+                    "Zero emojis in UI strings, placeholders, or component defaults."
+                ]
+            }
+        ]
+    },
+    {
+        slug: "docs-panel-spec",
+        group: "Navigation & Docs",
+        title: "Canonical Docs Mega-Panel Spec",
+        subtitle: "Unified full-width header-anchored expansion (up standard)",
+        description: "The exact interaction, layout, timing, keyboard focus, and responsive specification that unifies documentation panel expansion across up, upx, uplift, uptrans, and every wrapup portal.",
+        sections: [
+            {
+                id: "inconsistency-resolved",
+                heading: "Resolving Multi-Site Panel Drift",
+                body: "Previously, up rendered a full-width panel anchored edge-to-edge under the sticky header, upx rendered a narrow centered floating card (.nav-mega-panel), uplift copied the full-width HTML while omitting mobile chapter drawer rules, and several sibling portals lacked a Docs expansion menu entirely.",
+                paragraphs: [
+                    "wrapup establishes a single canonical component pair, SiteHeader and DocsMegaPanel, matching the exact up standard. No portal needs to hand-code hover timers, blur guards, or column CSS ever again."
+                ]
+            },
+            {
+                id: "geometry-layout",
+                heading: "Geometry and Column Grid",
+                body: "DocsMegaPanel attaches directly to the bottom edge of <header className=\"site-header\"> using position: absolute; top: 100%; left: 0; right: 0; z-index: 45;. Its outer background spans 100% of the viewport width with a 1px hairline border-top and border-bottom, while .docs-mega-inner aligns strictly to var(--max-width) (1200px).",
+                table: {
+                    headers: ["Column Configuration", "CSS Modifier", "Grid Template", "When Selected"],
+                    rows: [
+                        ["3 columns (wide lead)", ".docs-mega-inner", "minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr)", "First group has 4+ chapters and total groups >= 2"],
+                        ["3 columns (balanced)", ".docs-mega-inner.cols-3-even", "repeat(3, minmax(0, 1fr))", "3 groups with balanced chapter counts"],
+                        ["2 columns", ".docs-mega-inner.cols-2", "minmax(0, 1.4fr) minmax(0, 1fr)", "Exactly 2 documentation groups"],
+                        ["1 column", ".docs-mega-inner.cols-1", "minmax(0, 1fr)", "Single group documentation portal"]
+                    ]
+                }
+            },
+            {
+                id: "interaction-contract",
+                heading: "Pointer, Scroll, and Keyboard State Machine",
+                body: "Every interaction transition is tested in tests/navigation.test.mjs and tests/edge-coverage.test.mjs to guarantee identical behavior across browsers.",
+                steps: [
+                    {
+                        title: "Open immediately on hover or keyboard focus",
+                        text: "Entering `.nav-docs-trigger` with a pointer or focusing the Docs anchor cancels any pending close timer and opens `DocsMegaPanel` immediately (`aria-expanded=\"true\"`)."
+                    },
+                    {
+                        title: "Lock header visibility while panel is open",
+                        text: "Auto-hide scroll logic evaluates `hidden && !docsOpen`, so scrolling slightly while reading the mega-panel never hides the header underneath the user."
+                    },
+                    {
+                        title: "Dismiss immediately when hovering sibling links",
+                        text: "Moving the pointer onto any other primary navigation link (such as Downloads, Reference, Benchmarks, or Storyboard) closes the panel with zero lag."
+                    },
+                    {
+                        title: "Apply a 160ms grace window on header leave",
+                        text: "Leaving `<header>` or moving focus outside `headerRef` schedules a 160ms close timer so diagonal mouse movement from the Docs trigger into a column item never flickers closed."
+                    },
+                    {
+                        title: "Close on Escape, item selection, or route change",
+                        text: "Pressing Escape anywhere in the window, clicking a chapter link, or changing the `route` prop closes the panel and clears any queued timer."
+                    }
+                ]
+            },
+            {
+                id: "mobile-fallback",
+                heading: "Responsive Tablet and Mobile Behavior",
+                body: "At viewports <= 1024px, .docs-mega-inner gracefully collapses from 3 columns to 2 columns. At viewports <= 768px, the desktop .nav-links and .docs-mega-panel hide and SiteHeader exposes the full-screen .mobile-drawer containing an inline 2-column .mobile-docs-sub chapter grid. Simultaneously, DocsLayout reveals its sticky .docs-mobile-bar chapter toggle above the article.",
+                codeTitle: "Configuring SiteHeader with auto-grouped DocsMegaPanel",
+                codeLang: "upx",
+                code: "<SiteHeader\n    brand={{ name: \"uplift\", badge: \"v0.1.0\", href: \"/\" }}\n    navItems={[\n        { label: \"Install\", href: \"/install\" },\n        { label: \"Docs\", href: \"/docs\", isDocs: true },\n        { label: \"Reference\", href: \"/reference\", matchPrefix: true }\n    ]}\n    docsChapters={DOC_CHAPTERS}\n    docsGroups={DOC_GROUPS}\n    extraDocsLinks={[{ slug: \"ref\", title: \"API Reference\", subtitle: \"All signatures\", href: \"/reference\" }]}\n    route={route}\n    navigate={navigate}\n    theme={theme}\n    toggleTheme={toggleTheme}\n    onOpenSearch={() => setSearchOpen(true)}\n/>"
+            }
+        ]
+    },
+    {
+        slug: "navigation-shell",
+        group: "Navigation & Docs",
+        title: "Navigation, Shell & Attribution",
+        subtitle: "SiteHeader, SiteFooter, PoweredByWrapup, Tabs, Switchers, ScrollToTop",
+        description: "Complete usage guide for the top-level chrome components that frame every application, including theme and locale controls, keyboard-accessible tabs, and required attribution.",
+        sections: [
+            {
+                id: "site-header",
+                heading: "SiteHeader",
+                body: "SiteHeader renders a sticky 64px top bar with brand slot (SVG node or image logo), primary navigation links, canonical DocsMegaPanel integration, Cmd/Ctrl+K search trigger, optional LanguageSwitcher, GitHub repository shortcut, ThemeSwitcher, and mobile drawer.",
+                bullets: [
+                    "Pass `autoHide={false}` for dashboards or tool views that require a permanently pinned header.",
+                    "Pass `extraSlot` to inject compact inline controls such as `HeaderSearch` into the navigation bar.",
+                    "Pass `aliases` on any nav item (for example `aliases: [\"/install\"]` on `/downloads`) so legacy paths highlight the active tab accurately."
+                ]
+            },
+            {
+                id: "site-footer",
+                heading: "SiteFooter and PoweredByWrapup",
+                body: "SiteFooter adapts cleanly to both multi-site documentation ecosystems and personal portfolios. It renders brand/license text, navigation links, social icon links, an optional Ecosystem directory row, and the mandatory Powered by @wrapup attribution in the bottom meta bar.",
+                codeTitle: "Footer with ecosystem links and attribution badge",
+                codeLang: "upx",
+                code: "<SiteFooter\n    brandName=\"wrapup\"\n    metaText=\"Apache-2.0. Built in .upx with uptrans.\"\n    links={[\n        { label: \"Storyboard\", href: \"/storyboard\" },\n        { label: \"Docs\", href: \"/docs\" },\n        { label: \"Attribution\", href: \"/attribution\" }\n    ]}\n    ecosystemSites={ECOSYSTEM_SITES}\n    attributionVariant=\"badge\"\n    showAttributionArrow={true}\n    navigate={navigate}\n/>"
+            },
+            {
+                id: "tabs-switchers",
+                heading: "Tabs, ThemeSwitcher, LanguageSwitcher, and ScrollToTop",
+                body: "Tabs implements a flat bottom-underline tab strip with full WAI-ARIA tablist semantics and ArrowRight, ArrowLeft, Home, and End keyboard navigation. ThemeSwitcher toggles Light and Dark icons cleanly. LanguageSwitcher accepts either string codes (`[\"en\", \"ko\"]`) or `{ code, label }` objects and dismisses on outside click or Escape. ScrollToTop mounts lazily only after `window.scrollY` passes its threshold (default 360px).",
+                codeTitle: "Keyboard-accessible flat underline Tabs",
+                codeLang: "upx",
+                code: "<Tabs\n    tabs={[\n        { id: \"upx\", label: \"UPX\", icon: \"ri-code-s-slash-line\" },\n        { id: \"html\", label: \"HTML\" },\n        { id: \"md\", label: \"Markdown\" }\n    ]}\n    activeId={format}\n    onChange={setFormat}\n    ariaLabel=\"Snippet formats\"\n/>"
+            }
+        ]
+    },
+    {
+        slug: "documentation-system",
+        group: "Navigation & Docs",
+        title: "Documentation & Search Components",
+        subtitle: "DocsLayout, SearchModal, SearchInput, HeaderSearch, TableOfContents",
+        description: "Build fast, searchable technical documentation and long-form editorial articles with unified sidebar filtering, weighted Cmd+K search, and proportional reading-progress tables of contents.",
+        sections: [
+            {
+                id: "docs-layout",
+                heading: "DocsLayout 3-Column Shell",
+                body: "DocsLayout renders a sticky filterable left chapter sidebar (240px), a fluid reading column, and a sticky right-hand On This Page outline (200px) with automatic scroll-spy highlighting. On screens narrower than 768px, the left sidebar collapses into an accessible collapsible top bar (.docs-mobile-bar) so readers never scroll past dozens of links before reaching the heading.",
+                bullets: [
+                    "Supports structured chapter sections: `callout`, `body`, `paragraphs`, `steps`, `bullets`, `widget`, `demo` (Light/Dark image pair), `code` (with optional `onExecuteCode` and `onOpenPlayground`), `note`, and `table`.",
+                    "Automatically computes Previous and Next chapter pager links from the chapter array order.",
+                    "Accepts `renderWidget(widgetName, section)` so specialized portals can embed interactive previews directly inside documentation chapters."
+                ]
+            },
+            {
+                id: "search-modal",
+                heading: "SearchModal and Weighted Indexing",
+                body: "Combine `buildDocsSearchIndex` with `SearchModal` to deliver instant client-side search across pages, documentation chapters, deep section headings, tables, steps, and code presets.",
+                codeTitle: "Building a search index and wiring SearchModal",
+                codeLang: "upx",
+                code: "import { SearchModal, buildDocsSearchIndex } from 'wrapup'\n\nconst searchItems = buildDocsSearchIndex({\n    pages: [{ id: \"sb\", title: \"Storyboard\", excerpt: \"Interactive preview\", path: \"/storyboard\" }],\n    chapters: DOC_CHAPTERS\n})\n\n<SearchModal\n    open={searchOpen}\n    onClose={() => setSearchOpen(false)}\n    items={searchItems}\n    navigate={navigate}\n/>"
+            },
+            {
+                id: "toc-and-inputs",
+                heading: "TableOfContents, SearchInput, and HeaderSearch",
+                body: "TableOfContents computes proportional vertical positions for H2 and H3 headings, tracks scroll progress with a hairline vertical indicator bar, collapses H3 entries automatically when total headings exceed 12, and smooth-scrolls with header offset compensation. SearchInput provides an inline filter field with a clear button, while HeaderSearch expands smoothly inside a navigation bar on click and collapses on empty blur."
+            }
+        ]
+    },
+    {
+        slug: "content-components",
+        group: "Components & Media",
+        title: "Content, Code & Editorial Primitives",
+        subtitle: "Accordion, CodeBlock, CopyButton, Callout, Checklist, MarkdownRenderer",
+        description: "Reusable editorial primitives engineered for technical documentation, project write-ups, blog posts, and interactive tutorials.",
+        sections: [
+            {
+                id: "accordion-and-callout",
+                heading: "Accordion and Callout",
+                body: "Accordion animates expansion smoothly using CSS grid-template-rows (0fr to 1fr) with zero height measurement jitter. It supports single-item folding by default or `allowMultiple={true}` for FAQ matrices, renders inline markdown in titles, bodies, and bullets, and optionally attaches a Show More navigation link.",
+                paragraphs: [
+                    "Callout provides 5 restrained monochrome tones (`info`, `note`, `tip`, `warning`, `danger`) with paired Remix Icons and optional inline action links."
+                ]
+            },
+            {
+                id: "codeblock-and-copy",
+                heading: "CodeBlock and CopyButton",
+                body: "CodeBlock pairs zero-dependency syntax highlighting (`highlightLine`) with an integrated CopyButton, optional `actionLabel` button, and optional async `onExecute` runner. Execution requests track a monotonic sequence counter (`runSeqRef`) so stale responses from previous snippets never overwrite the active output pane.",
+                codeTitle: "Runnable CodeBlock with decoupled execution callback",
+                codeLang: "upx",
+                code: "<CodeBlock\n    title=\"example.up\"\n    lang=\"up\"\n    code={'func main() { print(\"hello wrapup\") }'}\n    runnable={true}\n    onExecute={async (src) => ({ ok: true, output: \"hello wrapup\\n\", engine: \"upx VM\", elapsedMs: 2 })}\n    actionLabel=\"Playground\"\n    onAction={(src) => openPlayground(src)}\n/>"
+            },
+            {
+                id: "markdown-checklist",
+                heading: "MarkdownRenderer, Checklist, and Superscript",
+                body: "MarkdownRenderer renders pre-parsed structured blocks (`html`, `code`, `checklist`, `accordion`, `callout`, `page-preview`, `youtube`, `pdf`, `audio`) alongside desktop hover footnote tooltips and mobile tap footnote modals. Checklist renders crisp Remix checkbox items from inline markdown or trusted HTML, and `renderSuperscriptText` formats `(^note)` annotations cleanly."
+            }
+        ]
+    },
+    {
+        slug: "media-and-motion",
+        group: "Components & Media",
+        title: "Media, Canvas & Showcase Visuals",
+        subtitle: "ShowcaseMarquee, ImageLightbox, ThemeAsset, AsciiHeroCanvas, AnimatedRoles, TermrecPlayer",
+        description: "Interactive visual components designed with opposite-theme contrast, reduced-motion awareness, and zero external CSS dependencies.",
+        sections: [
+            {
+                id: "showcase-marquee",
+                heading: "ShowcaseMarquee",
+                body: "ShowcaseMarquee displays ecosystem projects across 2 counter-scrolling rows with Previous, Pause/Play, and Next controls plus pointer drag-to-scrub. Cards apply opposite-theme contrast automatically: Light mode renders dark cards with `thumbDark` previews, and Dark mode renders light cards with `thumbLight` previews.",
+                bullets: [
+                    "Drag gestures exceeding 6px suppress accidental anchor clicks on release.",
+                    "Single-item lists render cleanly as 1 row without duplicating an empty second row.",
+                    "All controls include explicit `aria-label` and `aria-pressed` states."
+                ]
+            },
+            {
+                id: "canvas-roles-media",
+                heading: "AsciiHeroCanvas, AnimatedRoles, ThemeAsset, ImageLightbox, and TermrecPlayer",
+                body: "AsciiHeroCanvas draws a subtle monochrome pointer-reactive ASCII field at up to 2x device pixel ratio and halts continuous animation automatically when `prefers-reduced-motion: reduce` is active. AnimatedRoles cycles role headlines with staggered character entrances. ThemeAsset switches Light and Dark images purely via CSS `html[data-theme]` rules so zero JavaScript flicker occurs on hydration. ImageLightbox opens zoomed previews with Escape and backdrop dismissal, and TermrecPlayer synchronizes `@kennethanceyer/termrec-player` instances with live `data-theme` mutations via `MutationObserver`."
+            }
+        ]
+    },
+    {
+        slug: "testing-and-coverage",
+        group: "Quality & Migration",
+        title: "Testing Architecture & >=95% Coverage",
+        subtitle: "HappyDOM + React 19 + c8 V8 coverage + design-style static audit",
+        description: "How wrapup tests every component and utility against compiled uptrans ESM output to maintain over 99% line and statement coverage and 100% function coverage.",
+        sections: [
+            {
+                id: "test-strategy",
+                heading: "Testing Compiled .upx Output Directly",
+                body: "Rather than mocking away the compiler, wrapup builds every .upx file through `uptrans emit-js src -o dist` first and executes the full test suite directly against `dist/`. Because uptrans emits v3 source maps alongside every module, `c8` reports exact line, statement, function, and branch coverage mapped back to the original `.upx` source files.",
+                codeTitle: "Running build, audit, and coverage gate",
+                codeLang: "bash",
+                code: "npm run build\nnpm run test:coverage"
+            },
+            {
+                id: "coverage-targets",
+                heading: "Automated Coverage Thresholds",
+                body: "The repository enforces strict minimum thresholds in `package.json` so regressions fail CI immediately.",
+                table: {
+                    headers: ["Metric", "Required Minimum", "Verified Baseline", "Scope"],
+                    rows: [
+                        ["Statements", "95%", "99.9%+", "All 26 components and 8 utilities"],
+                        ["Lines", "95%", "99.9%+", "All 26 components and 8 utilities"],
+                        ["Functions", "95%", "100%", "All exported and internal handlers"],
+                        ["Branches", "85%", "85%+", "Error, keyboard, SSR, and responsive paths"]
+                    ]
+                }
+            },
+            {
+                id: "checklist-per-component",
+                heading: "Per-Component Verification Checklist",
+                body: "Every component added to wrapup must satisfy five verification checks before release.",
+                bullets: [
+                    "SSR safety: renders deterministically with `react-dom/server` `renderToString` without throwing when `window` or `document` is absent.",
+                    "Keyboard and ARIA semantics: Escape closes overlays, Arrow keys navigate tabs and search lists, `aria-expanded` and `aria-selected` reflect live state.",
+                    "Zero PII and zero site coupling: no hardcoded personal names, domains, or repository URLs inside component source.",
+                    "Design-style static audit: passes `audit_ui.mjs` with 0 violations (zero shadows, zero emojis, zero raw accent hex leaks).",
+                    "Light and Dark visual verification: inspected in headless Chromium across desktop and 390px mobile viewports."
+                ]
+            }
+        ]
+    },
+    {
+        slug: "migration-guide",
+        group: "Quality & Migration",
+        title: "Ecosystem Migration Guide",
+        subtitle: "Migrating up ecosystem portals, documentation sites, and personal portfolios",
+        description: "Step-by-step procedure for replacing duplicated per-site components with thin wrapup wrappers while preserving every site's brand identity and custom interactive features.",
+        sections: [
+            {
+                id: "step-by-step",
+                heading: "Four-Step Migration Workflow",
+                body: "Migrating an existing .upx website to wrapup keeps site-specific data files and custom visualizers untouched while replacing shared UI primitives with tested wrapup components.",
+                steps: [
+                    {
+                        title: "Add wrapup dependency",
+                        text: "Install the versioned `wrapup` release tarball in the site's `package.json` and run `npm install`."
+                    },
+                    {
+                        title: "Import wrapup/styles.css in src/main.upx",
+                        text: "Load `import 'wrapup/styles.css'` before `./styles/global.css` so canonical `.docs-mega-panel`, `.docs-mobile-bar`, `.wu-powered-by`, and token rules are always present."
+                    },
+                    {
+                        title: "Delegate shared components to wrapup",
+                        text: "Replace copied implementations of Header, Footer, Accordion, CodeBlock, ScrollToTop, SearchModal, AsciiHeroCanvas, TermrecCastPlayer, TableOfContents, Checklist, MarkdownRenderer, CopyButton, LanguageSwitcher, and ThemeSwitcher with thin wrappers around `wrapup` exports."
+                    },
+                    {
+                        title: "Verify Docs panel, attribution, and build",
+                        text: "Confirm the Docs link expands the canonical full-width `.docs-mega-panel`, confirm `Powered by @wrapup` appears in the footer, build with `npm run build`, and inspect Light and Dark renders."
+                    }
+                ]
+            },
+            {
+                id: "wrapper-example",
+                heading: "Thin Wrapper Pattern",
+                body: "Keeping a site-local `src/components/Header.upx` that passes site branding and chapters into `wrapup`'s `SiteHeader` minimizes diff churn across pages while guaranteeing 100% consistent panel behavior.",
+                codeTitle: "Site-local Header.upx delegating to wrapup SiteHeader",
+                codeLang: "upx",
+                code: "import { SiteHeader } from 'wrapup'\nimport { DOC_CHAPTERS, DOC_GROUPS } from '../data/docs.upx'\n\nexport func Header({ route, navigate, theme, toggleTheme, onOpenSearch }) {\n    return <SiteHeader\n        brand={{ name: \"upx\", badge: \"v0.1\", href: \"/\" }}\n        navItems={[\n            { label: \"Install\", href: \"/install\" },\n            { label: \"Docs\", href: \"/docs\", isDocs: true },\n            { label: \"Reference\", href: \"/reference\", matchPrefix: true },\n            { label: \"Benchmarks\", href: \"/benchmarks\" },\n            { label: \"Playground\", href: \"/playground\" }\n        ]}\n        docsChapters={DOC_CHAPTERS}\n        docsGroups={DOC_GROUPS}\n        defaultDocSlug=\"quick-start\"\n        route={route}\n        navigate={navigate}\n        theme={theme}\n        toggleTheme={toggleTheme}\n        onOpenSearch={onOpenSearch}\n        repoUrl=\"https://github.com/KennethanCeyer/upx\"\n    />\n}"
+            }
+        ]
+    }
+]
+
+export func findWrapupDocChapter(slug) {
+    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
+        if WRAPUP_DOC_CHAPTERS[i].slug === slug {
+            return WRAPUP_DOC_CHAPTERS[i]
+        }
+    }
+    return WRAPUP_DOC_CHAPTERS[0]
+}

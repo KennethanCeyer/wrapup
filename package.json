@@ -1,0 +1,76 @@
+{
+  "name": "wrapup",
+  "version": "0.1.0",
+  "description": "Flat monochrome UI component framework for .upx and uptrans web applications, featuring unified Docs panel navigation, interactive Storyboard, and zero-shadow adaptive Light/Dark themes.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./components/*": "./dist/components/*.js",
+    "./utils/*": "./dist/utils/*.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "ATTRIBUTION.md",
+    "upkg.toml"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://wrapup.uplang.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KennethanCeyer/wrapup.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KennethanCeyer/wrapup/issues"
+  },
+  "keywords": [
+    "wrapup",
+    "up",
+    "upx",
+    "uptrans",
+    "ui",
+    "components",
+    "design-system",
+    "monochrome",
+    "storyboard",
+    "react"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@kennethanceyer/termrec-player": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@kennethanceyer/termrec-player": "https://github.com/KennethanCeyer/termrec/releases/download/player-v0.1.2/kennethanceyer-termrec-player-0.1.2.tgz",
+    "c8": "^10.1.3",
+    "happy-dom": "^17.4.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-pkg.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "c8 --check-coverage --lines 95 --functions 95 --statements 95 --branches 85 --include='dist/**' --exclude='dist/index.js' node --test tests/*.test.mjs",
+    "pack:release": "node scripts/pack-release.mjs",
+    "website:build": "npm --prefix website run build",
+    "website:dev": "npm --prefix website run dev"
+  }
+}

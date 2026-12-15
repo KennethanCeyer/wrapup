@@ -1,0 +1,71 @@
+// Flat monochrome expandable Accordion with inline markdown and single/multi-open support.
+import { useState } from 'react'
+import { renderInline } from '../utils/inlineMarkdown.upx'
+
+export func Accordion({ items, defaultOpenIndex, allowMultiple, navigate, className }) {
+    const list = items || []
+    const startIdx = typeof defaultOpenIndex === "number" ? defaultOpenIndex : 0
+    const [openIndices, setOpenIndices] = useState(() => (startIdx >= 0 && startIdx < list.length ? [startIdx] : []))
+
+    const toggle = (idx) => {
+        setOpenIndices((prev) => {
+            const exists = prev.indexOf(idx) >= 0
+            if allowMultiple {
+                return exists ? prev.filter((x) => x !== idx) : prev.concat([idx])
+            }
+            return exists ? [] : [idx]
+        })
+    }
+
+    if list.length === 0 { return null }
+
+    const wrapCls = className ? ("accordion-list " + className) : "accordion-list"
+
+    return <div className={wrapCls}>
+        {list.map((item, idx) => {
+            const isOpen = openIndices.indexOf(idx) >= 0
+            return <div key={item.id || item.title || idx} className={isOpen ? "accordion-item is-open" : "accordion-item"}>
+                <button
+                    type="button"
+                    className="accordion-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => toggle(idx)}
+                >
+                    <span className="accordion-trigger-main">
+                        {item.icon && <i className={item.icon + " accordion-icon"} aria-hidden="true" />}
+                        <span className="accordion-title">{renderInline(item.title, navigate)}</span>
+                    </span>
+                    <span className="accordion-trigger-right">
+                        {item.meta && <span className="accordion-meta tnum">{item.meta}</span>}
+                        <i className={isOpen ? "ri-subtract-line accordion-chevron" : "ri-add-line accordion-chevron"} aria-hidden="true" />
+                    </span>
+                </button>
+                <div className="accordion-body-wrap" aria-hidden={!isOpen}>
+                    <div className="accordion-body-inner">
+                        {item.body && <p className="accordion-text">{renderInline(item.body, navigate)}</p>}
+                        {item.bullets && <ul className="accordion-bullets">
+                            {item.bullets.map((b, bIdx) => <li key={bIdx}>{renderInline(b, navigate)}</li>)}
+                        </ul>}
+                        {item.docHref && <div className="accordion-more">
+                            <a
+                                href={item.docHref}
+                                className="accordion-more-link"
+                                onClick={(e) => {
+                                    if item.docHref.startsWith("/") && navigate {
+                                        e.preventDefault()
+                                        navigate(item.docHref)
+                                    }
+                                }}
+                                target={item.docHref.startsWith("/") ? undefined : "_blank"}
+                                rel={item.docHref.startsWith("/") ? undefined : "noopener noreferrer"}
+                            >
+                                <span>{item.docLabel || "Show more"}</span>
+                                <i className="ri-arrow-right-line" aria-hidden="true" />
+                            </a>
+                        </div>}
+                    </div>
+                </div>
+            </div>
+        })}
+    </div>
+}

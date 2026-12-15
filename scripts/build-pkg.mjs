@@ -1,0 +1,155 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const srcDir = path.join(rootDir, "src");
+const distDir = path.join(rootDir, "dist");
+
+function findUptrans() {
+  const candidates = [
+    process.env.UPTRANS_BIN,
+    process.env.UPX_BIN,
+    path.join(os.homedir(), ".local/bin/uptrans"),
+    "/usr/local/bin/uptrans",
+    "/usr/bin/uptrans",
+  ].filter(Boolean);
+
+  for (const c of candidates) {
+    try {
+      fs.accessSync(c, fs.constants.X_OK);
+      return c;
+    } catch {}
+  }
+
+  const found = execFileSync("which", ["uptrans"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+  if (found) return found;
+  throw new Error("uptrans binary not found. Set UPTRANS_BIN or install uptrans on PATH.");
+}
+
+const INDEX_DTS = `import type { ReactNode } from "react";
+
+export interface DocsMegaItem {
+  slug?: string;
+  title: string;
+  subtitle?: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface DocsMegaColumn {
+  heading?: string;
+  wide?: boolean;
+  items: DocsMegaItem[];
+}
+
+export interface SiteBrand {
+  name?: string;
+  badge?: string;
+  href?: string;
+  ariaLabel?: string;
+  logoNode?: ReactNode;
+  logoSrc?: string;
+  logoAlt?: string;
+  logoHeight?: number;
+}
+
+export interface SiteNavItem {
+  label: string;
+  href: string;
+  matchPrefix?: boolean;
+  aliases?: string[];
+  external?: boolean;
+  isDocs?: boolean;
+}
+
+export declare function buildDocsMegaColumns(
+  chapters?: any[],
+  groups?: string[],
+  docsBasePath?: string,
+  extraLinks?: DocsMegaItem[]
+): DocsMegaColumn[];
+
+export declare function DocsMegaPanel(props: Record<string, any>): ReactNode;
+export declare function SiteHeader(props: Record<string, any>): ReactNode;
+export declare function SiteFooter(props: Record<string, any>): ReactNode;
+export declare function DocsLayout(props: Record<string, any>): ReactNode;
+export declare function PoweredByWrapup(props: Record<string, any>): ReactNode;
+export declare function AttributionGallery(props: Record<string, any>): ReactNode;
+export declare function Accordion(props: Record<string, any>): ReactNode;
+export declare function CodeBlock(props: Record<string, any>): ReactNode;
+export declare function CopyButton(props: Record<string, any>): ReactNode;
+export declare function Callout(props: Record<string, any>): ReactNode;
+export declare function Tabs(props: Record<string, any>): ReactNode;
+export declare function SearchModal(props: Record<string, any>): ReactNode;
+export declare function SearchInput(props: Record<string, any>): ReactNode;
+export declare function HeaderSearch(props: Record<string, any>): ReactNode;
+export declare function ScrollToTop(props: Record<string, any>): ReactNode;
+export declare function ThemeSwitcher(props: Record<string, any>): ReactNode;
+export declare function LanguageSwitcher(props: Record<string, any>): ReactNode;
+export declare function TableOfContents(props: Record<string, any>): ReactNode;
+export declare function Checklist(props: Record<string, any>): ReactNode;
+export declare function MarkdownRenderer(props: Record<string, any>): ReactNode;
+export declare function ImageLightbox(props: Record<string, any>): ReactNode;
+export declare function ThemeAsset(props: Record<string, any>): ReactNode;
+export declare function AsciiHeroCanvas(props: Record<string, any>): ReactNode;
+export declare function AnimatedRoles(props: Record<string, any>): ReactNode;
+export declare function ShowcaseMarquee(props: Record<string, any>): ReactNode;
+export declare function TermrecPlayer(props: Record<string, any>): ReactNode;
+export declare function resolveTermrecTheme(themeOverride?: string | null): "minimal-light" | "minimal-dark";
+
+export declare function renderInline(text: string, navigate?: (path: string) => void): ReactNode;
+export declare function generatePattern(theme: string, seed: string): string;
+export declare function hashPatternSeed(seed: string): number;
+export declare const PATTERN_COUNT: number;
+export declare function formatPlainSuperscriptText(text: string): string;
+export declare function renderSuperscriptText(text: string): ReactNode;
+export declare function normalizePath(p?: string): string;
+export declare function parseRouteHash(pathWithHash?: string, explicitHash?: string): string;
+export declare function isRouteActive(currentRoute: string, targetPath: string, options?: { matchPrefix?: boolean; aliases?: string[] }): boolean;
+export declare function scrollToElementById(id: string, offsetPx?: number): boolean;
+export declare const DEFAULT_THEME_STORAGE_KEY: string;
+export declare function resolveInitialTheme(storageKey?: string): "light" | "dark";
+export declare function applyTheme(theme: string, storageKey?: string): "light" | "dark";
+export declare function toggleThemeValue(currentTheme: string): "light" | "dark";
+export declare function cleanSearchText(s?: string): string;
+export declare function makeSearchSnippet(text?: string, query?: string): string;
+export declare function buildDocsSearchIndex(options?: Record<string, any>): any[];
+export declare function scoreSearchEntry(item: any, q: string, tokens: string[]): number;
+export declare function runSearchQuery(items: any[], rawQuery?: string, limit?: number): any[];
+export declare function highlightLine(line: string, lang?: string, lineIdx?: number): ReactNode;
+export declare function highlightCode(code: string, lang?: string): ReactNode;
+export declare const WRAPUP_ATTRIBUTION_URL: string;
+export declare const WRAPUP_ATTRIBUTION_TEXT: string;
+export declare const WRAPUP_ATTRIBUTION_PREFIX: string;
+export declare const WRAPUP_ATTRIBUTION_HANDLE: string;
+export declare const ATTRIBUTION_SNIPPETS: Array<{ id: string; label: string; format: string; description: string; code: string }>;
+export declare function getAttributionSnippet(id: string): { id: string; label: string; format: string; description: string; code: string };
+`;
+
+function main() {
+  const uptrans = findUptrans();
+  fs.rmSync(distDir, { recursive: true, force: true });
+  fs.mkdirSync(distDir, { recursive: true });
+
+  console.log(`[wrapup] emitting ESM modules via ${uptrans}`);
+  execFileSync(uptrans, ["emit-js", "src", "-o", "dist", "--no-check"], {
+    cwd: rootDir,
+    stdio: "inherit",
+  });
+
+  const tokensCss = fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8");
+  const wrapupCss = fs.readFileSync(path.join(srcDir, "styles", "wrapup.css"), "utf8");
+
+  fs.writeFileSync(path.join(distDir, "tokens.css"), tokensCss, "utf8");
+  fs.writeFileSync(path.join(distDir, "styles.css"), `${tokensCss}\n${wrapupCss}`, "utf8");
+  fs.writeFileSync(path.join(distDir, "index.d.ts"), INDEX_DTS, "utf8");
+
+  console.log("[wrapup] built dist/ ESM modules, tokens.css, styles.css, and index.d.ts");
+}
+
+main();

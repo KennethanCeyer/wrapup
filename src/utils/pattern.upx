@@ -1,0 +1,51 @@
+// Deterministic monochrome CSS background pattern generator.
+
+export const PATTERN_COUNT = 20
+
+export func hashPatternSeed(seed) {
+    let hash = 0
+    const s = String(seed || "")
+    for (let i = 0; i < s.length; i = i + 1) {
+        const ch = s.charCodeAt(i)
+        hash = ((hash << 5) - hash) + ch
+        hash = hash | 0
+    }
+    return Math.abs(hash)
+}
+
+export func generatePattern(theme, seed) {
+    const isDark = theme === "dark"
+    const a1 = isDark ? "0.15" : "0.12"
+    const a2 = isDark ? "0.20" : "0.18"
+    const a3 = isDark ? "0.25" : "0.24"
+    const c1 = "rgba(var(--pattern-rgb), " + a1 + ")"
+    const c2 = "rgba(var(--pattern-rgb), " + a2 + ")"
+    const c3 = "rgba(var(--pattern-rgb), " + a3 + ")"
+
+    const idx = hashPatternSeed(seed)
+
+    const patterns = [
+        "radial-gradient(" + c2 + " 1px, transparent 1px)",
+        "linear-gradient(45deg, " + c1 + " 25%, transparent 25%, transparent 75%, " + c1 + " 75%)",
+        "linear-gradient(45deg, transparent 48%, " + c2 + " 48%, " + c2 + " 52%, transparent 52%), linear-gradient(-45deg, transparent 48%, " + c2 + " 48%, " + c2 + " 52%, transparent 52%)",
+        "repeating-linear-gradient(45deg, " + c1 + ", " + c1 + " 1px, transparent 1px, transparent 6px)",
+        "repeating-conic-gradient(" + c1 + " 0% 25%, transparent 0% 50%)",
+        "radial-gradient(circle, " + c2 + " 2px, transparent 2px)",
+        "linear-gradient(0deg, " + c2 + " 1px, transparent 1px), linear-gradient(90deg, " + c2 + " 1px, transparent 1px)",
+        "repeating-linear-gradient(0deg, " + c1 + ", " + c1 + " 1px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, " + c1 + ", " + c1 + " 1px, transparent 1px, transparent 10px)",
+        "radial-gradient(" + c3 + " 1px, transparent 2px)",
+        "linear-gradient(135deg, " + c1 + " 25%, transparent 25%), linear-gradient(225deg, " + c1 + " 25%, transparent 25%)",
+        "linear-gradient(45deg, " + c1 + " 25%, transparent 25%), linear-gradient(-45deg, " + c1 + " 25%, transparent 25%)",
+        "repeating-radial-gradient(circle, " + c2 + ", " + c2 + " 1px, transparent 1px, transparent 10px)",
+        "repeating-linear-gradient(45deg, " + c2 + " 0, " + c2 + " 1px, transparent 1px, transparent 10px)",
+        "repeating-linear-gradient(-45deg, " + c2 + " 0, " + c2 + " 1px, transparent 1px, transparent 10px)",
+        "radial-gradient(circle at 0% 50%, " + c2 + " 3px, transparent 3px), radial-gradient(circle at 100% 50%, " + c2 + " 3px, transparent 3px)",
+        "radial-gradient(circle at 50% 0, " + c2 + " 3px, transparent 3px), radial-gradient(circle at 50% 100%, " + c2 + " 3px, transparent 3px)",
+        "linear-gradient(to right, " + c2 + " 1px, transparent 1px), linear-gradient(to bottom, " + c2 + " 1px, transparent 1px)",
+        "repeating-linear-gradient(135deg, " + c1 + ", " + c1 + " 10px, transparent 10px, transparent 20px)",
+        "repeating-linear-gradient(to right, " + c1 + ", " + c1 + " 5px, transparent 5px, transparent 10px)",
+        "repeating-linear-gradient(to bottom, " + c1 + ", " + c1 + " 5px, transparent 5px, transparent 10px)"
+    ]
+
+    return patterns[idx % patterns.length]
+}

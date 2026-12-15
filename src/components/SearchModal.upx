@@ -1,0 +1,178 @@
+// Instant keyboard-accessible Cmd/Ctrl+K SearchModal for documentation and commands.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { makeSearchSnippet, runSearchQuery } from '../utils/search.upx'
+
+export func SearchModal({
+    open,
+    onClose,
+    items,
+    navigate,
+    onSelectItem,
+    placeholder,
+    emptyHint,
+    ariaLabel
+}) {
+    const [query, setQuery] = useState("")
+    const [activeIdx, setActiveIdx] = useState(0)
+    const inputRef = useRef(null)
+    const listRef = useRef(null)
+
+    const allItems = items || []
+    const results = useMemo(() => runSearchQuery(allItems, query, 14), [query, allItems])
+
+    useEffect(() => {
+        setActiveIdx(0)
+    }, [query, open])
+
+    useEffect(() => {
+        if !open { return }
+        setQuery("")
+        setActiveIdx(0)
+        if typeof document !== "undefined" {
+            const prevOverflow = document.body.style.overflow
+            document.body.style.overflow = "hidden"
+            const timer = setTimeout(() => {
+                if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
+            }, 20)
+            return () => {
+                clearTimeout(timer)
+                document.body.style.overflow = prevOverflow
+            }
+        }
+    }, [open])
+
+    useEffect(() => {
+        if !open || !listRef.current { return }
+        const activeEl = listRef.current.querySelector ? listRef.current.querySelector(".search-item.is-active") : null
+        if activeEl && activeEl.scrollIntoView {
+            activeEl.scrollIntoView({ block: "nearest" })
+        }
+    }, [activeIdx, open])
+
+    if !open { return null }
+
+    const activate = (item) => {
+        if !item { return }
+        if onClose { onClose() }
+        if onSelectItem {
+            const handled = onSelectItem(item)
+            if handled === true { return }
+        }
+        if navigate && item.path {
+            navigate(item.path, item.hash || "")
+        }
+    }
+
+    const onKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            if onClose { onClose() }
+            return
+        }
+        if e.key === "ArrowDown" {
+            e.preventDefault()
+            if results.length > 0 {
+                setActiveIdx((activeIdx + 1) % results.length)
+            }
+            return
+        }
+        if e.key === "ArrowUp" {
+            e.preventDefault()
+            if results.length > 0 {
+                setActiveIdx((activeIdx - 1 + results.length) % results.length)
+            }
+            return
+        }
+        if e.key === "Enter" {
+            e.preventDefault()
+            if results[activeIdx] {
+                activate(results[activeIdx])
+            }
+        }
+    }
+
+    const qTrim = query.trim().toLowerCase()
+
+    return <div
+        className="search-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel || "Search documentation"}
+        onClick={(e) => {
+            if e.target === e.currentTarget && onClose { onClose() }
+        }}
+    >
+        <div className="search-modal" onKeyDown={onKeyDown}>
+            <div className="search-input-row">
+                <i className="ri-search-line search-lead-icon" aria-hidden="true" />
+                <input
+                    ref={inputRef}
+                    type="search"
+                    className="search-input"
+                    placeholder={placeholder || "Search guides, components, utilities..."}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label={placeholder || "Search documentation"}
+                />
+                {query !== "" && <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => {
+                        setQuery("")
+                        if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
+                    }}
+                    aria-label="Clear search"
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+                <button type="button" className="search-esc-btn" onClick={onClose} aria-label="Close search">
+                    ESC
+                </button>
+            </div>
+
+            <div className="search-results" ref={listRef} role="listbox" aria-label="Search results">
+                {results.length === 0 ? <div className="search-empty">
+                    <i className="ri-file-search-line" aria-hidden="true" />
+                    <p>No matches for <code>{query}</code>.{emptyHint ? (" " + emptyHint) : ""}</p>
+                </div> : <>
+                    <p className="search-section-label">
+                        {qTrim === "" ? "Quick Navigation" : String(results.length) + " matches"}
+                    </p>
+                    {results.map((item, idx) => {
+                        const isAct = idx === activeIdx
+                        const preview = qTrim !== "" && item.fullText
+                            ? makeSearchSnippet(item.fullText, qTrim)
+                            : makeSearchSnippet(item.excerpt, qTrim)
+                        return <button
+                            key={item.id || idx}
+                            type="button"
+                            role="option"
+                            aria-selected={isAct}
+                            className={isAct ? "search-item is-active" : "search-item"}
+                            onMouseEnter={() => setActiveIdx(idx)}
+                            onClick={() => activate(item)}
+                        >
+                            <span className="search-item-icon">
+                                <i className={item.icon || "ri-file-text-line"} aria-hidden="true" />
+                            </span>
+                            <span className="search-item-body">
+                                <span className="search-item-top">
+                                    <span className="search-item-title">{item.title}</span>
+                                    {item.crumb && <span className="search-item-crumb">{item.crumb}</span>}
+                                </span>
+                                {preview && <span className="search-item-excerpt">{preview}</span>}
+                            </span>
+                            <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
+                        </button>
+                    })}
+                </>}
+            </div>
+
+            <div className="search-footer">
+                <span className="search-hint"><kbd>Up</kbd><kbd>Down</kbd> Navigate</span>
+                <span className="search-hint"><kbd>Enter</kbd> Open</span>
+                <span className="search-hint"><kbd>Esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+}

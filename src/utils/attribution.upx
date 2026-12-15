@@ -1,0 +1,74 @@
+// Official Powered by @wrapup attribution metadata and copy-ready snippets.
+
+export const WRAPUP_ATTRIBUTION_URL = "https://wrapup.uplang.dev"
+export const WRAPUP_ATTRIBUTION_TEXT = "Powered by @wrapup"
+export const WRAPUP_ATTRIBUTION_PREFIX = "Powered by"
+export const WRAPUP_ATTRIBUTION_HANDLE = "@wrapup"
+
+export const ATTRIBUTION_SNIPPETS = [
+    {
+        id: "upx-component",
+        label: "UPX Component",
+        format: "upx",
+        description: "Recommended for .upx and uptrans websites using wrapup directly.",
+        code: "import { PoweredByWrapup } from 'wrapup'\n\nexport func Footer() {\n    return <footer className=\"site-footer\">\n        <PoweredByWrapup variant=\"inline\" />\n    </footer>\n}"
+    },
+    {
+        id: "upx-badge",
+        label: "UPX Badge Component",
+        format: "upx",
+        description: "Bordered flat monochrome footer pill with an external-link arrow.",
+        code: "import { PoweredByWrapup } from 'wrapup'\n\n<PoweredByWrapup variant=\"badge\" showArrow={true} />"
+    },
+    {
+        id: "html-inline",
+        label: "HTML Footer Link",
+        format: "html",
+        description: "Minimal semantic HTML anchor for static pages and custom templates.",
+        code: "<a href=\"https://wrapup.uplang.dev\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"wu-powered-by\">\n  <span>Powered by</span> <strong>@wrapup</strong>\n</a>"
+    },
+    {
+        id: "html-badge",
+        label: "HTML Flat Badge",
+        format: "html",
+        description: "Self-contained monochrome inline-styled badge requiring zero external CSS.",
+        code: "<a href=\"https://wrapup.uplang.dev\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid currentColor;border-radius:6px;font:500 12px/1.4 'Roboto Mono',monospace;color:inherit;text-decoration:none;opacity:0.82;\">Powered by @wrapup</a>"
+    },
+    {
+        id: "markdown-link",
+        label: "Markdown Link",
+        format: "text",
+        description: "Clean Markdown attribution for README files and static site generators.",
+        code: "Powered by [@wrapup](https://wrapup.uplang.dev)"
+    },
+    {
+        id: "markdown-badge",
+        label: "Markdown HTML Lockup",
+        format: "html",
+        description: "Centered Markdown/HTML footer notice for GitHub Pages and documentation repositories.",
+        code: "<p align=\"center\">\n  Powered by <a href=\"https://wrapup.uplang.dev\"><strong>@wrapup</strong></a>\n</p>"
+    },
+    {
+        id: "svg-badge",
+        label: "Inline SVG Badge",
+        format: "html",
+        description: "Adaptive monochrome SVG lockup using currentColor for Light and Dark themes.",
+        code: "<a href=\"https://wrapup.uplang.dev\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Powered by @wrapup\">\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"164\" height=\"26\" viewBox=\"0 0 164 26\" role=\"img\">\n    <rect x=\"0.5\" y=\"0.5\" width=\"163\" height=\"25\" rx=\"5\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.28\" />\n    <text x=\"82\" y=\"17\" text-anchor=\"middle\" fill=\"currentColor\" font-family=\"Roboto Mono, monospace\" font-size=\"11\" font-weight=\"600\">Powered by @wrapup</text>\n  </svg>\n</a>"
+    },
+    {
+        id: "plain-text",
+        label: "Plain Text",
+        format: "text",
+        description: "Plain text attribution for CLI footers, email templates, and license notices.",
+        code: "Powered by @wrapup (https://wrapup.uplang.dev)"
+    }
+]
+
+export func getAttributionSnippet(id) {
+    for (let i = 0; i < ATTRIBUTION_SNIPPETS.length; i = i + 1) {
+        if ATTRIBUTION_SNIPPETS[i].id === id {
+            return ATTRIBUTION_SNIPPETS[i]
+        }
+    }
+    return ATTRIBUTION_SNIPPETS[0]
+}

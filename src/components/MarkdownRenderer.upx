@@ -1,0 +1,187 @@
+// Structured block renderer for HTML, CodeBlock, Checklist, Accordion, Callout, media embeds, and footnotes.
+import { useState } from 'react'
+import { Accordion } from './Accordion.upx'
+import { Callout } from './Callout.upx'
+import { Checklist } from './Checklist.upx'
+import { CodeBlock } from './CodeBlock.upx'
+
+func PagePreviewCard({ url, data }) {
+    const info = data || { title: url, description: "", image: "", url: url, type: "web" }
+    const isGithub = info.type === "github" || (url && url.indexOf("github.com/") >= 0)
+
+    return <a
+        href={info.url || url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="page-preview-card"
+    >
+        <div className="page-preview-content">
+            <div className="page-preview-title">{info.title || url}</div>
+            {info.description && <div className="page-preview-desc">{info.description}</div>}
+            <div className="page-preview-url-row">
+                {isGithub && info.image ? (
+                    <img src={info.image} alt="" className="page-preview-favicon" />
+                ) : (
+                    <i className={isGithub ? "ri-github-fill page-preview-icon" : "ri-links-line page-preview-icon"} aria-hidden="true" />
+                )}
+                <span className="page-preview-url">{info.url || url}</span>
+            </div>
+        </div>
+        {!isGithub && info.image && <img src={info.image} alt={info.title || ""} className="page-preview-thumb" loading="lazy" />}
+    </a>
+}
+
+export func MarkdownRenderer({ blocks, previewData, navigate, allowHtmlChecklist, className }) {
+    const [tooltip, setTooltip] = useState(null)
+    const [modalHtml, setModalHtml] = useState(null)
+
+    const handleMouseOver = (e) => {
+        if typeof window === "undefined" || window.innerWidth <= 768 { return }
+        const target = e.target && e.target.closest ? e.target.closest("a.footnote-ref") : null
+        if !target { return }
+        const content = target.getAttribute("data-footnote-content")
+        if !content { return }
+        const rect = target.getBoundingClientRect()
+        setTooltip({
+            html: content,
+            x: Math.min(window.innerWidth - 320, Math.max(16, rect.left)),
+            y: rect.bottom + 8
+        })
+    }
+
+    const handleMouseOut = (e) => {
+        const target = e.target && e.target.closest ? e.target.closest("a.footnote-ref") : null
+        if target {
+            setTooltip(null)
+        }
+    }
+
+    const handleClick = (e) => {
+        if typeof window === "undefined" { return }
+        const fnLink = e.target && e.target.closest ? e.target.closest("a.footnote-ref") : null
+        if fnLink {
+            e.preventDefault()
+            const content = fnLink.getAttribute("data-footnote-content")
+            if window.innerWidth <= 768 && content {
+                setModalHtml(content)
+                return
+            }
+            const targetId = fnLink.getAttribute("data-footnote-id")
+            const targetEl = targetId ? document.getElementById(targetId) : null
+            if targetEl {
+                if targetEl.scrollIntoView {
+                    targetEl.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+                if targetEl.classList {
+                    targetEl.classList.add("highlighted-footnote")
+                    setTimeout(() => targetEl.classList.remove("highlighted-footnote"), 2800)
+                }
+            }
+            return
+        }
+
+        const backLink = e.target && e.target.closest ? e.target.closest("a.data-footnote-backref") : null
+        if backLink {
+            const href = backLink.getAttribute("href") || ""
+            if href.startsWith("#") {
+                e.preventDefault()
+                const el = document.getElementById(href.slice(1))
+                if el {
+                    const y = el.getBoundingClientRect().top + (window.scrollY || 0) - 120
+                    if window.scrollTo { window.scrollTo({ top: y, behavior: "smooth" }) }
+                }
+            }
+            return
+        }
+
+        const hashLink = e.target && e.target.closest ? e.target.closest("a[href^='#']") : null
+        if hashLink {
+            const href = hashLink.getAttribute("href") || ""
+            if href.length > 1 {
+                const el = document.getElementById(href.slice(1))
+                if el {
+                    e.preventDefault()
+                    const y = el.getBoundingClientRect().top + (window.scrollY || 0) - 88
+                    if window.scrollTo { window.scrollTo({ top: y, behavior: "smooth" }) }
+                    if window.history && window.history.pushState {
+                        window.history.pushState(null, "", href)
+                    }
+                }
+            }
+        }
+    }
+
+    if !blocks || blocks.length === 0 { return null }
+
+    const cls = className ? ("markdown-body " + className) : "markdown-body"
+
+    return <div
+        className={cls}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
+        onClick={handleClick}
+    >
+        {blocks.map((block, idx) => {
+            if block.type === "html" {
+                return <div key={idx} className="md-html-block" dangerouslySetInnerHTML={{ __html: block.html }} />
+            }
+            if block.type === "code" {
+                return <CodeBlock key={idx} code={block.code} lang={block.lang} title={block.title} />
+            }
+            if block.type === "checklist" {
+                return <Checklist key={idx} items={block.items} allowHtml={allowHtmlChecklist !== false} navigate={navigate} />
+            }
+            if block.type === "accordion" {
+                return <Accordion key={idx} items={block.items} defaultOpenIndex={block.defaultOpenIndex} navigate={navigate} />
+            }
+            if block.type === "callout" {
+                return <Callout key={idx} tone={block.tone} title={block.title} body={block.body} navigate={navigate} />
+            }
+            if block.type === "page-preview" {
+                const data = previewData && previewData[block.value] ? previewData[block.value] : null
+                return <PagePreviewCard key={idx} url={block.value} data={data} />
+            }
+            if block.type === "youtube" {
+                return <div key={idx} className="media-embed media-16x9">
+                    <iframe
+                        src={"https://www.youtube.com/embed/" + block.value}
+                        title="Embedded video"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                    />
+                </div>
+            }
+            if block.type === "pdf" {
+                return <div key={idx} className="media-embed media-pdf">
+                    <embed src={block.value} type="application/pdf" />
+                </div>
+            }
+            if block.type === "audio" {
+                return <div key={idx} className="audio-embed">
+                    <audio controls src={block.value} />
+                </div>
+            }
+            return null
+        })}
+
+        {tooltip != null && <div
+            className="footnote-tooltip"
+            style={{ left: tooltip.x + "px", top: tooltip.y + "px" }}
+            dangerouslySetInnerHTML={{ __html: tooltip.html }}
+        />}
+
+        {modalHtml != null && <div className="footnote-modal-overlay" onClick={() => setModalHtml(null)}>
+            <div className="footnote-modal-card" onClick={(e) => e.stopPropagation()}>
+                <button
+                    type="button"
+                    className="footnote-modal-close"
+                    onClick={() => setModalHtml(null)}
+                    aria-label="Close footnote"
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>
+                <div className="footnote-modal-body" dangerouslySetInnerHTML={{ __html: modalHtml }} />
+            </div>
+        </div>}
+    </div>
+}

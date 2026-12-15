@@ -1,0 +1,44 @@
+// Flat monochrome callout and note panel.
+import { renderInline } from '../utils/inlineMarkdown.upx'
+
+const TONE_ICONS = {
+    info: "ri-information-line",
+    note: "ri-sticky-note-line",
+    tip: "ri-lightbulb-line",
+    warning: "ri-alert-line",
+    danger: "ri-error-warning-line"
+}
+
+export func Callout({ tone, title, body, href, linkLabel, navigate, children, className }) {
+    const resolvedTone = tone || "info"
+    const icon = TONE_ICONS[resolvedTone] || TONE_ICONS.info
+    let cls = "wu-callout"
+    if resolvedTone === "warning" { cls = cls + " wu-callout-warning" }
+    else if resolvedTone === "danger" { cls = cls + " wu-callout-danger" }
+    if className { cls = cls + " " + className }
+
+    return <div className={cls} role="note">
+        <i className={icon} aria-hidden="true" />
+        <div className="wu-callout-content">
+            {title && <div className="wu-callout-head">
+                <strong>{title}</strong>
+            </div>}
+            {body && <div className="wu-callout-body">{renderInline(body, navigate)}</div>}
+            {children}
+            {href && <a
+                href={href}
+                target={href.startsWith("/") ? undefined : "_blank"}
+                rel={href.startsWith("/") ? undefined : "noopener noreferrer"}
+                className="wu-inline-link inline-link"
+                onClick={(e) => {
+                    if href.startsWith("/") && navigate {
+                        e.preventDefault()
+                        navigate(href)
+                    }
+                }}
+            >
+                {linkLabel || "Learn more"}
+            </a>}
+        </div>
+    </div>
+}

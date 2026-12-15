@@ -1,0 +1,156 @@
+# wrapup Component and Utility Guide
+
+Every symbol listed below is authored in `.upx`, compiled to standard ESM via `uptrans emit-js`, stripped of personal data, and verified by automated tests at 99.9%+ statement/line coverage and 100% function coverage.
+
+## Navigation and Shell Components
+
+### SiteHeader
+Sticky 64px top bar providing brand rendering (`logoNode` or `logoSrc`), primary navigation, canonical full-width `DocsMegaPanel`, `Cmd+K` / `Ctrl+K` search trigger, optional `LanguageSwitcher`, repository shortcut, `ThemeSwitcher`, scroll auto-hide, and full-screen mobile drawer.
+
+- Required props: none (all optional with clean defaults).
+- Key props: `brand`, `navItems`, `docsChapters`, `docsGroups`, `docsColumns`, `docsBasePath`, `defaultDocSlug`, `extraDocsLinks`, `route`, `navigate`, `theme`, `toggleTheme`, `onOpenSearch`, `repoUrl`, `lang`, `languages`, `onSwitchLanguage`, `extraSlot`, `mobileExtraLinks`, `autoHide`.
+
+### DocsMegaPanel & buildDocsMegaColumns
+Standalone full-width header-anchored Docs panel. `buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks)` converts flat chapter metadata into structured column definitions automatically.
+
+- Key props: `open`, `columns`, `activeSlug`, `activeRoute`, `onSelect`, `onMouseEnter`, `onMouseLeave`, `onFocus`, `onBlur`, `ariaLabel`.
+
+### SiteFooter
+Unified page footer supporting brand metadata, copyright copy, internal and external text links, social Remix icon links, an Ecosystem directory row, and the mandatory `Powered by @wrapup` notice.
+
+- Key props: `brandName`, `metaText`, `copyright`, `links`, `socialLinks`, `ecosystemSites`, `ecosystemLabel`, `navigate`, `attributionVariant`, `showAttributionArrow`.
+
+### PoweredByWrapup
+Official attribution lockup linking to `https://wrapup.uplang.dev`.
+
+- Variants: `inline` (default), `badge`, `pill`, `block`, `minimal`.
+- Key props: `variant`, `showArrow`, `href`, `prefix`, `handle`, `className`.
+
+### AttributionGallery
+Interactive tabbed showcase of all 8 official copyable `Powered by @wrapup` formats (UPX Component, UPX Badge, HTML Link, HTML Flat Badge, Markdown Link, Markdown HTML Lockup, Inline SVG Badge, Plain Text).
+
+- Key props: `defaultFormatId`, `className`.
+
+### Tabs
+Flat monochrome bottom-underline tab bar with full WAI-ARIA `tablist`/`tab` roles and `ArrowRight`, `ArrowLeft`, `Home`, and `End` keyboard navigation.
+
+- Key props: `tabs`, `activeId`, `onChange`, `ariaLabel`, `className`.
+
+### ThemeSwitcher
+Accessible Light/Dark theme toggle button supporting `line` and `fill` Remix Icon styles.
+
+- Key props: `theme`, `toggleTheme`, `iconStyle`, `className`, `ariaLabel`.
+
+### LanguageSwitcher
+Accessible dropdown locale selector supporting string arrays or `{ code, label }` objects, outside-click dismissal, and `Escape` close.
+
+- Key props: `lang`, `languages`, `onSwitchLanguage`, `className`.
+
+### ScrollToTop
+Fixed circular button that appears once `window.scrollY` passes `threshold` (default `360`).
+
+- Key props: `threshold`, `className`, `ariaLabel`.
+
+## Documentation and Search Components
+
+### DocsLayout
+Unified 3 column documentation workspace (sticky filterable sidebar, fluid article column, sticky scroll-spy right ToC) plus mobile collapsible chapter bar, GitHub Edit/Issue contribution links, and Previous/Next chapter pagination.
+
+- Key props: `chapters`, `groups`, `activeSlug`, `docsBasePath`, `navigate`, `theme`, `onExecuteCode`, `onOpenPlayground`, `renderWidget`, `sidebarFooter`, `editUrl`, `issueUrl`, `filterPlaceholder`.
+
+### SearchModal
+Keyboard-accessible modal (`Cmd+K`, `Ctrl+K`, `/`) backed by weighted multi-token search scoring, focused excerpts, `ArrowUp`/`ArrowDown`/`Enter`/`Escape` handling, backdrop click dismissal, and body scroll lock.
+
+- Key props: `open`, `onClose`, `items`, `navigate`, `onSelectItem`, `placeholder`, `emptyHint`, `ariaLabel`.
+
+### SearchInput
+Controlled inline search field that swaps its magnifying glass icon for an accessible Clear button whenever `value` is non-empty.
+
+- Key props: `value`, `onChange`, `placeholder`, `ariaLabel`, `className`.
+
+### HeaderSearch
+Expandable inline search form for compact header slots with automatic focus and empty-blur collapse.
+
+- Key props: `placeholder`, `onSubmitQuery`, `className`.
+
+### TableOfContents
+Proportional vertical outline with continuous reading progress bar, automatic H3 collapse when heading count exceeds `maxH3Threshold` (default `12`), and header-compensated smooth scrolling.
+
+- Key props: `headings`, `endElementId`, `maxH3Threshold`, `className`.
+
+## Content and Editorial Components
+
+### Accordion
+Flat monochrome grid-animated expandable list supporting single-open or `allowMultiple` modes, inline markdown rendering, icons, metadata tags, bullet lists, and Show More navigation links.
+
+- Key props: `items`, `defaultOpenIndex`, `allowMultiple`, `navigate`, `className`.
+
+### CodeBlock
+Syntax-highlighted code display with integrated `CopyButton`, optional `actionLabel`/`onAction`, and decoupled async `runnable` + `onExecute` runner with race-safe output pane.
+
+- Key props: `code`, `title`, `lang`, `runnable`, `onExecute`, `actionLabel`, `onAction`, `className`.
+
+### CopyButton
+Standalone accessible clipboard button with icon confirmation and automatic timer cleanup.
+
+- Key props: `text`, `showText`, `label`, `copiedLabel`, `resetMs`, `onCopy`, `className`.
+
+### Callout
+Restrained monochrome alert/note panel supporting `info`, `note`, `tip`, `warning`, and `danger` tones.
+
+- Key props: `tone`, `title`, `body`, `href`, `linkLabel`, `navigate`, `children`, `className`.
+
+### Checklist
+Structured checklist with Remix checkbox icons supporting safe inline markdown or trusted `allowHtml`.
+
+- Key props: `items`, `allowHtml`, `navigate`, `className`.
+
+### MarkdownRenderer
+Structured editorial block renderer handling `html`, `code`, `checklist`, `accordion`, `callout`, `page-preview`, `youtube`, `pdf`, and `audio` blocks plus desktop hover footnote tooltips and mobile footnote modals.
+
+- Key props: `blocks`, `previewData`, `navigate`, `allowHtmlChecklist`, `className`.
+
+## Media and Motion Components
+
+### ImageLightbox
+Full-viewport image zoom dialog with `Escape`, close button, and backdrop dismissal.
+
+- Key props: `item` (`{ src, alt, caption }`), `onClose`.
+
+### ThemeAsset
+Dual Light/Dark image container switched purely via `html[data-theme]` CSS rules for zero hydration flicker.
+
+- Key props: `lightSrc`, `darkSrc`, `alt`, `loading`, `className`.
+
+### AsciiHeroCanvas
+Pointer-reactive monochrome ASCII density canvas with HiDPI scaling and `prefers-reduced-motion: reduce` support.
+
+- Key props: `theme`, `glyphs`, `cellSize`, `className`.
+
+### AnimatedRoles
+Character-staggered rotating role text display.
+
+- Key props: `roles`, `displayInterval`, `initialRestInterval`, `className`.
+
+### ShowcaseMarquee
+Opposite-theme dual-row counter-scrolling interactive project gallery with Previous/Pause/Next buttons and pointer drag-to-scrub.
+
+- Key props: `projects`, `theme`, `id`, `eyebrow`, `title`, `lead`, `hint`, `className`.
+
+### TermrecPlayer & resolveTermrecTheme
+Adaptive wrapper around `@kennethanceyer/termrec-player` synchronizing live `html[data-theme]` mutations through `MutationObserver`.
+
+- Key props: `cast`, `mountPlayer`, `title`, `autoplay`, `loop`, `themeOverride`, `className`.
+
+## Runtime Utilities (8 Modules)
+
+| Module | Exports | Purpose |
+| --- | --- | --- |
+| `utils/inlineMarkdown` | `renderInline` | Inline code, bold text, and internal/external links |
+| `utils/pattern` | `generatePattern`, `hashPatternSeed`, `PATTERN_COUNT` | Deterministic 20-preset monochrome CSS background patterns |
+| `utils/superscript` | `formatPlainSuperscriptText`, `renderSuperscriptText` | `(^note)` and `^(note)` inline superscript rendering |
+| `utils/router` | `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById` | Consistent SPA path normalization and hash scrolling |
+| `utils/theme` | `DEFAULT_THEME_STORAGE_KEY`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue` | Safe Light/Dark state persistence and system fallback |
+| `utils/search` | `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery` | Weighted full-text client search engine |
+| `utils/syntax` | `highlightLine`, `highlightCode` | Zero-dependency monochrome syntax tokenizer |
+| `utils/attribution` | `WRAPUP_ATTRIBUTION_URL`, `WRAPUP_ATTRIBUTION_TEXT`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` | Official `Powered by @wrapup` copyable format registry |

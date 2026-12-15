@@ -1,0 +1,20 @@
+// Structured monochrome Checklist with Remix checkbox icons.
+import { renderInline } from '../utils/inlineMarkdown.upx'
+
+export func Checklist({ items, allowHtml, navigate, className }) {
+    if !items || items.length === 0 { return null }
+    const cls = className ? ("checklist-container " + className) : "checklist-container"
+
+    return <ul className={cls} role="list">
+        {items.map((item, idx) => <li key={idx} className="checklist-item" role="listitem">
+            <span className="checklist-icon" aria-hidden="true">
+                <i className="ri-checkbox-circle-line" />
+            </span>
+            {allowHtml ? (
+                <div className="checklist-text" dangerouslySetInnerHTML={{ __html: item }} />
+            ) : (
+                <div className="checklist-text">{renderInline(item, navigate)}</div>
+            )}
+        </li>)}
+    </ul>
+}

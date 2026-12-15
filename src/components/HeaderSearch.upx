@@ -1,0 +1,74 @@
+// Expandable inline header search form.
+import { useEffect, useRef, useState } from 'react'
+
+export func HeaderSearch({ placeholder, onSubmitQuery, className }) {
+    const [open, setOpen] = useState(false)
+    const [query, setQuery] = useState("")
+    const inputRef = useRef(null)
+    const focusTimerRef = useRef(null)
+
+    useEffect(() => {
+        return () => {
+            if focusTimerRef.current != null {
+                clearTimeout(focusTimerRef.current)
+            }
+        }
+    }, [])
+
+    const submitSearch = () => {
+        const q = query.trim()
+        if q !== "" && onSubmitQuery {
+            onSubmitQuery(q)
+        }
+    }
+
+    const handleToggle = () => {
+        if !open {
+            setOpen(true)
+            if focusTimerRef.current != null { clearTimeout(focusTimerRef.current) }
+            focusTimerRef.current = setTimeout(() => {
+                if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
+                focusTimerRef.current = null
+            }, 60)
+        } else if query.trim() !== "" {
+            submitSearch()
+        } else {
+            setOpen(false)
+        }
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+        submitSearch()
+    }
+
+    const handleBlur = () => {
+        if query.trim() === "" {
+            setOpen(false)
+        }
+    }
+
+    const baseCls = open ? "header-search is-open" : "header-search"
+    const cls = className ? (baseCls + " " + className) : baseCls
+
+    return <form className={cls} onSubmit={handleSubmit}>
+        <input
+            ref={inputRef}
+            type="text"
+            className="header-search-input"
+            value={query}
+            placeholder={placeholder || "Search..."}
+            onChange={(e) => setQuery(e.target.value)}
+            onBlur={handleBlur}
+            aria-label={placeholder || "Search"}
+        />
+        <button
+            type="button"
+            className="header-search-btn"
+            onClick={handleToggle}
+            aria-label="Search"
+        >
+            <i className="ri-search-line" aria-hidden="true" />
+        </button>
+    </form>
+}

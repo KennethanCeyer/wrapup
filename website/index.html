@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>wrapup | Flat Monochrome UI Framework for .upx</title>
+    <meta name="description" content="Independent, zero-shadow flat monochrome UI component framework for .upx and uptrans web applications with unified Docs panel expansion and interactive Storyboard." />
+    <link rel="canonical" href="https://wrapup.uplang.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="wrapup | Flat Monochrome UI Framework for .upx" />
+    <meta property="og:description" content="Independent, zero-shadow flat monochrome UI component framework for .upx and uptrans web applications with unified Docs panel expansion and interactive Storyboard." />
+    <meta property="og:url" content="https://wrapup.uplang.dev/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="wrapup | Flat Monochrome UI Framework for .upx" />
+    <meta name="twitter:description" content="Independent, zero-shadow flat monochrome UI component framework for .upx and uptrans web applications." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("wrapup-theme");
+          var theme = saved === "dark" || saved === "light"
+            ? saved
+            : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {}
+      })();
+    </script>
+    <!--SEO_EXTRA-->
+  </head>
+  <body>
+    <div id="root"><!--SSR_OUTLET--></div>
+  </body>
+</html>

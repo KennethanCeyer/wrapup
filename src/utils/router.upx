@@ -1,0 +1,54 @@
+// Route normalization, prefix matching, and hash navigation helpers.
+
+export func normalizePath(p) {
+    if !p || p === "" { return "/" }
+    const clean = String(p).split("?")[0].split("#")[0]
+    if clean === "" { return "/" }
+    const withSlash = clean.startsWith("/") ? clean : ("/" + clean)
+    if withSlash.length > 1 && withSlash.endsWith("/") {
+        return withSlash.slice(0, withSlash.length - 1)
+    }
+    return withSlash
+}
+
+export func parseRouteHash(pathWithHash, explicitHash) {
+    if explicitHash && String(explicitHash).length > 0 {
+        const h = String(explicitHash)
+        return h.startsWith("#") ? h.slice(1) : h
+    }
+    const raw = String(pathWithHash || "")
+    const idx = raw.indexOf("#")
+    if idx >= 0 {
+        return raw.slice(idx + 1)
+    }
+    return ""
+}
+
+export func isRouteActive(currentRoute, targetPath, options) {
+    const cur = normalizePath(currentRoute)
+    const tgt = normalizePath(targetPath)
+    if cur === tgt { return true }
+    const opts = options || {}
+    if opts.aliases && Array.isArray(opts.aliases) {
+        for (let i = 0; i < opts.aliases.length; i = i + 1) {
+            if cur === normalizePath(opts.aliases[i]) { return true }
+        }
+    }
+    if opts.matchPrefix && tgt !== "/" {
+        return cur.startsWith(tgt + "/")
+    }
+    return false
+}
+
+export func scrollToElementById(id, offsetPx) {
+    if typeof document === "undefined" || typeof window === "undefined" || !id { return false }
+    const el = document.getElementById(id)
+    if !el { return false }
+    const offset = typeof offsetPx === "number" ? offsetPx : 88
+    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { top: 0 }
+    const y = Math.max(0, rect.top + (window.scrollY || 0) - offset)
+    if window.scrollTo {
+        window.scrollTo({ top: y, behavior: "smooth" })
+    }
+    return true
+}

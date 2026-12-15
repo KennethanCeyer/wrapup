@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { SearchInput, CodeBlock } from 'wrapup'
+import { STORYBOARD_GROUPS, STORYBOARD_ITEMS } from '../data/storyboard.upx'
+
+export func ReferencePage({ navigate }) {
+    const [query, setQuery] = useState("")
+    const q = query.trim().toLowerCase()
+
+    const filtered = STORYBOARD_ITEMS.filter((item) => {
+        if q === "" { return true }
+        if item.name.toLowerCase().indexOf(q) >= 0 { return true }
+        if item.group.toLowerCase().indexOf(q) >= 0 { return true }
+        if item.summary.toLowerCase().indexOf(q) >= 0 { return true }
+        for (let i = 0; i < item.props.length; i = i + 1) {
+            if item.props[i].name.toLowerCase().indexOf(q) >= 0 { return true }
+            if item.props[i].desc.toLowerCase().indexOf(q) >= 0 { return true }
+        }
+        return false
+    })
+
+    return <div className="wu-container" style={{ paddingTop: "48px", paddingBottom: "72px" }}>
+        <p className="section-eyebrow">Complete API Reference</p>
+        <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
+            26 Components & 8 Utilities
+        </h1>
+        <p className="wu-section-lead">
+            Every exported symbol in wrapup with full prop definitions, default values, accessibility behavior, and direct links to its interactive Storyboard canvas.
+        </p>
+
+        <div style={{ maxWidth: "460px", marginBottom: "32px" }}>
+            <SearchInput value={query} onChange={setQuery} placeholder="Filter by component, prop, or utility..." />
+        </div>
+
+        {STORYBOARD_GROUPS.map((grp) => {
+            const items = filtered.filter((it) => it.group === grp)
+            if items.length === 0 { return null }
+            return <section key={grp} style={{ marginBottom: "48px" }}>
+                <p className="section-eyebrow">{grp}</p>
+                {items.map((item) => <div key={item.id} id={item.id} style={{ padding: "24px 0", borderTop: "1px solid var(--border-subtle)" }}>
+                    <div className="sb-header-row" style={{ marginBottom: "10px" }}>
+                        <div>
+                            <h2 style={{ margin: "0 0 4px 0", fontFamily: "var(--font-mono)", fontSize: "20px" }}>{item.name}</h2>
+                            <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)" }}>{item.summary}</p>
+                        </div>
+                        <button type="button" className="sb-ctrl-btn" onClick={() => navigate("/storyboard/" + item.id)}>
+                            <i className="ri-play-circle-line" aria-hidden="true" />
+                            <span>Open Storyboard</span>
+                        </button>
+                    </div>
+                    <div style={{ overflowX: "auto" }}>
+                        <table className="docs-table">
+                            <thead>
+                                <tr>
+                                    <th>Prop / Export</th>
+                                    <th>Type</th>
+                                    <th>Default</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {item.props.map((pr) => <tr key={pr.name}>
+                                    <td><code className="inline-code">{pr.name}</code></td>
+                                    <td><code className="inline-code">{pr.type}</code></td>
+                                    <td><code className="inline-code">{pr.def}</code></td>
+                                    <td>{pr.desc}</td>
+                                </tr>)}
+                            </tbody>
+                        </table>
+                    </div>
+                    <CodeBlock title={item.name + " usage"} lang="upx" code={item.code} />
+                </div>)}
+            </section>
+        })}
+    </div>
+}

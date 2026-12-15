@@ -1,0 +1,246 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { setupDom, teardownDom, renderSSR, mountComponent, fireClick, React } from "./test-env.mjs";
+
+import {
+  renderInline,
+  generatePattern,
+  hashPatternSeed,
+  PATTERN_COUNT,
+  formatPlainSuperscriptText,
+  renderSuperscriptText,
+  normalizePath,
+  parseRouteHash,
+  isRouteActive,
+  scrollToElementById,
+  DEFAULT_THEME_STORAGE_KEY,
+  resolveInitialTheme,
+  applyTheme,
+  toggleThemeValue,
+  cleanSearchText,
+  makeSearchSnippet,
+  buildDocsSearchIndex,
+  scoreSearchEntry,
+  runSearchQuery,
+  highlightLine,
+  highlightCode,
+  WRAPUP_ATTRIBUTION_URL,
+  WRAPUP_ATTRIBUTION_TEXT,
+  ATTRIBUTION_SNIPPETS,
+  getAttributionSnippet,
+} from "../dist/index.js";
+
+test("inlineMarkdown renders code, bold, internal/external links, and null safely", async () => {
+  assert.equal(renderInline(""), null);
+  assert.equal(renderInline(null), null);
+
+  setupDom();
+  let navigated = "";
+  const node = React.createElement(
+    "div",
+    null,
+    renderInline("Run `up build` with **zero** GC or visit [Docs](/docs/start) and [Home](https://wrapup.uplang.dev). Unclosed `code **bold [link](", (p) => {
+      navigated = p;
+    })
+  );
+
+  const html = renderSSR(node);
+  assert.match(html, /<code class="wu-inline-code inline-code">up build<\/code>/);
+  assert.match(html, /<strong>zero<\/strong>/);
+  assert.match(html, /href="\/docs\/start"/);
+  assert.match(html, /target="_blank"/);
+
+  const view = await mountComponent(node);
+  const internalLink = view.container.querySelector('a[href="/docs/start"]');
+  await fireClick(internalLink);
+  assert.equal(navigated, "/docs/start");
+  await view.unmount();
+
+  // Without navigate callback internal link still renders cleanly
+  const view2 = await mountComponent(React.createElement("div", null, renderInline("[Docs](/docs)")));
+  await fireClick(view2.container.querySelector("a"));
+  await view2.unmount();
+  teardownDom();
+});
+
+test("pattern generator is deterministic across seeds and themes", () => {
+  assert.equal(PATTERN_COUNT, 20);
+  const lightA = generatePattern("light", "alpha");
+  const lightA2 = generatePattern("light", "alpha");
+  const darkA = generatePattern("dark", "alpha");
+  assert.equal(lightA, lightA2);
+  assert.notEqual(lightA, darkA);
+  assert.ok(hashPatternSeed("") >= 0);
+  assert.ok(lightA.includes("var(--pattern-rgb)"));
+  assert.ok(darkA.includes("0.15") || darkA.includes("0.20") || darkA.includes("0.25"));
+});
+
+test("superscript helpers format plain text and render JSX sup nodes", () => {
+  assert.equal(formatPlainSuperscriptText(""), "");
+  assert.equal(formatPlainSuperscriptText("Hello (^1) world ^(beta)"), "Hello (1) world (beta)");
+
+  assert.equal(renderSuperscriptText(""), null);
+  assert.equal(renderSuperscriptText("plain text"), "plain text");
+
+  const html = renderSSR(React.createElement("p", null, renderSuperscriptText("Alpha (^1) and ^(2) tail")));
+  assert.match(html, /<sup class="wu-inline-sup inline-sup">1<\/sup>/);
+  assert.match(html, /<sup class="wu-inline-sup inline-sup">2<\/sup>/);
+  assert.match(html, /tail/);
+});
+
+test("router helpers normalize paths, parse hashes, match routes, and scroll", () => {
+  assert.equal(normalizePath(""), "/");
+  assert.equal(normalizePath("/"), "/");
+  assert.equal(normalizePath("docs/intro/?a=1#sec"), "/docs/intro");
+  assert.equal(normalizePath("/docs/"), "/docs");
+  assert.equal(normalizePath("?only=query"), "/");
+
+  assert.equal(parseRouteHash("/docs#intro"), "intro");
+  assert.equal(parseRouteHash("/docs", "#explicit"), "explicit");
+  assert.equal(parseRouteHash("/docs", "raw"), "raw");
+  assert.equal(parseRouteHash("/docs"), "");
+
+  assert.equal(isRouteActive("/docs", "/docs"), true);
+  assert.equal(isRouteActive("/docs/start", "/docs", { matchPrefix: true }), true);
+  assert.equal(isRouteActive("/docs/start", "/", { matchPrefix: true }), false);
+  assert.equal(isRouteActive("/install", "/downloads", { aliases: ["/install"] }), true);
+  assert.equal(isRouteActive("/about", "/downloads", { aliases: ["/install"] }), false);
+
+  setupDom();
+  let scrolledTo = null;
+  window.scrollTo = (arg) => {
+    scrolledTo = arg;
+  };
+  assert.equal(scrollToElementById("missing"), false);
+  const el = document.createElement("div");
+  el.id = "target-sec";
+  el.getBoundingClientRect = () => ({ top: 240 });
+  document.body.appendChild(el);
+  assert.equal(scrollToElementById("target-sec", 80), true);
+  assert.equal(scrolledTo.top, 160);
+  assert.equal(scrollToElementById("target-sec"), true);
+  teardownDom();
+});
+
+test("theme helpers resolve attribute, localStorage, matchMedia, apply, and toggle", () => {
+  assert.equal(DEFAULT_THEME_STORAGE_KEY, "wrapup-theme");
+  assert.equal(toggleThemeValue("dark"), "light");
+  assert.equal(toggleThemeValue("light"), "dark");
+
+  setupDom({
+    matchMedia: () => ({ matches: true }),
+  });
+  assert.equal(resolveInitialTheme("test-theme"), "dark");
+
+  applyTheme("light", "test-theme");
+  assert.equal(document.documentElement.getAttribute("data-theme"), "light");
+  assert.equal(window.localStorage.getItem("test-theme"), "light");
+  assert.equal(resolveInitialTheme("test-theme"), "light");
+
+  document.documentElement.removeAttribute("data-theme");
+  assert.equal(resolveInitialTheme("test-theme"), "light");
+
+  window.localStorage.removeItem("test-theme");
+  window.matchMedia = () => ({ matches: false });
+  assert.equal(resolveInitialTheme("test-theme"), "light");
+
+  applyTheme("dark");
+  assert.equal(document.documentElement.getAttribute("data-theme"), "dark");
+  teardownDom();
+});
+
+test("search utilities build index, score matches, make snippets, and run queries", () => {
+  assert.equal(cleanSearchText(""), "");
+  assert.equal(cleanSearchText("`code` **bold**   text "), "code bold text");
+
+  const longText = "a".repeat(60) + "targetKeyword" + "b".repeat(80);
+  assert.equal(makeSearchSnippet("short", "short"), "short");
+  assert.ok(makeSearchSnippet(longText, "").endsWith("..."));
+  assert.ok(makeSearchSnippet(longText, "missing").endsWith("..."));
+  const focused = makeSearchSnippet(longText, "targetkeyword");
+  assert.ok(focused.includes("targetKeyword"));
+  assert.ok(focused.startsWith("..."));
+
+  const items = buildDocsSearchIndex({
+    pages: [
+      { id: "p-home", title: "Storyboard", excerpt: "Interactive component showcase", keywords: "preview", path: "/storyboard" },
+    ],
+    chapters: [
+      {
+        slug: "getting-started",
+        group: "Core",
+        title: "Getting Started",
+        subtitle: "Install wrapup",
+        description: "Install and configure wrapup.",
+        sections: [
+          {
+            id: "install",
+            heading: "Installation",
+            body: "Run npm install wrapup.",
+            paragraphs: ["Extra detail paragraph."],
+            bullets: ["Supports uptrans web bundle"],
+            steps: [{ title: "Step 1", text: "Import styles.css" }],
+            table: { headers: ["Prop", "Type"], rows: [["theme", "light | dark"]] },
+            note: "Requires React 18 or 19.",
+          },
+        ],
+      },
+    ],
+    presets: [
+      { id: "basic", label: "Basic Header", code: "<SiteHeader />", path: "/storyboard" },
+    ],
+  });
+
+  assert.equal(items.length, 4);
+  const emptyResults = runSearchQuery(items, "");
+  assert.equal(emptyResults.length, 2);
+  const limitedEmpty = runSearchQuery(items, "", 1);
+  assert.equal(limitedEmpty.length, 1);
+
+  const exact = runSearchQuery(items, "Storyboard");
+  assert.equal(exact[0].id, "p-home");
+
+  const sectionMatch = runSearchQuery(items, "uptrans styles.css");
+  assert.ok(sectionMatch.some((x) => x.id === "sec-getting-started-install"));
+
+  assert.equal(scoreSearchEntry(items[0], "zzz", ["zzz"]), 0);
+  assert.ok(scoreSearchEntry(items[1], "getting", ["getting"]) > 80);
+  assert.ok(scoreSearchEntry(items[1], "started", ["started"]) > 50);
+  assert.equal(runSearchQuery([], "test").length, 0);
+});
+
+test("syntax highlighter handles up, upx, bash, js, text, comments, strings, decorators, numbers, and calls", () => {
+  const bashComment = renderSSR(React.createElement("pre", null, highlightLine("# comment", "bash", 0)));
+  assert.match(bashComment, /tok-cmt/);
+
+  const bashCmd = renderSSR(React.createElement("pre", null, highlightLine("npm install wrapup", "sh", 0)));
+  assert.match(bashCmd, /npm install wrapup/);
+
+  const plain = renderSSR(React.createElement("pre", null, highlightLine("raw text", "plain", 0)));
+  assert.match(plain, /raw text/);
+
+  const upCode = `@route("/api")\nfunc main() -> int {\n    # comment\n    const x = 42\n    return print("hi \\"there\\"")\n}`;
+  const upHtml = renderSSR(React.createElement("pre", null, highlightCode(upCode, "up")));
+  assert.match(upHtml, /tok-ann/);
+  assert.match(upHtml, /tok-kw/);
+  assert.match(upHtml, /tok-type/);
+  assert.match(upHtml, /tok-cmt/);
+  assert.match(upHtml, /tok-num/);
+  assert.match(upHtml, /tok-fn/);
+  assert.match(upHtml, /tok-str/);
+
+  const jsHtml = renderSSR(React.createElement("pre", null, highlightCode("// js comment\nconst a = 'ok'", "js")));
+  assert.match(jsHtml, /tok-cmt/);
+  assert.match(jsHtml, /tok-str/);
+});
+
+test("attribution snippets expose official Powered by @wrapup formats", () => {
+  assert.equal(WRAPUP_ATTRIBUTION_URL, "https://wrapup.uplang.dev");
+  assert.equal(WRAPUP_ATTRIBUTION_TEXT, "Powered by @wrapup");
+  assert.ok(ATTRIBUTION_SNIPPETS.length >= 8);
+  assert.equal(getAttributionSnippet("html-inline").id, "html-inline");
+  assert.equal(getAttributionSnippet("nonexistent").id, ATTRIBUTION_SNIPPETS[0].id);
+  for (const s of ATTRIBUTION_SNIPPETS) {
+    assert.ok(s.code.includes("wrapup"), `snippet ${s.id} mentions wrapup`);
+  }
+});

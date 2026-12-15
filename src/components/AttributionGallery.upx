@@ -1,0 +1,43 @@
+// Interactive copy-ready Powered by @wrapup attribution snippet selector.
+import { useState } from 'react'
+import { Tabs } from './Tabs.upx'
+import { CodeBlock } from './CodeBlock.upx'
+import { PoweredByWrapup } from './PoweredByWrapup.upx'
+import { ATTRIBUTION_SNIPPETS, getAttributionSnippet } from '../utils/attribution.upx'
+
+export func AttributionGallery({ defaultFormatId, className }) {
+    const [activeId, setActiveId] = useState(defaultFormatId || ATTRIBUTION_SNIPPETS[0].id)
+    const snippet = getAttributionSnippet(activeId)
+
+    const tabs = ATTRIBUTION_SNIPPETS.map((s) => ({
+        id: s.id,
+        label: s.label
+    }))
+
+    let previewVariant = "inline"
+    let showArrow = false
+    if snippet.id === "upx-badge" || snippet.id === "html-badge" || snippet.id === "svg-badge" {
+        previewVariant = "badge"
+        showArrow = snippet.id === "upx-badge"
+    }
+
+    const wrapCls = className ? ("wu-attr-gallery " + className) : "wu-attr-gallery"
+
+    return <div className={wrapCls}>
+        <Tabs
+            tabs={tabs}
+            activeId={activeId}
+            onChange={setActiveId}
+            ariaLabel="Powered by @wrapup attribution formats"
+        />
+        <div className="wu-attr-preview-bar">
+            <p className="wu-attr-desc">{snippet.description}</p>
+            <PoweredByWrapup variant={previewVariant} showArrow={showArrow} />
+        </div>
+        <CodeBlock
+            title={snippet.label}
+            lang={snippet.format}
+            code={snippet.code}
+        />
+    </div>
+}

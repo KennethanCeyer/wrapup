@@ -1,0 +1,29 @@
+import { DocsLayout } from 'wrapup'
+import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
+
+export func DocsPage({ slug, navigate, theme }) {
+    return <DocsLayout
+        chapters={WRAPUP_DOC_CHAPTERS}
+        groups={WRAPUP_DOC_GROUPS}
+        activeSlug={slug || "getting-started"}
+        docsBasePath="/docs"
+        navigate={navigate}
+        theme={theme}
+        editUrl="https://github.com/KennethanCeyer/wrapup/edit/main/website/src/data/docs.upx"
+        issueUrl="https://github.com/KennethanCeyer/wrapup/issues/new"
+        sidebarFooter={<div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)" }}>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/storyboard")}>
+                <i className="ri-layout-grid-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Interactive Storyboard</span>
+            </button>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/reference")}>
+                <i className="ri-code-s-slash-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>API Reference</span>
+            </button>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/attribution")}>
+                <i className="ri-copyright-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Attribution Policy</span>
+            </button>
+        </div>}
+    />
+}
