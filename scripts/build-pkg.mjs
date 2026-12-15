@@ -2,32 +2,59 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const srcDir = path.join(rootDir, "src");
 const distDir = path.join(rootDir, "dist");
 
+function isRunnable(filePath) {
+  try {
+    if (!fs.statSync(filePath).isFile()) return false;
+    const mode = process.platform === "win32" ? fs.constants.F_OK : fs.constants.X_OK;
+    fs.accessSync(filePath, mode);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function findUptrans() {
-  const candidates = [
+  const isWin = process.platform === "win32";
+  const binName = isWin ? "uptrans.exe" : "uptrans";
+  const rawCandidates = [
     process.env.UPTRANS_BIN,
     process.env.UPX_BIN,
-    path.join(os.homedir(), ".local/bin/uptrans"),
-    "/usr/local/bin/uptrans",
-    "/usr/bin/uptrans",
+    isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", "uptrans.exe") : null,
+    path.join(os.homedir(), ".local", "bin", binName),
+    ...(isWin ? [] : ["/usr/local/bin/uptrans", "/usr/bin/uptrans"]),
   ].filter(Boolean);
 
-  for (const c of candidates) {
-    try {
-      fs.accessSync(c, fs.constants.X_OK);
-      return c;
-    } catch {}
+  const candidates = [];
+  for (const c of rawCandidates) {
+    candidates.push(c);
+    if (isWin && !c.toLowerCase().endsWith(".exe")) {
+      candidates.push(`${c}.exe`);
+    }
   }
 
-  const found = execFileSync("which", ["uptrans"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  }).trim();
-  if (found) return found;
+  for (const c of candidates) {
+    if (isRunnable(c)) return c;
+  }
+
+  try {
+    const lookupCmd = isWin ? "where" : "which";
+    const foundLines = execFileSync(lookupCmd, ["uptrans"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const found of foundLines) {
+      if (isRunnable(found)) return found;
+    }
+  } catch {}
   throw new Error("uptrans binary not found. Set UPTRANS_BIN or install uptrans on PATH.");
 }
 

@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
 const ssrDir = path.join(rootDir, ".ssr");
 const cacheDir = path.join(rootDir, ".cache");
@@ -18,7 +18,9 @@ const UPTRANS_DOWNLOAD_URLS = [
 
 function isExecutable(filePath) {
   try {
-    fs.accessSync(filePath, fs.constants.X_OK);
+    if (!fs.statSync(filePath).isFile()) return false;
+    const mode = process.platform === "win32" ? fs.constants.F_OK : fs.constants.X_OK;
+    fs.accessSync(filePath, mode);
     return true;
   } catch {
     return false;
@@ -40,40 +42,58 @@ function supportsWebBundle(filePath) {
 }
 
 async function resolveBundlerBinary() {
-  const candidates = [
+  const isWin = process.platform === "win32";
+  const binName = isWin ? "uptrans.exe" : "uptrans";
+  const rawCandidates = [
     process.env.UPTRANS_BIN,
     process.env.UPX_BIN,
-    path.join(os.homedir(), ".local/bin/uptrans"),
-    path.join(cacheDir, "uptrans"),
-    "/usr/local/bin/uptrans",
-    "/usr/bin/uptrans",
+    isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", "uptrans.exe") : null,
+    path.join(os.homedir(), ".local", "bin", binName),
+    path.join(cacheDir, binName),
+    ...(isWin ? [] : ["/usr/local/bin/uptrans", "/usr/bin/uptrans"]),
   ].filter(Boolean);
+
+  const candidates = [];
+  for (const c of rawCandidates) {
+    candidates.push(c);
+    if (isWin && !c.toLowerCase().endsWith(".exe")) {
+      candidates.push(`${c}.exe`);
+    }
+  }
 
   for (const c of candidates) {
     if (supportsWebBundle(c)) return c;
   }
 
   try {
-    const found = execFileSync("which", ["uptrans"], {
+    const lookupCmd = isWin ? "where" : "which";
+    const foundLines = execFileSync(lookupCmd, ["uptrans"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    if (found && supportsWebBundle(found)) return found;
+    })
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const found of foundLines) {
+      if (supportsWebBundle(found)) return found;
+    }
   } catch {}
 
-  fs.mkdirSync(cacheDir, { recursive: true });
-  const target = path.join(cacheDir, "uptrans");
-  for (const url of UPTRANS_DOWNLOAD_URLS) {
-    try {
-      const resp = await fetch(url, { redirect: "follow" });
-      if (!resp.ok) continue;
-      const buf = Buffer.from(await resp.arrayBuffer());
-      fs.writeFileSync(target, buf, { mode: 0o755 });
-      fs.chmodSync(target, 0o755);
-      if (supportsWebBundle(target)) return target;
-    } catch {}
+  if (process.platform === "linux" || process.env.UPTRANS_DOWNLOAD_URL || process.env.UPX_DOWNLOAD_URL) {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const target = path.join(cacheDir, binName);
+    for (const url of UPTRANS_DOWNLOAD_URLS) {
+      try {
+        const resp = await fetch(url, { redirect: "follow" });
+        if (!resp.ok) continue;
+        const buf = Buffer.from(await resp.arrayBuffer());
+        fs.writeFileSync(target, buf, { mode: 0o755 });
+        if (!isWin) fs.chmodSync(target, 0o755);
+        if (supportsWebBundle(target)) return target;
+      } catch {}
+    }
   }
-  throw new Error("uptrans binary not found");
+  throw new Error("uptrans binary not found. Set UPTRANS_BIN or install uptrans on PATH.");
 }
 
 function escapeAttr(str) {
