@@ -62,15 +62,12 @@ export func HomePage({ navigate, theme }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div>
-                        <p className="section-eyebrow">wrapup v0.1.0 | .upx + uptrans UI Framework</p>
+                        <p className="section-eyebrow">wrapup v0.1</p>
                         <h1 className="wu-hero-title">
-                            One flat monochrome<br />
-                            <AnimatedRoles roles={["component framework.", "Docs panel standard.", "interactive storyboard."]} />
+                            One monochrome UI.<br />
+                            <AnimatedRoles roles={["Built for .upx.", "Zero shadows.", "Zero drift."]} />
                         </h1>
-                        <p className="wu-hero-lead">
-                            Independent, zero-shadow UI components authored in .upx and compiled with uptrans. Built to keep navigation, documentation panels, search, and adaptive Light/Dark themes consistent across every website.
-                        </p>
-                        <div className="wu-hero-actions">
+                        <div className="wu-hero-actions" style={{ marginTop: "24px" }}>
                             <button type="button" className="wu-btn-primary" onClick={() => navigate("/storyboard")}>
                                 <i className="ri-layout-grid-line" aria-hidden="true" />
                                 <span>Open Storyboard</span>
@@ -150,19 +147,21 @@ export func HomePage({ navigate, theme }) {
                     >2-Column</button>
                 </div>
 
-                <div style={{ position: "relative", minHeight: previewOpen ? "420px" : "64px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
-                    <div style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}>
-                        <strong style={{ fontFamily: "var(--font-mono)", fontSize: "14px" }}>wrapup-header-preview</strong>
-                        <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
-                            Docs <i className={previewOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
-                        </span>
+                <div style={{ minHeight: previewOpen ? "490px" : "56px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden", backgroundColor: "var(--bg-canvas)" }}>
+                    <div style={{ position: "relative" }}>
+                        <div style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}>
+                            <strong style={{ fontFamily: "var(--font-mono)", fontSize: "14px" }}>wrapup-header-preview</strong>
+                            <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
+                                Docs <i className={previewOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                            </span>
+                        </div>
+                        <DocsMegaPanel
+                            open={previewOpen}
+                            columns={shownCols}
+                            activeSlug="docs-panel-spec"
+                            onSelect={(e, href) => { e.preventDefault(); navigate(href) }}
+                        />
                     </div>
-                    <DocsMegaPanel
-                        open={previewOpen}
-                        columns={shownCols}
-                        activeSlug="docs-panel-spec"
-                        onSelect={(e, href) => { e.preventDefault(); navigate(href) }}
-                    />
                 </div>
             </div>
         </section>

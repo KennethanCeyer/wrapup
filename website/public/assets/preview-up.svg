@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#0a0a0b" />
+  <rect x="28" y="24" width="584" height="36" rx="6" fill="#141416" stroke="#262626" />
+  <circle cx="48" cy="42" r="4" fill="#52525b" />
+  <circle cx="64" cy="42" r="4" fill="#52525b" />
+  <circle cx="80" cy="42" r="4" fill="#52525b" />
+  <text x="104" y="46" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">up build --release main.up</text>
+  <rect x="28" y="76" width="584" height="190" rx="6" fill="#111113" stroke="#262626" />
+  <text x="48" y="108" fill="#71717a" font-family="ui-monospace, monospace" font-size="13">01  func main() {</text>
+  <text x="48" y="134" fill="#ffffff" font-family="ui-monospace, monospace" font-size="13">02      const target = "llvm-18-native"</text>
+  <text x="48" y="160" fill="#e4e4e7" font-family="ui-monospace, monospace" font-size="13">03      println("compiled in 14ms: " + target)</text>
+  <text x="48" y="186" fill="#71717a" font-family="ui-monospace, monospace" font-size="13">04  }</text>
+  <line x1="48" y1="210" x2="592" y2="210" stroke="#262626" />
+  <text x="48" y="240" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">$ ./main  ->  compiled in 14ms: llvm-18-native</text>
+</svg>

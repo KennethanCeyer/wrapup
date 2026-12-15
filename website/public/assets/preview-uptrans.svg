@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#0a0a0b" />
+  <rect x="28" y="24" width="584" height="36" rx="6" fill="#141416" stroke="#262626" />
+  <text x="48" y="46" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">uptrans  |  .upx -> web / android / ios</text>
+  <rect x="28" y="76" width="176" height="170" rx="6" fill="#111113" stroke="#262626" />
+  <rect x="232" y="76" width="176" height="170" rx="6" fill="#111113" stroke="#3f3f46" />
+  <rect x="436" y="76" width="176" height="170" rx="6" fill="#111113" stroke="#262626" />
+  <text x="48" y="112" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">SOURCE</text>
+  <text x="48" y="142" fill="#ffffff" font-family="ui-monospace, monospace" font-size="13">App.upx</text>
+  <text x="48" y="168" fill="#71717a" font-family="ui-monospace, monospace" font-size="12">35 modules</text>
+  <text x="252" y="112" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">PIPELINE</text>
+  <text x="252" y="142" fill="#ffffff" font-family="ui-monospace, monospace" font-size="13">emit-js</text>
+  <text x="252" y="168" fill="#71717a" font-family="ui-monospace, monospace" font-size="12">v3 sourcemap</text>
+  <text x="456" y="112" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">OUTPUT</text>
+  <text x="456" y="142" fill="#ffffff" font-family="ui-monospace, monospace" font-size="13">dist/index.js</text>
+  <text x="456" y="168" fill="#71717a" font-family="ui-monospace, monospace" font-size="12">SSR + CSS</text>
+</svg>

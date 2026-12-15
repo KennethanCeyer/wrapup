@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#0a0a0b" />
+  <rect x="28" y="24" width="584" height="36" rx="6" fill="#141416" stroke="#262626" />
+  <text x="48" y="46" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">upx vm  |  bytecode + sandbox</text>
+  <rect x="28" y="76" width="280" height="190" rx="6" fill="#111113" stroke="#262626" />
+  <rect x="332" y="76" width="280" height="190" rx="6" fill="#111113" stroke="#262626" />
+  <text x="48" y="108" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">BYTECODE</text>
+  <text x="48" y="136" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">0000 LOAD_CONST 0</text>
+  <text x="48" y="160" fill="#e4e4e7" font-family="ui-monospace, monospace" font-size="12">0004 CALL_NATIVE 2</text>
+  <text x="48" y="184" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">0008 RETURN_VAL</text>
+  <text x="352" y="108" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">RUNTIME</text>
+  <text x="352" y="136" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">startup: 1.2 ms</text>
+  <text x="352" y="160" fill="#e4e4e7" font-family="ui-monospace, monospace" font-size="12">rss:     4.8 MB</text>
+  <text x="352" y="184" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">sandbox: isolated</text>
+</svg>

@@ -50,8 +50,8 @@ const DEMO_PROJECTS = [
         category: "Systems Language",
         platforms: ["Linux", "macOS", "Windows"],
         summary: "Compiled LLVM 18 programming language using canonical wrapup Docs panel.",
-        thumbLight: "/favicon.svg",
-        thumbDark: "/favicon.svg",
+        thumbLight: "/assets/preview-up.svg",
+        thumbDark: "/assets/preview-up.svg",
         href: "https://uplang.dev"
     },
     {
@@ -59,8 +59,8 @@ const DEMO_PROJECTS = [
         category: "JIT & VM",
         platforms: ["CLI", "Web"],
         summary: "Native script engine unified on wrapup SiteHeader and DocsLayout.",
-        thumbLight: "/favicon.svg",
-        thumbDark: "/favicon.svg",
+        thumbLight: "/assets/preview-upx.svg",
+        thumbDark: "/assets/preview-upx.svg",
         href: "https://upx.uplang.dev"
     },
     {
@@ -68,8 +68,8 @@ const DEMO_PROJECTS = [
         category: "Async HTTP",
         platforms: ["Linux", "macOS"],
         summary: "High-throughput server portal powered by wrapup components.",
-        thumbLight: "/favicon.svg",
-        thumbDark: "/favicon.svg",
+        thumbLight: "/assets/preview-uplift.svg",
+        thumbDark: "/assets/preview-uplift.svg",
         href: "https://uplift.uplang.dev"
     },
     {
@@ -77,9 +77,76 @@ const DEMO_PROJECTS = [
         category: "Transpiler",
         platforms: ["Web", "Android", "iOS"],
         summary: "Zero-dependency .upx web bundler compiling wrapup directly.",
-        thumbLight: "/favicon.svg",
-        thumbDark: "/favicon.svg",
+        thumbLight: "/assets/preview-uptrans.svg",
+        thumbDark: "/assets/preview-uptrans.svg",
         href: "https://uptrans.uplang.dev"
+    }
+]
+
+const DEMO_DOCS_CHAPTERS = [
+    {
+        slug: "quick-start",
+        group: "Core",
+        title: "Quick Start",
+        subtitle: "Install wrapup and mount your first flat monochrome page",
+        description: "Install wrapup and mount your first page with SiteHeader and DocsLayout.",
+        sections: [
+            {
+                id: "install",
+                heading: "Install Package",
+                paragraphs: [
+                    "Add wrapup alongside React 19 in your website package.json and import wrapup/styles.css once inside src/main.upx."
+                ],
+                code: {
+                    title: "src/main.upx",
+                    lang: "upx",
+                    snippet: "import 'wrapup/styles.css'\nimport { SiteHeader, DocsLayout, SiteFooter } from 'wrapup'"
+                }
+            },
+            {
+                id: "callout-note",
+                heading: "Unified Docs Panel",
+                paragraphs: [
+                    "Every site automatically shares the canonical full-width header-anchored DocsMegaPanel."
+                ],
+                callout: {
+                    tone: "info",
+                    text: "Switch the viewport toggle above to mobile (390px) to inspect the collapsible Docs drawer."
+                }
+            }
+        ]
+    },
+    {
+        slug: "tokens",
+        group: "Core",
+        title: "Design Tokens",
+        subtitle: "Flat monochrome Light (#ffffff) and Dark (#000000) variables",
+        description: "Semantic surface, ink, and border tokens with zero drop shadows.",
+        sections: [
+            {
+                id: "surfaces",
+                heading: "Surface Hierarchy",
+                paragraphs: [
+                    "Use --bg-canvas, --bg-subtle, and --bg-elevated paired with 1px --border-subtle dividers for zero-shadow visual separation."
+                ]
+            }
+        ]
+    },
+    {
+        slug: "testing",
+        group: "Quality",
+        title: "Testing Guide",
+        subtitle: "Verify keyboard, mobile drawer, and SSR parity",
+        description: "Test wrapup components in HappyDOM and Node SSR.",
+        sections: [
+            {
+                id: "ssr-safety",
+                heading: "SSR Safety",
+                paragraphs: [
+                    "Every component guards browser globals so renderToString works deterministically during static builds."
+                ]
+            }
+        ]
     }
 ]
 
@@ -94,8 +161,8 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     // Live interactive state per component story
     const [megaOpen, setMegaOpen] = useState(true)
     const [megaColsMode, setMegaColsMode] = useState("3-wide")
-    const [poweredVariant, setPoweredVariant] = useState("badge")
-    const [poweredArrow, setPoweredArrow] = useState(true)
+    const [poweredVariant, setPoweredVariant] = useState("inline")
+    const [poweredArrow, setPoweredArrow] = useState(false)
     const [tabDemo, setTabDemo] = useState("overview")
     const [langDemo, setLangDemo] = useState("en")
     const [accMulti, setAccMulti] = useState(false)
@@ -105,7 +172,10 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     const [modalOpen, setModalOpen] = useState(false)
     const [lightboxOpen, setLightboxOpen] = useState(false)
     const [patternSeed, setPatternSeed] = useState("wrapup-grid")
-    const [demoRoute, setDemoRoute] = useState("/docs/getting-started")
+    const [demoRoute, setDemoRoute] = useState("/docs/quick-start")
+    const [hdrSearch, setHdrSearch] = useState(true)
+    const [hdrLang, setHdrLang] = useState(false)
+    const [hdrRepo, setHdrRepo] = useState(true)
 
     const q = filter.trim().toLowerCase()
     const filteredItems = STORYBOARD_ITEMS.filter((it) => {
@@ -113,8 +183,9 @@ export func StoryboardPage({ componentId, navigate, theme }) {
         return it.name.toLowerCase().indexOf(q) >= 0 || it.group.toLowerCase().indexOf(q) >= 0 || it.summary.toLowerCase().indexOf(q) >= 0
     })
 
+    const isFlushStage = item.id === "site-header" || item.id === "docs-mega-panel" || item.id === "docs-layout" || item.id === "site-footer"
     const stageWidth = viewport === "mobile" ? "390px" : (viewport === "tablet" ? "768px" : "100%")
-    const stageCls = stageTheme === "dark" ? "sb-stage-frame stage-dark" : "sb-stage-frame stage-light"
+    const stageCls = (stageTheme === "dark" ? "sb-stage-frame stage-dark" : "sb-stage-frame stage-light") + (isFlushStage ? " is-flush" : "")
 
     const demoSearchItems = buildDocsSearchIndex({
         pages: [{ id: "sb", title: "Storyboard", excerpt: "Interactive component showcase", path: "/storyboard" }],
@@ -123,10 +194,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
 
     const renderLiveStage = () => {
         if item.id === "site-header" {
-            return <div style={{ minHeight: "460px", position: "relative" }}>
-                <p style={{ margin: "0 0 12px 0", fontSize: "12.5px", color: "var(--text-tertiary)" }}>
-                    Hover or focus Docs below to expand the canonical full-width header-anchored panel. Active route: <code>{demoRoute}</code>
-                </p>
+            return <div style={{ minHeight: "420px", position: "relative" }}>
                 <SiteHeader
                     brand={{ name: "demo-portal", badge: "v0.1", href: "/" }}
                     navItems={[
@@ -134,15 +202,54 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                         { label: "Storyboard", href: "/storyboard" },
                         { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
                     ]}
-                    docsChapters={WRAPUP_DOC_CHAPTERS}
-                    docsGroups={WRAPUP_DOC_GROUPS}
+                    docsChapters={WRAPUP_DOC_CHAPTERS.filter((c) => WRAPUP_DOC_GROUPS.slice(0, 3).indexOf(c.group) >= 0)}
+                    docsGroups={WRAPUP_DOC_GROUPS.slice(0, 3)}
                     route={demoRoute}
                     navigate={setDemoRoute}
                     theme={stageTheme}
                     toggleTheme={() => setStageTheme((t) => (t === "dark" ? "light" : "dark"))}
-                    onOpenSearch={() => setModalOpen(true)}
+                    onOpenSearch={hdrSearch ? (() => setModalOpen(true)) : undefined}
+                    lang={hdrLang ? langDemo : undefined}
+                    languages={hdrLang ? [{ code: "en", label: "EN" }, { code: "ko", label: "KO" }] : undefined}
+                    onSwitchLanguage={hdrLang ? setLangDemo : undefined}
+                    repoUrl={hdrRepo ? "https://github.com/KennethanCeyer/wrapup" : undefined}
                     autoHide={false}
                 />
+                <div className="sb-preview-body">
+                    <div className="sb-preview-meta">
+                        <span>
+                            {viewport === "mobile"
+                                ? "Tap the menu button above to inspect the mobile drawer."
+                                : "Hover or focus Docs above to expand the canonical full-width panel."}
+                        </span>
+                        <div className="sb-toolbar-group">
+                            <button type="button" className={hdrSearch ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setHdrSearch((v) => !v)}>Search</button>
+                            <button type="button" className={hdrLang ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setHdrLang((v) => !v)}>Lang</button>
+                            <button type="button" className={hdrRepo ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setHdrRepo((v) => !v)}>Repo</button>
+                        </div>
+                    </div>
+                    <div className="sb-wire-card">
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-tertiary)" }}>ACTIVE ROUTE</span>
+                            <code style={{ fontFamily: "var(--font-mono)", fontSize: "12.5px" }}>{demoRoute}</code>
+                        </div>
+                        <div className="sb-wire-bar" style={{ width: "62%" }} />
+                        <div className="sb-wire-bar is-muted" style={{ width: "88%" }} />
+                        <div className="sb-wire-bar is-muted" style={{ width: "74%" }} />
+                    </div>
+                    <div className="sb-wire-grid">
+                        <div className="sb-wire-card">
+                            <div className="sb-wire-bar" style={{ width: "48%" }} />
+                            <div className="sb-wire-bar is-muted" style={{ width: "92%" }} />
+                            <div className="sb-wire-bar is-muted" style={{ width: "68%" }} />
+                        </div>
+                        <div className="sb-wire-card">
+                            <div className="sb-wire-bar" style={{ width: "54%" }} />
+                            <div className="sb-wire-bar is-muted" style={{ width: "84%" }} />
+                            <div className="sb-wire-bar is-muted" style={{ width: "60%" }} />
+                        </div>
+                    </div>
+                </div>
                 <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} items={demoSearchItems} navigate={setDemoRoute} />
             </div>
         }
@@ -153,19 +260,22 @@ export func StoryboardPage({ componentId, navigate, theme }) {
             if megaColsMode === "1" { cols = colsAll.slice(0, 1) }
             else if megaColsMode === "2" { cols = colsAll.slice(0, 2) }
             else if megaColsMode === "3-even" { cols = colsAll.slice(0, 3).map((c) => ({ heading: c.heading, wide: false, items: c.items })) }
-            return <div style={{ minHeight: "430px", position: "relative" }}>
-                <div className="sb-controls-row" style={{ marginBottom: "12px" }}>
-                    <button type="button" className={megaOpen ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setMegaOpen((p) => !p)}>
-                        {megaOpen ? "Open" : "Closed"}
-                    </button>
-                    {["1", "2", "3-wide", "3-even"].map((m) => <button
-                        key={m}
-                        type="button"
-                        className={megaColsMode === m ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                        onClick={() => setMegaColsMode(m)}
-                    >{m}</button>)}
-                </div>
-                <div style={{ position: "relative", minHeight: "260px" }}>
+            return <div style={{ minHeight: megaOpen ? "540px" : "120px" }}>
+                <div style={{ position: "relative" }}>
+                    <div className="sb-mega-header-bar">
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "13px", fontWeight: 700 }}>demo-portal</span>
+                        <div className="sb-toolbar-group">
+                            <button type="button" className={megaOpen ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"} onClick={() => setMegaOpen((p) => !p)}>
+                                {megaOpen ? "Open" : "Closed"}
+                            </button>
+                            {["1", "2", "3-wide", "3-even"].map((m) => <button
+                                key={m}
+                                type="button"
+                                className={megaColsMode === m ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                                onClick={() => setMegaColsMode(m)}
+                            >{m}</button>)}
+                        </div>
+                    </div>
                     <DocsMegaPanel
                         open={megaOpen}
                         columns={cols}
@@ -173,6 +283,11 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                         onSelect={(e, href) => { e.preventDefault(); setDemoRoute(href) }}
                     />
                 </div>
+                {!megaOpen && <div className="sb-preview-body">
+                    <div className="sb-preview-meta">
+                        <span>Panel collapsed. Click Open above to anchor DocsMegaPanel flush beneath the header bar.</span>
+                    </div>
+                </div>}
             </div>
         }
 
@@ -263,9 +378,11 @@ export func StoryboardPage({ componentId, navigate, theme }) {
         }
 
         if item.id === "docs-layout" {
+            const slugCandidate = demoRoute.startsWith("/docs/") ? demoRoute.slice(6) : "quick-start"
+            const matchedSlug = DEMO_DOCS_CHAPTERS.some((c) => c.slug === slugCandidate) ? slugCandidate : "quick-start"
             return <DocsLayout
-                chapters={SAMPLE_DOCS}
-                activeSlug={demoRoute.startsWith("/docs/") ? demoRoute.slice(6) : "getting-started"}
+                chapters={DEMO_DOCS_CHAPTERS}
+                activeSlug={matchedSlug}
                 navigate={setDemoRoute}
                 theme={stageTheme}
             />
@@ -527,7 +644,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                     </div>
                 </div>
                 <div className="sb-stage-outer">
-                    <div className={stageCls} style={{ width: stageWidth, maxWidth: "100%" }}>
+                    <div className={stageCls} data-vp={viewport} style={{ width: stageWidth, maxWidth: "100%" }}>
                         {renderLiveStage()}
                     </div>
                 </div>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#0a0a0b" />
+  <rect x="28" y="24" width="584" height="36" rx="6" fill="#141416" stroke="#262626" />
+  <text x="48" y="46" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">uplift  |  async http + openapi 3.1</text>
+  <rect x="28" y="76" width="584" height="52" rx="6" fill="#111113" stroke="#262626" />
+  <rect x="44" y="91" width="52" height="22" rx="4" fill="#ffffff" />
+  <text x="56" y="106" fill="#000000" font-family="ui-monospace, monospace" font-size="11" font-weight="700">GET</text>
+  <text x="112" y="106" fill="#ffffff" font-family="ui-monospace, monospace" font-size="13">/api/v1/health</text>
+  <text x="520" y="106" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">200  0.4ms</text>
+  <rect x="28" y="142" width="584" height="124" rx="6" fill="#111113" stroke="#262626" />
+  <text x="48" y="174" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="12">{ "status": "ok", "workers": 8, "p99_us": 390 }</text>
+  <line x1="48" y1="198" x2="592" y2="198" stroke="#262626" />
+  <text x="48" y="228" fill="#71717a" font-family="ui-monospace, monospace" font-size="12">WebSocket  |  SSE  |  Zero-copy router</text>
+</svg>
