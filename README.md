@@ -8,6 +8,15 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/KennethanCeyer/wrapup/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/KennethanCeyer/wrapup/ci.yml?branch=main&style=flat&label=CI&labelColor=222222" alt="CI" /></a>
+  <a href="https://github.com/KennethanCeyer/wrapup/releases"><img src="https://img.shields.io/github/v/release/KennethanCeyer/wrapup?style=flat&label=release&labelColor=222222&color=555555" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/KennethanCeyer/wrapup?style=flat&label=license&labelColor=222222&color=555555" alt="License" /></a>
+  <a href="https://wrapup.uplang.dev/docs/testing-and-coverage"><img src="https://img.shields.io/badge/coverage-99.9%25-555555?style=flat&labelColor=222222" alt="Coverage 99.9%" /></a>
+  <a href="https://wrapup.uplang.dev/storyboard"><img src="https://img.shields.io/badge/storyboard-26%20components-555555?style=flat&labelColor=222222" alt="Storyboard 26 components" /></a>
+  <a href="https://uptrans.uplang.dev"><img src="https://img.shields.io/badge/built%20with-.upx%20%2B%20uptrans-555555?style=flat&labelColor=222222" alt="Built with .upx and uptrans" /></a>
+</p>
+
+<p align="center">
   <a href="https://wrapup.uplang.dev">Website</a> |
   <a href="https://wrapup.uplang.dev/storyboard">Storyboard</a> |
   <a href="https://wrapup.uplang.dev/docs/getting-started">Docs</a> |
