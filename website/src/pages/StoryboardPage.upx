@@ -838,7 +838,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 <strong>renderSuperscriptText:</strong> {renderSuperscriptText("Flat monochrome tokens (^v0.2) with zero drop shadows ^(strict).")}
             </div>
             <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
-                <strong>formatDuration(185):</strong> <code className="inline-code">{formatDuration(185)}</code> · <strong>formatErrorMessage:</strong> <code className="inline-code">{sampleErr.summary}</code>
+                <strong>formatDuration(185):</strong> <code className="inline-code">{formatDuration(185)}</code>{" | "}<strong>formatErrorMessage:</strong> <code className="inline-code">{sampleErr.summary}</code>
             </div>
         </div>
     }
