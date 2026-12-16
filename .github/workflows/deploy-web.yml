@@ -1,0 +1,117 @@
+name: Deploy Website to GCS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "website/**"
+      - "scripts/**"
+      - "package.json"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install uptrans Linux binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/latest/download/uptrans-linux-x86_64" \
+            -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
+          echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/uptrans" version
+
+      - name: Build, verify coverage, and pack wrapup package
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install
+          npm run build
+          npm run test:coverage
+          npm pack --silent
+
+      - name: Build static wrapup.uplang.dev website
+        working-directory: website
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf node_modules/wrapup package-lock.json
+          npm install --no-package-lock
+          npm run build
+          test -f dist/index.html
+          test -f dist/storyboard/index.html
+          test -f dist/storyboard/bottom-sheet/index.html
+          test -f dist/storyboard/step-slider/index.html
+          test -f dist/storyboard/live-activity-fold/index.html
+          test -f dist/docs/app-mobile-ui/index.html
+          test -f dist/reference/index.html
+          test -f dist/attribution/index.html
+          test -f dist/sitemap.xml
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/273130293226/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc"
+          service_account: "github-web-deploy@uplang-web-prod.iam.gserviceaccount.com"
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Sync dist/ to GCS bucket
+        run: |
+          gcloud storage rsync -r --delete-unmatched-destination-objects \
+            --project="uplang-web-prod" \
+            "website/dist" \
+            "gs://uplang-web-prod-sites/wrapup"
+
+      - name: Update deployment manifest
+        run: |
+          FILE_COUNT=$(find "website/dist" -type f | wc -l | tr -d ' ')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          DEPLOYED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          cat <<MANIFEST > /tmp/manifest.json
+          {
+            "id": "wrapup",
+            "domain": "wrapup.uplang.dev",
+            "project": "uplang-web-prod",
+            "bucket": "uplang-web-prod-sites",
+            "commit": "${SHORT_SHA}",
+            "files": ${FILE_COUNT},
+            "deployedAt": "${DEPLOYED_AT}",
+            "source": "github-actions"
+          }
+          MANIFEST
+          gcloud storage cp /tmp/manifest.json \
+            "gs://uplang-web-prod-sites/manifests/wrapup.json" \
+            --project="uplang-web-prod" \
+            --cache-control="no-cache"
+
+      - name: Verify live HTTPS endpoints and Storyboard routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for route in "/" "/storyboard" "/storyboard/bottom-sheet" "/storyboard/step-slider" "/storyboard/live-activity-fold" "/docs/app-mobile-ui" "/reference"; do
+            curl -sfL --max-time 20 -o /dev/null -w "https://wrapup.uplang.dev${route} -> HTTP %{http_code} (%{time_total}s)\n" "https://wrapup.uplang.dev${route}"
+          done
+          curl -sfL --max-time 20 "https://wrapup.uplang.dev/" | grep -q "wrapup v0.2"
+          curl -sfL --max-time 20 "https://wrapup.uplang.dev/storyboard/bottom-sheet" | grep -q "BottomSheet"

@@ -10,13 +10,29 @@ import {
     CodeBlock
 } from 'wrapup'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
-import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
+import { STORYBOARD_GROUPS, STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
 const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.0/wrapup-0.2.0.tgz"
+
+const FEATURED_IDS = [
+    "site-header",
+    "docs-mega-panel",
+    "docs-layout",
+    "bottom-sheet",
+    "segmented-control",
+    "status-badge",
+    "step-slider",
+    "alert-card",
+    "live-activity-fold",
+    "bottom-nav",
+    "action-button",
+    "file-chip"
+]
 
 export func HomePage({ navigate, theme }) {
     const [previewOpen, setPreviewOpen] = useState(true)
     const [previewCols, setPreviewCols] = useState("wide")
+    const [catalogFilter, setCatalogFilter] = useState("Featured")
 
     const allCols = buildDocsMegaColumns(
         WRAPUP_DOC_CHAPTERS,
@@ -25,6 +41,15 @@ export func HomePage({ navigate, theme }) {
         [{ slug: "sb", title: "Interactive Storyboard", subtitle: "Test all 37 components live", href: "/storyboard" }]
     )
     const shownCols = previewCols === "2" ? allCols.slice(0, 2) : allCols.slice(0, 3)
+
+    let catalogItems = STORYBOARD_ITEMS
+    if catalogFilter === "Featured" {
+        catalogItems = FEATURED_IDS
+            .map((id) => STORYBOARD_ITEMS.find((it) => it.id === id))
+            .filter(Boolean)
+    } else if catalogFilter !== "All" {
+        catalogItems = STORYBOARD_ITEMS.filter((it) => it.group === catalogFilter)
+    }
 
     const highlights = [
         {
@@ -35,6 +60,15 @@ export func HomePage({ navigate, theme }) {
             body: "Replaces drifting floating popovers and broken mobile drawers with one full-width, header-anchored panel shared across up, upx, uplift, uptrans, upkg, upkit, upterm, upped, upcom, termrec, coffee-bun, and any external portfolio or blog built on wrapup.",
             docHref: "/docs/docs-panel-spec",
             docLabel: "Read panel spec"
+        },
+        {
+            id: "h-mobile",
+            icon: "ri-smartphone-line",
+            title: "Generalized App & Mobile UI primitives (11 components)",
+            meta: "Safe-area & Touch",
+            body: "Includes BottomSheet, SegmentedControl, StatusBadge, StepSlider, AlertCard, LiveActivityFold, BottomNav, EmptyState, Toast, ActionButton, and FileChip — all zero-shadow, safe-area aware, and ready for PWAs and interactive web apps.",
+            docHref: "/docs/app-mobile-ui",
+            docLabel: "Read App & Mobile UI guide"
         },
         {
             id: "h-clean",
@@ -65,9 +99,11 @@ export func HomePage({ navigate, theme }) {
                         <p className="section-eyebrow">wrapup v0.2</p>
                         <h1 className="wu-hero-title">
                             One monochrome UI.<br />
-                            <AnimatedRoles roles={["Built for .upx.", "Zero shadows.", "Zero drift."]} />
+                            <span className="wu-hero-role-line">
+                                <AnimatedRoles roles={["Built for .upx.", "Zero shadows.", "Zero drift."]} />
+                            </span>
                         </h1>
-                        <div className="wu-hero-actions" style={{ marginTop: "24px" }}>
+                        <div className="wu-hero-actions">
                             <button type="button" className="wu-btn-primary" onClick={() => navigate("/storyboard")}>
                                 <i className="ri-layout-grid-line" aria-hidden="true" />
                                 <span>Open Storyboard</span>
@@ -78,7 +114,7 @@ export func HomePage({ navigate, theme }) {
                             </button>
                             <button type="button" className="wu-btn-secondary" onClick={() => navigate("/attribution")}>
                                 <i className="ri-copyright-line" aria-hidden="true" />
-                                <span>Attribution Tags</span>
+                                <span>Attribution</span>
                             </button>
                         </div>
                         <div className="wu-install-strip">
@@ -88,7 +124,7 @@ export func HomePage({ navigate, theme }) {
                         </div>
                     </div>
 
-                    <div>
+                    <div className="wu-hero-code">
                         <CodeBlock
                             title="src/App.upx"
                             lang="upx"
@@ -147,21 +183,23 @@ export func HomePage({ navigate, theme }) {
                     >2-Column</button>
                 </div>
 
-                <div style={{ minHeight: previewOpen ? "490px" : "56px", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden", backgroundColor: "var(--bg-canvas)" }}>
-                    <div style={{ position: "relative" }}>
-                        <div style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-canvas)" }}>
-                            <strong style={{ fontFamily: "var(--font-mono)", fontSize: "14px" }}>wrapup-header-preview</strong>
-                            <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
-                                Docs <i className={previewOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
-                            </span>
-                        </div>
-                        <DocsMegaPanel
-                            open={previewOpen}
+                <div className="wu-panel-preview">
+                    <div className="wu-panel-preview-bar">
+                        <strong style={{ fontFamily: "var(--font-mono)", fontSize: "14px" }}>wrapup-header-preview</strong>
+                        <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
+                            Docs <i className={previewOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                        </span>
+                    </div>
+                    {previewOpen
+                        ? <DocsMegaPanel
+                            open={true}
                             columns={shownCols}
                             activeSlug="docs-panel-spec"
                             onSelect={(e, href) => { e.preventDefault(); navigate(href) }}
                         />
-                    </div>
+                        : <div className="wu-panel-preview-closed">
+                            Panel collapsed. Toggle Panel Open above to inspect the full-width DocsMegaPanel layout.
+                        </div>}
                 </div>
             </div>
         </section>
@@ -181,8 +219,18 @@ export func HomePage({ navigate, theme }) {
                 <p className="wu-section-lead">
                     Click any component below to launch its live Storyboard workspace with viewport switching, Light and Dark preview toggle, interactive prop controls, full prop documentation, and testing guides.
                 </p>
+
+                <div className="wu-catalog-filters" role="group" aria-label="Filter component categories">
+                    {["Featured", "App & Mobile UI"].concat(STORYBOARD_GROUPS.filter((g) => g !== "App & Mobile UI")).concat(["All"]).map((grp) => <button
+                        key={grp}
+                        type="button"
+                        className={catalogFilter === grp ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setCatalogFilter(grp)}
+                    >{grp === "All" ? ("All (" + STORYBOARD_ITEMS.length + ")") : grp}</button>)}
+                </div>
+
                 <div className="wu-grid-3">
-                    {STORYBOARD_ITEMS.slice(0, 9).map((item) => <button
+                    {catalogItems.map((item) => <button
                         key={item.id}
                         type="button"
                         className="wu-catalog-card"
@@ -212,15 +260,17 @@ export func HomePage({ navigate, theme }) {
                     Websites built with wrapup components must include a legible Powered by @wrapup link in the footer. SiteFooter renders this automatically, and standalone copy-ready formats are provided for custom layouts.
                 </p>
                 <div className="wu-attr-preview-bar">
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
+                    <div className="wu-attr-lockups">
                         <PoweredByWrapup variant="inline" />
                         <PoweredByWrapup variant="badge" showArrow={true} />
                         <PoweredByWrapup variant="pill" />
                     </div>
-                    <button type="button" className="wu-btn-secondary" onClick={() => navigate("/attribution")}>
-                        <span>Copy HTML, UPX, Markdown & SVG snippets</span>
-                        <i className="ri-arrow-right-line" aria-hidden="true" />
-                    </button>
+                    <div className="wu-attr-actions">
+                        <button type="button" className="wu-btn-secondary" onClick={() => navigate("/attribution")}>
+                            <span>Copy HTML, UPX, Markdown & SVG snippets</span>
+                            <i className="ri-arrow-right-line" aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -239,7 +289,7 @@ export func HomePage({ navigate, theme }) {
                             wrapup is open source and maintained alongside the up language toolchain. Sponsorship directly funds ongoing cross-browser testing, documentation, and ecosystem tooling.
                         </p>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <div className="wu-sponsor-actions">
                         <a
                             href="https://github.com/sponsors/KennethanCeyer"
                             target="_blank"

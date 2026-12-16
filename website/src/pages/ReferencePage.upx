@@ -18,7 +18,7 @@ export func ReferencePage({ navigate }) {
         return false
     })
 
-    return <div className="wu-container" style={{ paddingTop: "48px", paddingBottom: "72px" }}>
+    return <div className="wu-container wu-page-wrap">
         <p className="section-eyebrow">Complete API Reference</p>
         <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
             37 Components & 10 Utilities

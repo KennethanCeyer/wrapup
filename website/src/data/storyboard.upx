@@ -44,7 +44,7 @@ export const STORYBOARD_ITEMS = [
             "Verify clicking a chapter link inside .docs-mega-panel invokes navigate and closes the panel.",
             "Verify Escape and 160ms mouseleave timer dismiss the panel cleanly without leaking timers on unmount."
         ],
-        code: "import { SiteHeader } from 'wrapup'\n\n<SiteHeader\n    brand={{ name: \"wrapup\", badge: \"v0.1\", href: \"/\" }}\n    navItems={[\n        { label: \"Docs\", href: \"/docs\", isDocs: true },\n        { label: \"Storyboard\", href: \"/storyboard\" }\n    ]}\n    docsChapters={CHAPTERS}\n    route={route}\n    navigate={navigate}\n    theme={theme}\n    toggleTheme={toggleTheme}\n    onOpenSearch={() => setSearchOpen(true)}\n/>"
+        code: "import { SiteHeader } from 'wrapup'\n\n<SiteHeader\n    brand={{ name: \"wrapup\", badge: \"v0.2\", href: \"/\" }}\n    navItems={[\n        { label: \"Docs\", href: \"/docs\", isDocs: true },\n        { label: \"Storyboard\", href: \"/storyboard\" }\n    ]}\n    docsChapters={CHAPTERS}\n    route={route}\n    navigate={navigate}\n    theme={theme}\n    toggleTheme={toggleTheme}\n    onOpenSearch={() => setSearchOpen(true)}\n/>"
     },
     {
         id: "docs-mega-panel",

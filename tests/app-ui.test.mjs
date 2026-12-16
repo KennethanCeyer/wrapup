@@ -546,7 +546,65 @@ describe("App & Mobile UI Components", () => {
     // Flat monochrome design-style static audit: zero drop shadows
     const stylesCss = fs.readFileSync(path.join(rootDir, "dist", "styles.css"), "utf8");
     const tokensCss = fs.readFileSync(path.join(rootDir, "dist", "tokens.css"), "utf8");
+    const siteCss = fs.readFileSync(path.join(rootDir, "website", "src", "styles", "site.css"), "utf8");
     assert.equal(/box-shadow\s*:\s*(?!none\b)/i.test(stylesCss), false, "styles.css must contain zero non-none box-shadow declarations");
     assert.equal(/box-shadow\s*:\s*(?!none\b)/i.test(tokensCss), false, "tokens.css must contain zero non-none box-shadow declarations");
+    assert.equal(/box-shadow\s*:\s*(?!none\b)/i.test(siteCss), false, "website site.css must contain zero non-none box-shadow declarations");
+
+    // Mobile responsiveness & Storyboard parity guards
+    assert.ok(stylesCss.includes("overflow-x: clip"), "styles.css must guard horizontal overflow with clip");
+    assert.ok(stylesCss.includes(".site-header > .docs-mega-panel"), "mobile media query must only hide header-attached DocsMegaPanel, not inline previews");
+    assert.ok(siteCss.includes(".wu-panel-preview"), "site.css must define inline DocsMegaPanel preview container");
+    assert.ok(siteCss.includes(".sb-mobile-bar"), "site.css must provide collapsible mobile Storyboard catalog picker");
+    assert.ok(siteCss.includes("min-width: 0"), "site.css grids must enforce min-width: 0 to prevent mobile overflow");
+
+    const sbData = fs.readFileSync(path.join(rootDir, "website", "src", "data", "storyboard.upx"), "utf8");
+    const sbPage = fs.readFileSync(path.join(rootDir, "website", "src", "pages", "StoryboardPage.upx"), "utf8");
+    const requiredStoryboardIds = [
+      "site-header",
+      "docs-mega-panel",
+      "site-footer",
+      "powered-by-wrapup",
+      "attribution-gallery",
+      "tabs",
+      "theme-switcher",
+      "language-switcher",
+      "scroll-to-top",
+      "docs-layout",
+      "search-modal",
+      "search-input",
+      "header-search",
+      "table-of-contents",
+      "accordion",
+      "code-block",
+      "copy-button",
+      "callout",
+      "checklist",
+      "markdown-renderer",
+      "image-lightbox",
+      "theme-asset",
+      "ascii-hero-canvas",
+      "animated-roles",
+      "showcase-marquee",
+      "termrec-player",
+      "bottom-sheet",
+      "segmented-control",
+      "status-badge",
+      "step-slider",
+      "alert-card",
+      "live-activity-fold",
+      "bottom-nav",
+      "empty-state",
+      "toast",
+      "action-button",
+      "file-chip",
+      "utils-suite",
+    ];
+    for (const id of requiredStoryboardIds) {
+      assert.ok(sbData.includes(`id: "${id}"`), `storyboard.upx missing entry: ${id}`);
+      if (id !== "utils-suite") {
+        assert.ok(sbPage.includes(`item.id === "${id}"`), `StoryboardPage.upx missing live stage: ${id}`);
+      }
+    }
   });
 });

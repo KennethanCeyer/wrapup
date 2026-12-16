@@ -1,7 +1,7 @@
 import { AttributionGallery, Callout, Checklist, PoweredByWrapup } from 'wrapup'
 
 export func AttributionPage({ navigate }) {
-    return <div className="wu-container" style={{ paddingTop: "48px", paddingBottom: "72px" }}>
+    return <div className="wu-container wu-page-wrap">
         <p className="section-eyebrow">License & Attribution Policy</p>
         <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
             Powered by @wrapup

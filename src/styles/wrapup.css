@@ -10,6 +10,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -18,6 +19,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: var(--leading-normal);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -1971,7 +1973,7 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 
 .showcase-spotlight-card {
   position: relative;
-  width: 380px;
+  width: min(380px, calc(100vw - 48px));
   height: 238px;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -3126,19 +3128,39 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 }
 
 @media (max-width: 768px) {
+  .header-inner {
+    padding: 0 var(--gutter-x);
+    gap: var(--space-2);
+  }
   .nav-links,
-  .docs-mega-panel {
+  .site-header > .docs-mega-panel {
     display: none;
+  }
+  .docs-mega-inner,
+  .docs-mega-inner.cols-2,
+  .docs-mega-inner.cols-3-even,
+  .docs-mega-syntax-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-mega-inner {
+    padding: var(--space-4);
+    gap: var(--space-4);
   }
   .mobile-menu-btn {
     display: inline-flex;
+  }
+  .search-trigger {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+    justify-content: center;
   }
   .search-trigger-label,
   .search-trigger-kbd {
     display: none;
   }
   .docs-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
     padding: var(--space-5) var(--gutter-x);
   }
@@ -3155,6 +3177,48 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
     font-size: 16px;
   }
   .docs-pager {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .code-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .code-pre {
+    padding: var(--space-3);
+    font-size: 12px;
+  }
+  .accordion-trigger {
+    padding: 14px 0;
+    gap: var(--space-3);
+  }
+  .accordion-trigger-main {
+    min-width: 0;
+  }
+  .accordion-title {
+    font-size: 14.5px;
+  }
+  .site-footer {
+    padding: var(--space-6) var(--gutter-x);
+  }
+  .footer-inner,
+  .footer-bottom-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .wu-attr-preview-bar {
+    padding: var(--space-4);
+  }
+  .showcase-spotlight-card {
+    height: 212px;
+  }
+}
+
+@media (max-width: 520px) {
+  .accordion-meta {
+    display: none;
+  }
+  .mobile-docs-sub {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

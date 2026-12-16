@@ -230,8 +230,8 @@ export func App({ initialPath }) {
             onClose={() => setSearchOpen(false)}
             items={searchItems}
             navigate={navigate}
-            placeholder="Search components, props, Docs panel spec, attribution..."
-            emptyHint="Try searching for DocsMegaPanel, SiteHeader, Accordion, or attribution."
+            placeholder="Search components, props, Docs panel spec, mobile UI, attribution..."
+            emptyHint="Try searching for DocsMegaPanel, BottomSheet, StepSlider, AlertCard, or attribution."
         />
     </div>
 }

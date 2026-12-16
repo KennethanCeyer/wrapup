@@ -29,7 +29,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 body: "Add wrapup alongside react and react-dom in your website package.json, or register it in upkg.toml for up toolchain discovery.",
                 codeTitle: "Install via npm or release tarball",
                 codeLang: "bash",
-                code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.1/wrapup-0.1.1.tgz"
+                code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.0/wrapup-0.2.0.tgz"
             },
             {
                 id: "stylesheet-entry",
