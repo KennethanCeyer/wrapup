@@ -423,7 +423,7 @@ export const WRAPUP_DOC_CHAPTERS = [
         sections: [
             {
                 id: "step-by-step",
-                heading: "Four-Step Migration Workflow",
+                heading: "4 Step Migration Workflow",
                 body: "Migrating an existing .upx website to wrapup keeps site-specific data files and custom visualizers untouched while replacing shared UI primitives with tested wrapup components.",
                 steps: [
                     {

@@ -111,7 +111,8 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 
-## Development
+<details>
+<summary>Build and test from source</summary>
 
 ```bash
 npm run build
@@ -119,6 +120,8 @@ npm run test:coverage
 ```
 
 See [wrapup.uplang.dev/docs/testing-and-coverage](https://wrapup.uplang.dev/docs/testing-and-coverage) for test architecture and coverage reports.
+
+</details>
 
 ## License and Footer Attribution Policy
 

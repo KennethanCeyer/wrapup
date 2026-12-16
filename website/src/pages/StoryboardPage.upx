@@ -549,7 +549,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
         if item.id === "markdown-renderer" {
             return <MarkdownRenderer
                 blocks={[
-                    { type: "html", html: "<p>Structured blocks combine prose, code, checklists, and callouts seamlessly.</p>" },
+                    { type: "html", html: "<p>Structured blocks combine prose, code, checklists, and callouts cleanly.</p>" },
                     { type: "callout", tone: "tip", title: "Embedded Callout", body: "Rendered directly inside `MarkdownRenderer`." },
                     { type: "checklist", items: ["Supports desktop footnote hover tooltips", "Supports mobile footnote modals"] },
                     { type: "code", lang: "upx", title: "snippet.upx", code: "export func Demo() { return <div /> }" }

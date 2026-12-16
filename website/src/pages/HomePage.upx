@@ -66,7 +66,7 @@ export func HomePage({ navigate, theme }) {
             icon: "ri-smartphone-line",
             title: "Generalized App & Mobile UI primitives (11 components)",
             meta: "Safe-area & Touch",
-            body: "Includes BottomSheet, SegmentedControl, StatusBadge, StepSlider, AlertCard, LiveActivityFold, BottomNav, EmptyState, Toast, ActionButton, and FileChip — all zero-shadow, safe-area aware, and ready for PWAs and interactive web apps.",
+            body: "Includes BottomSheet, SegmentedControl, StatusBadge, StepSlider, AlertCard, LiveActivityFold, BottomNav, EmptyState, Toast, ActionButton, and FileChip, all flat without drop shadows, safe-area aware, and ready for PWAs and interactive web apps.",
             docHref: "/docs/app-mobile-ui",
             docLabel: "Read App & Mobile UI guide"
         },
