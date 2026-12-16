@@ -21,7 +21,7 @@ export func ReferencePage({ navigate }) {
     return <div className="wu-container" style={{ paddingTop: "48px", paddingBottom: "72px" }}>
         <p className="section-eyebrow">Complete API Reference</p>
         <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
-            26 Components & 8 Utilities
+            37 Components & 10 Utilities
         </h1>
         <p className="wu-section-lead">
             Every exported symbol in wrapup with full prop definitions, default values, accessibility behavior, and direct links to its interactive Storyboard canvas.

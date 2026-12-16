@@ -1,0 +1,21 @@
+// Tabular duration formatter for live timers and elapsed activity metrics.
+
+export func formatDuration(seconds) {
+    const raw = Number(seconds)
+    if !Number.isFinite(raw) || raw < 0 {
+        return "0s"
+    }
+    const whole = Math.floor(raw)
+    if whole < 60 {
+        return String(whole) + "s"
+    }
+    const hrs = Math.floor(whole / 3600)
+    const mins = Math.floor((whole % 3600) / 60)
+    const secs = whole % 60
+    if hrs > 0 {
+        const minStr = mins < 10 ? ("0" + String(mins)) : String(mins)
+        return String(hrs) + "h " + minStr + "m"
+    }
+    const secStr = secs < 10 ? ("0" + String(secs)) : String(secs)
+    return String(mins) + "m " + secStr + "s"
+}

@@ -326,6 +326,52 @@ export const WRAPUP_DOC_CHAPTERS = [
         ]
     },
     {
+        slug: "app-mobile-ui",
+        group: "Components & Media",
+        title: "App & Mobile UI Primitives",
+        subtitle: "BottomSheet, SegmentedControl, StatusBadge, StepSlider, AlertCard, LiveActivityFold, BottomNav, EmptyState, Toast, ActionButton, FileChip",
+        description: "Generalized flat monochrome application and mobile web primitives extracted from production iOS/PWA clients and unified with wrapup tokens.",
+        sections: [
+            {
+                id: "app-ui-overview",
+                heading: "Unified Web, Mobile & PWA Design Language",
+                body: "Starting in v0.2.0, wrapup extends beyond documentation portals with 11 generalized interactive app primitives and 2 runtime utilities (`formatDuration` and `formatErrorMessage`). Every component shares the exact same zero-shadow monochrome tokens, 4px rhythm, safe-area inset tokens (`--safe-top`, `--safe-bottom`), and code-editor syntax variables (`--code-*`) so marketing portals, documentation sites, and live mobile/web apps stay visually identical without duplicating CSS.",
+                table: {
+                    headers: ["Component", "Role", "Key Accessibility & Behavior"],
+                    rows: [
+                        ["BottomSheet", "Slide-up modal sheet", "role=dialog, aria-modal, Escape + backdrop dismissal, safe-area bottom padding"],
+                        ["SegmentedControl", "Mutually exclusive selector", "role=group, aria-pressed, ArrowLeft/ArrowRight/Home/End keyboard nav"],
+                        ["StatusBadge", "Status pills & pulse dots", "8 semantic monochrome tones, dot-only or pill mode, optional role=status"],
+                        ["StepSlider & StepLevelBars", "Discrete stepped range control", "Accessible range input with aria-valuetext, tick marks, haptic & touch overlay hooks"],
+                        ["AlertCard", "Full-width alert & error card", "role=alert, nested JSON/HTTP error unwrapping via formatErrorMessage, retry button"],
+                        ["LiveActivityFold & LiveRunIndicator", "Live phase & activity timeline", "3-dot pulse, tabular elapsed timer, collapsible command/output logs & path links"],
+                        ["BottomNav", "Mobile bottom tab bar", "nav landmark, aria-current=page, numeric badges, safe-area inset aware"],
+                        ["EmptyState", "Zero-state view + starters", "Remix icon, primary CTA button, hairline-divided starter prompts"],
+                        ["Toast", "Floating status notification", "role=status / role=alert, auto-dismiss timer cleanup, inline action"],
+                        ["ActionButton", "Unified flat button primitive", "primary, secondary, ghost, icon, pill, danger variants + aria-busy spinner"],
+                        ["FileChip", "Monospace file reference pill", "Automatic image/audio/video/text/code icon detection and truncation"]
+                    ]
+                }
+            },
+            {
+                id: "app-ui-composition",
+                heading: "Composing App Primitives with Optional Haptics",
+                body: "Every interactive control accepts optional `onTapFeedback`, `onStepFeedback`, `onDragStart`, `onDragEnd`, and `touchOverlay` props so native iOS/Capacitor or WebKit switch haptics can plug in cleanly while keeping wrapup 100% framework- and platform-independent.",
+                codeTitle: "Composing BottomSheet, StepSlider, SegmentedControl, and AlertCard",
+                codeLang: "upx",
+                code: "import 'wrapup/styles.css'\nimport {\n    BottomSheet,\n    SegmentedControl,\n    StepSlider,\n    AlertCard,\n    StatusBadge,\n    BottomNav\n} from 'wrapup'\n\nexport func AppSettings({ open, onClose, theme, setTheme, effort, setEffort }) {\n    return <BottomSheet open={open} onClose={onClose} title=\"Settings\">\n        <StatusBadge tone=\"completed\" label=\"Connected\" dot={true} />\n        <StepSlider\n            label=\"Reasoning Effort\"\n            value={effort}\n            onChange={setEffort}\n            options={[\"off\", \"low\", \"medium\", \"high\", \"max\"]}\n        />\n        <SegmentedControl\n            ariaLabel=\"Theme\"\n            value={theme}\n            onChange={setTheme}\n            options={[\n                { value: \"system\", label: \"System\" },\n                { value: \"light\", label: \"Light\" },\n                { value: \"dark\", label: \"Dark\" }\n            ]}\n        />\n    </BottomSheet>\n}"
+            },
+            {
+                id: "error-and-duration-utils",
+                heading: "Localized Error Formatting & Tabular Durations",
+                body: "`formatErrorMessage(raw, { messages })` unwraps up to 3 levels of nested JSON/HTTP error envelopes into a clean user-facing summary plus optional technical detail, and lets any client supply localized `messages` overrides (for example Korean or Japanese copy) while keeping all parsing logic centralized in wrapup. `formatDuration(seconds)` renders deterministic tabular elapsed labels (`0s`, `42s`, `3m 05s`, `1h 04m`) shared by `LiveRunIndicator` and `LiveActivityFold`.",
+                codeTitle: "Using formatErrorMessage with localized messages",
+                codeLang: "upx",
+                code: "import { AlertCard, formatErrorMessage, formatDuration } from 'wrapup'\n\nconst elapsed = formatDuration(185) // \"3m 05s\"\nconst parsed = formatErrorMessage(rawErr, {\n    messages: { network: \"Network interrupted. Please retry.\" }\n})\n\n<AlertCard rawError={rawErr} onRetry={retry} />"
+            }
+        ]
+    },
+    {
         slug: "testing-and-coverage",
         group: "Quality & Migration",
         title: "Testing Architecture & >=95% Coverage",
@@ -347,10 +393,10 @@ export const WRAPUP_DOC_CHAPTERS = [
                 table: {
                     headers: ["Metric", "Required Minimum", "Verified Baseline", "Scope"],
                     rows: [
-                        ["Statements", "95%", "99.9%+", "All 26 components and 8 utilities"],
-                        ["Lines", "95%", "99.9%+", "All 26 components and 8 utilities"],
+                        ["Statements", "95%", "99.9%+", "All 37 components and 10 utilities"],
+                        ["Lines", "95%", "99.9%+", "All 37 components and 10 utilities"],
                         ["Functions", "95%", "100%", "All exported and internal handlers"],
-                        ["Branches", "85%", "85%+", "Error, keyboard, SSR, and responsive paths"]
+                        ["Branches", "85%", "86%+", "Error, keyboard, SSR, and responsive paths"]
                     ]
                 }
             },

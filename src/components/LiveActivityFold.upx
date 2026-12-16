@@ -1,0 +1,244 @@
+// Generalized real-time execution indicator and collapsible activity timeline fold.
+import { useEffect, useId, useRef, useState } from 'react'
+import { formatDuration } from '../utils/duration.upx'
+
+export func LiveRunIndicator({
+    status,
+    startedAt,
+    phase,
+    queuedLabel,
+    className,
+    testId
+}) {
+    const [elapsedSec, setElapsedSec] = useState(0)
+
+    useEffect(() => {
+        if status !== "running" {
+            setElapsedSec(0)
+            return
+        }
+        const parsed = startedAt ? Date.parse(startedAt) : NaN
+        const startMs = Number.isFinite(parsed) ? parsed : Date.now()
+        const update = () => {
+            const diff = Math.max(0, Math.floor((Date.now() - startMs) / 1000))
+            setElapsedSec(diff)
+        }
+        update()
+        const timer = setInterval(update, 1000)
+        return () => clearInterval(timer)
+    }, [status, startedAt])
+
+    if status === "queued" {
+        const qCls = className ? ("wu-live-indicator live-indicator queued " + className) : "wu-live-indicator live-indicator queued"
+        return <span className={qCls} data-testid={testId || "live-indicator-queued"}>
+            <i className="ri-time-line" aria-hidden="true" />
+            <span>{queuedLabel || "Queued"}</span>
+        </span>
+    }
+
+    if status !== "running" { return null }
+
+    const rCls = className ? ("wu-live-indicator live-indicator running " + className) : "wu-live-indicator live-indicator running"
+    return <span className={rCls} data-testid={testId || "live-indicator-running"}>
+        <span className="wu-live-dots live-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+        </span>
+        <span className="wu-live-phase live-phase-text" role="status">{phase || "Working"}</span>
+        <span className="mono wu-live-elapsed live-elapsed">{formatDuration(elapsedSec)}</span>
+    </span>
+}
+
+func resolveStepIcon(step) {
+    if step.icon { return step.icon }
+    if step.kind === "steering" { return "ri-compass-3-line" }
+    if step.kind === "tool" { return "ri-terminal-box-line" }
+    return "ri-lightbulb-line"
+}
+
+func resolveStepState(step, running) {
+    if step.state === "failed" {
+        if step.timedOut { return "Timeout" }
+        if typeof step.exitCode === "number" { return "Exit " + String(step.exitCode) }
+        return "Failed"
+    }
+    if step.state === "done" {
+        if step.kind === "steering" { return "Applied" }
+        if typeof step.durationMs === "number" { return formatDuration(step.durationMs / 1000) }
+        return "Done"
+    }
+    if running {
+        return step.kind === "steering" ? "Waiting" : "Running"
+    }
+    return "Pending"
+}
+
+func ActivityStepRow({ step, running, onOpenPath, onCopyCommand }) {
+    const [detailOpen, setDetailOpen] = useState(false)
+    const icon = resolveStepIcon(step)
+    const title = step.title || (step.kind === "tool" ? step.text : (step.kind === "steering" ? "Instruction" : "Step"))
+    const stateLabel = step.stateLabel || resolveStepState(step, running)
+    const hasDetail = Boolean(step.command || step.output)
+
+    const copyCommand = () => {
+        if !step.command { return }
+        if onCopyCommand {
+            onCopyCommand(step.command)
+            return
+        }
+        if typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText {
+            navigator.clipboard.writeText(step.command).catch(() => {})
+        }
+    }
+
+    return <li className="wu-activity-step activity-step">
+        <i className={icon} aria-hidden="true" />
+        <div className="wu-activity-step-content activity-step-content">
+            {hasDetail ? <button
+                type="button"
+                className="wu-activity-step-toggle activity-step-toggle"
+                aria-expanded={detailOpen}
+                onClick={() => setDetailOpen((prev) => !prev)}
+            >
+                <div className="wu-activity-title activity-title">
+                    <strong>{title}</strong>
+                    <span className={step.state ? ("wu-activity-state activity-state " + step.state) : "wu-activity-state activity-state"}>
+                        <span className="mono">{stateLabel}</span>
+                        <i className={detailOpen ? "ri-arrow-down-s-line wu-chevron think-chevron open" : "ri-arrow-down-s-line wu-chevron think-chevron"} aria-hidden="true" />
+                    </span>
+                </div>
+                {step.summary && <span className="wu-activity-preview activity-cmd-preview mono">{step.summary}</span>}
+            </button> : <>
+                <div className="wu-activity-title activity-title">
+                    <strong>{title}</strong>
+                    {step.state && <span className={step.state}>{stateLabel}</span>}
+                </div>
+                {step.kind !== "tool" && step.text && <p>{String(step.text).trim()}</p>}
+                {step.kind === "tool" && step.summary && !step.path && <p className="wu-activity-preview activity-cmd-preview mono">{step.summary}</p>}
+            </>}
+
+            {step.path && <button
+                type="button"
+                className="wu-activity-path activity-path mono"
+                onClick={() => { if onOpenPath { onOpenPath(step.path) } }}
+            >
+                {step.path} <i className="ri-arrow-right-up-line" aria-hidden="true" />
+            </button>}
+
+            {detailOpen && hasDetail && <div className="wu-activity-detail activity-detail" data-testid={"activity-detail-" + String(step.id)}>
+                {step.command && <div className="wu-activity-cmd-box activity-cmd-box">
+                    <div className="wu-activity-cmd-bar activity-cmd-bar">
+                        <span className="mono">{step.cwd || "workspace"}</span>
+                        <button
+                            type="button"
+                            className="wu-activity-copy activity-copy-btn"
+                            aria-label="Copy command"
+                            onClick={copyCommand}
+                        >
+                            <i className="ri-file-copy-line" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <pre className="mono">$ {step.command}</pre>
+                </div>}
+                {step.output && <pre className="wu-activity-output activity-output mono">{step.output}</pre>}
+            </div>}
+        </div>
+    </li>
+}
+
+export func LiveActivityFold({
+    status,
+    startedAt,
+    completedAt,
+    phase,
+    label,
+    steps,
+    defaultOpen,
+    onOpenPath,
+    onCopyCommand,
+    onToggleFeedback,
+    className,
+    testId
+}) {
+    const [open, setOpen] = useState(Boolean(defaultOpen))
+    const bodyId = useId()
+    const logRef = useRef(null)
+    const followRef = useRef(true)
+
+    const list = steps || []
+    const running = status === "running"
+
+    useEffect(() => {
+        const log = logRef.current
+        if log && followRef.current && running {
+            log.scrollTop = log.scrollHeight
+        }
+    }, [list.length, open, running])
+
+    const liveNode = <LiveRunIndicator status={status} startedAt={startedAt} phase={phase} />
+    if list.length === 0 {
+        return liveNode
+    }
+
+    let elapsedCompleted = null
+    if startedAt && completedAt {
+        const sMs = Date.parse(startedAt)
+        const cMs = Date.parse(completedAt)
+        if Number.isFinite(sMs) && Number.isFinite(cMs) && cMs >= sMs {
+            elapsedCompleted = (cMs - sMs) / 1000
+        }
+    }
+
+    let failedCount = 0
+    for (let i = 0; i < list.length; i = i + 1) {
+        if list[i].state === "failed" { failedCount = failedCount + 1 }
+    }
+
+    const foldCls = className ? ("wu-activity-fold think-fold " + className) : "wu-activity-fold think-fold"
+
+    return <div className={foldCls} data-testid={testId || "wu-activity-fold"}>
+        <button
+            type="button"
+            className="wu-activity-toggle think-toggle"
+            aria-expanded={open}
+            aria-controls={open ? bodyId : undefined}
+            onClick={() => {
+                followRef.current = running
+                if onToggleFeedback { onToggleFeedback(!open) }
+                setOpen((prev) => !prev)
+            }}
+        >
+            {(running || status === "queued") ? liveNode : <span className="wu-activity-label activity-label">
+                <i className="ri-route-line" aria-hidden="true" />
+                <span>{label || "Activity"}</span>
+            </span>}
+            <span className="wu-activity-count activity-count">
+                {String(list.length) + (list.length === 1 ? " step" : " steps")}
+                {failedCount > 0 && <span className="failed">{" · " + String(failedCount) + " failed"}</span>}
+                {!running && elapsedCompleted !== null && <span className="mono">{" · " + formatDuration(elapsedCompleted)}</span>}
+            </span>
+            <i className={open ? "ri-arrow-down-s-line wu-chevron think-chevron open" : "ri-arrow-down-s-line wu-chevron think-chevron"} aria-hidden="true" />
+        </button>
+        {open && <ol
+            className="wu-activity-body think-body"
+            id={bodyId}
+            data-testid="wu-activity-body"
+            ref={logRef}
+            tabIndex={0}
+            aria-label="Activity history"
+            onScroll={(e) => {
+                const el = e.currentTarget
+                followRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 20
+            }}
+        >
+            {list.map((step) => <ActivityStepRow
+                key={String(step.id)}
+                step={step}
+                running={running}
+                onOpenPath={onOpenPath}
+                onCopyCommand={onCopyCommand}
+            />)}
+        </ol>}
+    </div>
+}

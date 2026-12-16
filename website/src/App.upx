@@ -65,7 +65,7 @@ export func getRouteMeta(route) {
     if p === "/reference" {
         return {
             title: "API Reference | wrapup",
-            description: "Complete prop-by-prop API reference for all 26 wrapup components and 8 utility modules."
+            description: "Complete prop-by-prop API reference for all 37 wrapup components and 10 utility modules."
         }
     }
     if p === "/attribution" {
@@ -102,7 +102,7 @@ export func App({ initialPath }) {
         }))
         return buildDocsSearchIndex({
             pages: [
-                { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 26 components and 8 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
+                { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 37 components and 10 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
                 { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
                 { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }
             ].concat(sbPages),
@@ -186,7 +186,7 @@ export func App({ initialPath }) {
 
     return <div className="app-shell">
         <SiteHeader
-            brand={{ name: "wrapup", badge: "v0.1", href: "/", logoNode: <WrapupMark /> }}
+            brand={{ name: "wrapup", badge: "v0.2", href: "/", logoNode: <WrapupMark /> }}
             navItems={[
                 { label: "Storyboard", href: "/storyboard", matchPrefix: true },
                 { label: "Docs", href: "/docs", isDocs: true },

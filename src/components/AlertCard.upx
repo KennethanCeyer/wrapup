@@ -1,0 +1,80 @@
+// Flat monochrome alert and error card with collapsible technical details and optional retry action.
+import { useState } from 'react'
+import { formatErrorMessage } from '../utils/errorFormat.upx'
+
+const ALERT_ICONS = {
+    danger: "ri-error-warning-line",
+    warning: "ri-alert-line",
+    info: "ri-information-line",
+    success: "ri-checkbox-circle-line"
+}
+
+export func AlertCard({
+    tone,
+    summary,
+    detail,
+    rawError,
+    errorMessages,
+    detailsLabel,
+    hideLabel,
+    onRetry,
+    retryLabel,
+    retrying,
+    defaultExpanded,
+    className,
+    testId,
+    detailTestId
+}) {
+    const [expanded, setExpanded] = useState(Boolean(defaultExpanded))
+    const resolvedTone = ALERT_ICONS[tone] ? tone : "danger"
+    const icon = ALERT_ICONS[resolvedTone]
+
+    let finalSummary = summary || ""
+    let finalDetail = detail != null ? detail : null
+    if rawError != null && !summary {
+        const formatted = formatErrorMessage(rawError, errorMessages ? { messages: errorMessages } : undefined)
+        finalSummary = formatted.summary
+        if finalDetail == null {
+            finalDetail = formatted.detail
+        }
+    }
+
+    let cls = "wu-alert-card error-card wu-alert-" + resolvedTone
+    if className { cls = cls + " " + className }
+
+    return <div className={cls} role="alert" data-testid={testId || "wu-alert-card"}>
+        <div className="wu-alert-row error-card-row">
+            <i className={icon + " wu-alert-icon error-card-icon"} aria-hidden="true" />
+            <span className="wu-alert-summary error-card-summary">{finalSummary}</span>
+            {finalDetail && <button
+                type="button"
+                className="wu-alert-toggle error-detail-toggle"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((prev) => !prev)}
+            >
+                <span>{expanded ? (hideLabel || "Hide") : (detailsLabel || "Details")}</span>
+                <i
+                    className={expanded ? "ri-arrow-down-s-line wu-chevron think-chevron open" : "ri-arrow-down-s-line wu-chevron think-chevron"}
+                    aria-hidden="true"
+                />
+            </button>}
+        </div>
+        {expanded && finalDetail && <div
+            className="wu-alert-detail error-card-detail mono"
+            data-testid={detailTestId || "wu-alert-detail"}
+        >
+            {finalDetail}
+        </div>}
+        {onRetry && <div className="wu-alert-actions error-card-actions">
+            <button
+                type="button"
+                className="wu-alert-retry error-retry-btn"
+                onClick={onRetry}
+                disabled={Boolean(retrying)}
+            >
+                <i className="ri-refresh-line" aria-hidden="true" />
+                <span>{retryLabel || "Retry now"}</span>
+            </button>
+        </div>}
+    </div>
+}

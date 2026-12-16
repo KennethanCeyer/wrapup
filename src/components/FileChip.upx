@@ -1,0 +1,51 @@
+// Flat monochrome clickable file or resource reference chip with monospace path truncation.
+
+func resolveFileIcon(path, explicitIcon) {
+    if explicitIcon { return explicitIcon }
+    const p = String(path || "").toLowerCase()
+    if p.endsWith(".png") || p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".webp") || p.endsWith(".svg") || p.endsWith(".gif") || p.endsWith(".tex") {
+        return "ri-image-line"
+    }
+    if p.endsWith(".mp3") || p.endsWith(".wav") || p.endsWith(".ogg") || p.endsWith(".m4a") {
+        return "ri-volume-up-line"
+    }
+    if p.endsWith(".mp4") || p.endsWith(".webm") || p.endsWith(".mov") {
+        return "ri-film-line"
+    }
+    if p.endsWith(".md") || p.endsWith(".txt") || p.endsWith(".pdf") {
+        return "ri-file-text-line"
+    }
+    return "ri-file-code-line"
+}
+
+export func FileChip({ path, label, icon, onClick, href, className, testId }) {
+    const display = label || path || ""
+    if !display { return null }
+    const resolvedIcon = resolveFileIcon(path || label, icon)
+    const cls = className ? ("wu-file-chip file-link-chip " + className) : "wu-file-chip file-link-chip"
+
+    if href && !onClick {
+        return <a
+            href={href}
+            className={cls}
+            title={path || display}
+            data-testid={testId || "wu-file-chip"}
+            target={href.startsWith("/") ? undefined : "_blank"}
+            rel={href.startsWith("/") ? undefined : "noopener noreferrer"}
+        >
+            <i className={resolvedIcon} aria-hidden="true" />
+            <span className="mono">{display}</span>
+        </a>
+    }
+
+    return <button
+        type="button"
+        className={cls}
+        title={path || display}
+        data-testid={testId || "wu-file-chip"}
+        onClick={() => { if onClick { onClick(path || display) } }}
+    >
+        <i className={resolvedIcon} aria-hidden="true" />
+        <span className="mono">{display}</span>
+    </button>
+}

@@ -1,0 +1,62 @@
+// Unified flat monochrome action button supporting primary, secondary, ghost, icon, pill, and danger variants.
+
+const VARIANT_CLASSES = {
+    primary: "wu-action-btn primary-btn",
+    secondary: "wu-action-btn secondary-btn",
+    ghost: "wu-action-btn wu-action-ghost",
+    icon: "wu-icon-btn icon-btn",
+    pill: "wu-action-pill action-pill",
+    danger: "wu-action-pill action-pill danger"
+}
+
+export func ActionButton({
+    variant,
+    size,
+    icon,
+    active,
+    loading,
+    disabled,
+    type,
+    ariaLabel,
+    ariaPressed,
+    title,
+    onClick,
+    onTapFeedback,
+    className,
+    style,
+    testId,
+    children
+}) {
+    const base = VARIANT_CLASSES[variant] || VARIANT_CLASSES.secondary
+    let cls = base
+    if size === "sm" { cls = cls + " is-sm" }
+    if active { cls = cls + " active" }
+    if loading { cls = cls + " is-loading" }
+    if className { cls = cls + " " + className }
+
+    const isDisabled = Boolean(disabled || loading)
+
+    const handleClick = (e) => {
+        if isDisabled { return }
+        if onTapFeedback { onTapFeedback() }
+        if onClick { onClick(e) }
+    }
+
+    return <button
+        type={type || "button"}
+        className={cls}
+        style={style}
+        disabled={isDisabled}
+        aria-label={ariaLabel}
+        aria-pressed={ariaPressed}
+        aria-busy={loading || undefined}
+        title={title}
+        data-testid={testId}
+        onClick={handleClick}
+    >
+        {loading
+            ? <i className="ri-loader-4-line wu-spin" aria-hidden="true" />
+            : (icon && <i className={icon} aria-hidden="true" />)}
+        {children}
+    </button>
+}

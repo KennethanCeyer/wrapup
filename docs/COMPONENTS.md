@@ -142,7 +142,66 @@ Adaptive wrapper around `@kennethanceyer/termrec-player` synchronizing live `htm
 
 - Key props: `cast`, `mountPlayer`, `title`, `autoplay`, `loop`, `themeOverride`, `className`.
 
-## Runtime Utilities (8 Modules)
+## App & Mobile UI Components
+
+### BottomSheet
+Accessible flat monochrome slide-up / modal sheet dialog with backdrop dismissal, Escape key close, safe-area inset bottom padding, and optional header actions & footer slots.
+
+- Key props: `open`, `onClose`, `title`, `ariaLabel`, `closeLabel`, `headerActions`, `footer`, `maxWidth`, `className`, `panelClassName`, `testId`.
+
+### SegmentedControl
+Mutually exclusive flat monochrome option selector supporting string or `{ value, label, icon?, disabled? }` options, `sm`/`md` sizing, `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard navigation, and optional `onTapFeedback`.
+
+- Key props: `options`, `value`, `onChange`, `ariaLabel`, `size`, `fullWidth`, `onTapFeedback`, `className`.
+
+### StatusBadge
+Flat monochrome status pill and animated/static indicator dot supporting `neutral`, `online`, `running`, `completed`, `warning`, `failed`, `cancelled`, and `locked` tones.
+
+- Key props: `tone`, `label`, `dot`, `pulse`, `mono`, `icon`, `ariaLabel`, `className`, `testId`.
+
+### StepSlider & StepLevelBars
+Generalized discrete stepped range slider with tick marks, animated monochrome cursor, live description readout, compact mode, Escape close, haptic/touch overlay hooks, and `StepLevelBars` mini level indicator.
+
+- Key props (`StepSlider`): `options`, `value`, `onChange`, `label`, `ariaLabel`, `compact`, `onClose`, `closeLabel`, `onStepFeedback`, `onDragStart`, `onDragEnd`, `touchOverlay`, `className`, `testId`.
+- Key props (`StepLevelBars`): `value`, `options`, `bars`, `className`.
+
+### AlertCard
+Full-width flat monochrome alert/error card with automatic nested JSON/HTTP error unwrapping via `formatErrorMessage()`, collapsible monospace details panel, and optional retry action.
+
+- Key props: `tone`, `summary`, `detail`, `rawError`, `errorMessages`, `detailsLabel`, `hideLabel`, `onRetry`, `retryLabel`, `retrying`, `defaultExpanded`, `className`, `testId`, `detailTestId`.
+
+### LiveActivityFold & LiveRunIndicator
+Real-time 3-dot pulsing execution indicator with phase text and tabular elapsed timer paired with a collapsible step timeline supporting expandable command/output logs, file path links, and command copy callbacks.
+
+- Key props (`LiveRunIndicator`): `status`, `startedAt`, `phase`, `queuedLabel`, `className`, `testId`.
+- Key props (`LiveActivityFold`): `status`, `startedAt`, `completedAt`, `phase`, `label`, `steps`, `defaultOpen`, `onOpenPath`, `onCopyCommand`, `onToggleFeedback`, `className`, `testId`.
+
+### BottomNav
+Safe-area-aware mobile/PWA bottom tab navigation bar with Remix icons, active icon swaps, numeric badges, and tap feedback hook.
+
+- Key props: `items`, `activeId`, `onChange`, `ariaLabel`, `onTapFeedback`, `className`.
+
+### EmptyState
+Flat monochrome zero-state view with Remix icon, heading, subtitle, optional primary CTA button, and hairline-divided starter prompt actions.
+
+- Key props: `icon`, `title`, `subtitle`, `action`, `starters`, `compact`, `className`, `testId`, `children`.
+
+### Toast
+Accessible floating pill toast notification with `neutral` and `danger` tones, optional inline action button, close button, and automatic timer cleanup.
+
+- Key props: `message`, `visible`, `tone`, `icon`, `actionLabel`, `onAction`, `onDismiss`, `durationMs`, `className`, `testId`.
+
+### ActionButton
+Unified flat monochrome button primitive covering `primary`, `secondary`, `ghost`, `icon`, `pill`, and `danger` variants with `aria-busy` spinner state and haptic hook.
+
+- Key props: `variant`, `size`, `icon`, `active`, `loading`, `disabled`, `type`, `ariaLabel`, `ariaPressed`, `title`, `onClick`, `onTapFeedback`, `className`, `style`, `testId`.
+
+### FileChip
+Clickable flat monochrome monospace file reference pill with automatic image/audio/video/text/code Remix icon detection and overflow truncation.
+
+- Key props: `path`, `label`, `icon`, `onClick`, `href`, `className`, `testId`.
+
+## Runtime Utilities (10 Modules)
 
 | Module | Exports | Purpose |
 | --- | --- | --- |
@@ -154,3 +213,5 @@ Adaptive wrapper around `@kennethanceyer/termrec-player` synchronizing live `htm
 | `utils/search` | `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery` | Weighted full-text client search engine |
 | `utils/syntax` | `highlightLine`, `highlightCode` | Zero-dependency monochrome syntax tokenizer |
 | `utils/attribution` | `WRAPUP_ATTRIBUTION_URL`, `WRAPUP_ATTRIBUTION_TEXT`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` | Official `Powered by @wrapup` copyable format registry |
+| `utils/duration` | `formatDuration` | Tabular elapsed duration formatting (`0s`, `42s`, `3m 05s`, `1h 04m`) |
+| `utils/errorFormat` | `DEFAULT_ERROR_MESSAGES`, `formatErrorMessage` | Nested JSON/HTTP error unwrapper with localized summary overrides |

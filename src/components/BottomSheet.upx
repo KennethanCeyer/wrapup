@@ -1,0 +1,70 @@
+// Accessible flat monochrome slide-up / modal sheet dialog.
+import { useEffect, useId } from 'react'
+
+export func BottomSheet({
+    open,
+    onClose,
+    title,
+    ariaLabel,
+    closeLabel,
+    headerActions,
+    footer,
+    maxWidth,
+    className,
+    panelClassName,
+    testId,
+    children
+}) {
+    const titleId = useId()
+
+    useEffect(() => {
+        if !open || typeof window === "undefined" { return }
+        const onKey = (e) => {
+            if e.key === "Escape" && onClose {
+                e.preventDefault()
+                onClose()
+            }
+        }
+        window.addEventListener("keydown", onKey)
+        return () => window.removeEventListener("keydown", onKey)
+    }, [open, onClose])
+
+    if !open { return null }
+
+    const backdropCls = className ? ("wu-sheet-backdrop sheet-backdrop " + className) : "wu-sheet-backdrop sheet-backdrop"
+    const panelCls = panelClassName ? ("wu-sheet-panel sheet-panel " + panelClassName) : "wu-sheet-panel sheet-panel"
+    const panelStyle = maxWidth ? { maxWidth: typeof maxWidth === "number" ? (String(maxWidth) + "px") : maxWidth } : undefined
+
+    return <div
+        className={backdropCls}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel || (!title ? "Dialog" : undefined)}
+        aria-labelledby={!ariaLabel && title ? titleId : undefined}
+        onClick={() => { if onClose { onClose() } }}
+    >
+        <div
+            className={panelCls}
+            style={panelStyle}
+            data-testid={testId || "wu-bottom-sheet"}
+            onClick={(e) => e.stopPropagation()}
+        >
+            {(title || onClose || headerActions) && <div className="wu-sheet-header sheet-header">
+                {title ? <h2 className="wu-sheet-title sheet-title" id={titleId}>{title}</h2> : <span />}
+                <div className="wu-sheet-header-actions">
+                    {headerActions}
+                    {onClose && <button
+                        type="button"
+                        className="wu-icon-btn icon-btn"
+                        aria-label={closeLabel || "Close"}
+                        onClick={onClose}
+                    >
+                        <i className="ri-close-line" aria-hidden="true" />
+                    </button>}
+                </div>
+            </div>}
+            <div className="wu-sheet-body">{children}</div>
+            {footer && <div className="wu-sheet-footer">{footer}</div>}
+        </div>
+    </div>
+}

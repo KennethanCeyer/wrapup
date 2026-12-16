@@ -129,6 +129,20 @@ export declare function ShowcaseMarquee(props: Record<string, any>): ReactNode;
 export declare function TermrecPlayer(props: Record<string, any>): ReactNode;
 export declare function resolveTermrecTheme(themeOverride?: string | null): "minimal-light" | "minimal-dark";
 
+export declare function BottomSheet(props: Record<string, any>): ReactNode;
+export declare function SegmentedControl(props: Record<string, any>): ReactNode;
+export declare function StatusBadge(props: Record<string, any>): ReactNode;
+export declare function StepSlider(props: Record<string, any>): ReactNode;
+export declare function StepLevelBars(props: Record<string, any>): ReactNode;
+export declare function AlertCard(props: Record<string, any>): ReactNode;
+export declare function LiveActivityFold(props: Record<string, any>): ReactNode;
+export declare function LiveRunIndicator(props: Record<string, any>): ReactNode;
+export declare function BottomNav(props: Record<string, any>): ReactNode;
+export declare function EmptyState(props: Record<string, any>): ReactNode;
+export declare function Toast(props: Record<string, any>): ReactNode;
+export declare function ActionButton(props: Record<string, any>): ReactNode;
+export declare function FileChip(props: Record<string, any>): ReactNode;
+
 export declare function renderInline(text: string, navigate?: (path: string) => void): ReactNode;
 export declare function generatePattern(theme: string, seed: string): string;
 export declare function hashPatternSeed(seed: string): number;
@@ -156,6 +170,9 @@ export declare const WRAPUP_ATTRIBUTION_PREFIX: string;
 export declare const WRAPUP_ATTRIBUTION_HANDLE: string;
 export declare const ATTRIBUTION_SNIPPETS: Array<{ id: string; label: string; format: string; description: string; code: string }>;
 export declare function getAttributionSnippet(id: string): { id: string; label: string; format: string; description: string; code: string };
+export declare function formatDuration(seconds: number): string;
+export declare const DEFAULT_ERROR_MESSAGES: Record<string, string>;
+export declare function formatErrorMessage(raw: unknown, options?: { messages?: Partial<Record<string, string>>; maxInlineLength?: number }): { summary: string; detail: string | null; code: number | string | null };
 `;
 
 function main() {

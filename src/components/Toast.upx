@@ -1,0 +1,56 @@
+// Accessible flat monochrome floating toast notification banner with optional auto-dismiss.
+import { useEffect } from 'react'
+
+export func Toast({
+    message,
+    visible,
+    tone,
+    icon,
+    actionLabel,
+    onAction,
+    onDismiss,
+    durationMs,
+    className,
+    testId
+}) {
+    const isShown = visible !== undefined ? Boolean(visible && message) : Boolean(message)
+
+    useEffect(() => {
+        if !isShown || !onDismiss || !durationMs || durationMs <= 0 { return }
+        const timer = setTimeout(() => {
+            onDismiss()
+        }, durationMs)
+        return () => clearTimeout(timer)
+    }, [isShown, message, durationMs, onDismiss])
+
+    if !isShown { return null }
+
+    let cls = "wu-toast toast-bar"
+    if tone === "danger" { cls = cls + " is-danger" }
+    if className { cls = cls + " " + className }
+
+    return <div
+        className={cls}
+        role={tone === "danger" ? "alert" : "status"}
+        aria-live={tone === "danger" ? "assertive" : "polite"}
+        data-testid={testId || "wu-toast"}
+    >
+        {icon && <i className={icon} aria-hidden="true" />}
+        <span className="wu-toast-msg">{message}</span>
+        {actionLabel && onAction && <button
+            type="button"
+            className="wu-toast-action"
+            onClick={onAction}
+        >
+            {actionLabel}
+        </button>}
+        {onDismiss && <button
+            type="button"
+            className="wu-toast-close"
+            aria-label="Dismiss notification"
+            onClick={onDismiss}
+        >
+            <i className="ri-close-line" aria-hidden="true" />
+        </button>}
+    </div>
+}

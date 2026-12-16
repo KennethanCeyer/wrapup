@@ -12,7 +12,7 @@ import {
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
 import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.1/wrapup-0.1.1.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.0/wrapup-0.2.0.tgz"
 
 export func HomePage({ navigate, theme }) {
     const [previewOpen, setPreviewOpen] = useState(true)
@@ -22,7 +22,7 @@ export func HomePage({ navigate, theme }) {
         WRAPUP_DOC_CHAPTERS,
         WRAPUP_DOC_GROUPS,
         "/docs",
-        [{ slug: "sb", title: "Interactive Storyboard", subtitle: "Test all 26 components live", href: "/storyboard" }]
+        [{ slug: "sb", title: "Interactive Storyboard", subtitle: "Test all 37 components live", href: "/storyboard" }]
     )
     const shownCols = previewCols === "2" ? allCols.slice(0, 2) : allCols.slice(0, 3)
 
@@ -50,7 +50,7 @@ export func HomePage({ navigate, theme }) {
             icon: "ri-test-tube-line",
             title: "Compiled with uptrans and tested above 95% coverage",
             meta: "99.9% lines / 100% funcs",
-            body: "All 35 .upx source modules compile through uptrans emit-js into standard ESM with v3 source maps and pass automated HappyDOM, React 19, SSR, and flat design-style verification.",
+            body: "All 48 .upx source modules compile through uptrans emit-js into standard ESM with v3 source maps and pass automated HappyDOM, React 19, SSR, and flat design-style verification.",
             docHref: "/docs/testing-and-coverage",
             docLabel: "Testing architecture"
         }
@@ -62,7 +62,7 @@ export func HomePage({ navigate, theme }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div>
-                        <p className="section-eyebrow">wrapup v0.1</p>
+                        <p className="section-eyebrow">wrapup v0.2</p>
                         <h1 className="wu-hero-title">
                             One monochrome UI.<br />
                             <AnimatedRoles roles={["Built for .upx.", "Zero shadows.", "Zero drift."]} />
@@ -99,11 +99,11 @@ export func HomePage({ navigate, theme }) {
 
                 <div className="wu-metrics">
                     <div>
-                        <div className="wu-metric-val tnum">26</div>
+                        <div className="wu-metric-val tnum">37</div>
                         <div className="wu-metric-label">Independent .upx components</div>
                     </div>
                     <div>
-                        <div className="wu-metric-val tnum">8</div>
+                        <div className="wu-metric-val tnum">10</div>
                         <div className="wu-metric-label">Pure runtime utility modules</div>
                     </div>
                     <div>

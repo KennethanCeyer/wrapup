@@ -1,0 +1,50 @@
+// Flat monochrome status badge pill and animated/static status indicator dot.
+
+const VALID_TONES = {
+    neutral: true,
+    online: true,
+    running: true,
+    completed: true,
+    warning: true,
+    failed: true,
+    cancelled: true,
+    locked: true
+}
+
+export func StatusBadge({
+    tone,
+    label,
+    dot,
+    pulse,
+    mono,
+    icon,
+    ariaLabel,
+    className,
+    testId
+}) {
+    const resolvedTone = VALID_TONES[tone] ? tone : "neutral"
+    const isPulse = pulse === true || (pulse !== false && resolvedTone === "running")
+
+    if dot && !label {
+        let dotCls = "wu-status-dot status-dot " + resolvedTone
+        if isPulse { dotCls = dotCls + " is-pulse" }
+        if className { dotCls = dotCls + " " + className }
+        return <span
+            className={dotCls}
+            role={ariaLabel ? "status" : undefined}
+            aria-label={ariaLabel}
+            aria-hidden={ariaLabel ? undefined : "true"}
+            data-testid={testId}
+        />
+    }
+
+    let cls = "wu-status-tag status-tag " + resolvedTone
+    if mono { cls = cls + " mono" }
+    if className { cls = cls + " " + className }
+
+    return <span className={cls} role={ariaLabel ? "status" : undefined} aria-label={ariaLabel} data-testid={testId}>
+        {dot && <span className={isPulse ? ("wu-status-dot status-dot is-pulse " + resolvedTone) : ("wu-status-dot status-dot " + resolvedTone)} aria-hidden="true" />}
+        {icon && <i className={icon} aria-hidden="true" />}
+        {label && <span>{label}</span>}
+    </span>
+}

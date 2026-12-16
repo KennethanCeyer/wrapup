@@ -1,0 +1,73 @@
+// Flat monochrome segmented option control with keyboard arrow navigation.
+
+export func SegmentedControl({
+    options,
+    value,
+    onChange,
+    ariaLabel,
+    size,
+    fullWidth,
+    onTapFeedback,
+    className
+}) {
+    const list = options || []
+    if list.length === 0 { return null }
+
+    const normalized = list.map((opt) => {
+        if typeof opt === "string" {
+            return { value: opt, label: opt, icon: null, disabled: false }
+        }
+        return {
+            value: opt.value,
+            label: opt.label != null ? opt.label : String(opt.value),
+            icon: opt.icon || null,
+            disabled: Boolean(opt.disabled)
+        }
+    })
+
+    const selectOption = (opt) => {
+        if opt.disabled { return }
+        if opt.value !== value && onTapFeedback { onTapFeedback(opt.value) }
+        if onChange { onChange(opt.value) }
+    }
+
+    const handleKeyDown = (e, idx) => {
+        if !onChange || normalized.length <= 1 { return }
+        if e.key === "ArrowRight" {
+            e.preventDefault()
+            selectOption(normalized[(idx + 1) % normalized.length])
+        } else if e.key === "ArrowLeft" {
+            e.preventDefault()
+            selectOption(normalized[(idx - 1 + normalized.length) % normalized.length])
+        } else if e.key === "Home" {
+            e.preventDefault()
+            selectOption(normalized[0])
+        } else if e.key === "End" {
+            e.preventDefault()
+            selectOption(normalized[normalized.length - 1])
+        }
+    }
+
+    let cls = "wu-segmented segmented"
+    if size === "sm" { cls = cls + " is-sm" }
+    if fullWidth === false { cls = cls + " is-inline" }
+    if className { cls = cls + " " + className }
+
+    return <div className={cls} role="group" aria-label={ariaLabel || "Options"}>
+        {normalized.map((opt, idx) => {
+            const isActive = opt.value === value
+            return <button
+                key={String(opt.value)}
+                type="button"
+                disabled={opt.disabled}
+                aria-pressed={isActive}
+                className={isActive ? "wu-segmented-btn segmented-btn active" : "wu-segmented-btn segmented-btn"}
+                onClick={() => selectOption(opt)}
+                onKeyDown={(e) => handleKeyDown(e, idx)}
+            >
+                {opt.icon && <i className={opt.icon} aria-hidden="true" />}
+                <span>{opt.label}</span>
+            </button>
+        })}
+    </div>
+}

@@ -1,0 +1,70 @@
+// Nested JSON and HTTP error unwrapper producing clean summaries and optional technical details.
+
+export const DEFAULT_ERROR_MESSAGES = {
+    invalidRequest: "Invalid request payload.",
+    authRequired: "Authentication or unlock key is required.",
+    rateLimited: "Rate limit exceeded. Please try again shortly.",
+    cancelled: "Operation was cancelled.",
+    network: "Network connection interrupted. Please try again.",
+    emptyResponse: "No response was generated. Please try again.",
+    generic: "An unexpected error occurred."
+}
+
+export func formatErrorMessage(raw, options) {
+    const opts = options || {}
+    const msgs = opts.messages ? Object.assign({}, DEFAULT_ERROR_MESSAGES, opts.messages) : DEFAULT_ERROR_MESSAGES
+    const maxInline = opts.maxInlineLength || 90
+
+    let extracted = raw == null ? "" : String(raw).trim()
+    let code = null
+
+    for (let depth = 0; depth < 3; depth = depth + 1) {
+        if !extracted.startsWith("{") { break }
+        try {
+            const parsed = JSON.parse(extracted)
+            if parsed && parsed.error && parsed.error.code != null {
+                code = parsed.error.code
+            } else if parsed && parsed.code != null {
+                code = parsed.code
+            }
+            if parsed && parsed.error && typeof parsed.error.message === "string" {
+                extracted = parsed.error.message.trim()
+                continue
+            }
+            if parsed && typeof parsed.message === "string" {
+                extracted = parsed.message.trim()
+                continue
+            }
+            break
+        } catch (e) {
+            break
+        }
+    }
+
+    const normalized = extracted.replace(/\s+/g, " ").trim()
+    const lower = normalized.toLowerCase()
+
+    let summary = ""
+    if lower.indexOf("thought_signature") >= 0 || lower.indexOf("invalid_argument") >= 0 || code === 400 {
+        summary = msgs.invalidRequest
+    } else if lower.indexOf("vault") >= 0 || lower.indexOf("unlock") >= 0 || lower.indexOf("certificate") >= 0 || code === 401 || code === 403 {
+        summary = msgs.authRequired
+    } else if lower.indexOf("rate") >= 0 || lower.indexOf("quota") >= 0 || lower.indexOf("429") >= 0 || code === 429 {
+        summary = msgs.rateLimited
+    } else if lower.indexOf("cancelled") >= 0 || lower.indexOf("aborted") >= 0 {
+        summary = msgs.cancelled
+    } else if lower.indexOf("network") >= 0 || lower.indexOf("failed to fetch") >= 0 || lower.indexOf("fetch failed") >= 0 || lower.indexOf("econnreset") >= 0 || lower.indexOf("etimedout") >= 0 {
+        summary = msgs.network
+    } else if lower.indexOf("without generating a text response") >= 0 || lower.indexOf("without generating a summary") >= 0 {
+        summary = msgs.emptyResponse
+    } else if normalized.length > 0 && normalized.length <= maxInline && normalized.indexOf("{") < 0 {
+        summary = normalized
+    } else if code != null {
+        summary = msgs.generic + " (" + String(code) + ")"
+    } else {
+        summary = msgs.generic
+    }
+
+    const detail = normalized && normalized !== summary ? normalized : null
+    return { summary: summary, detail: detail, code: code }
+}

@@ -1,0 +1,48 @@
+// Clean flat monochrome empty state view with icon, heading, subtitle, primary action, and starter prompts.
+
+export func EmptyState({
+    icon,
+    title,
+    subtitle,
+    action,
+    starters,
+    compact,
+    className,
+    testId,
+    children
+}) {
+    let cls = "wu-empty-state empty-state"
+    if compact { cls = cls + " is-compact" }
+    if className { cls = cls + " " + className }
+
+    const starterList = starters || []
+
+    return <div className={cls} data-testid={testId || "wu-empty-state"}>
+        {icon && <i className={icon + " wu-empty-icon empty-state-icon"} aria-hidden="true" />}
+        {title && <h1 className="wu-empty-title empty-state-title">{title}</h1>}
+        {subtitle && <p className="wu-empty-sub empty-state-sub">{subtitle}</p>}
+        {action && <button
+            type="button"
+            className="wu-action-btn primary-btn wu-empty-action"
+            disabled={Boolean(action.disabled)}
+            data-testid={action.testId}
+            onClick={() => { if action.onClick { action.onClick() } }}
+        >
+            {action.icon && <i className={action.icon} aria-hidden="true" />}
+            <span>{action.label}</span>
+        </button>}
+        {starterList.length > 0 && <div className="wu-prompt-starters prompt-starters">
+            {starterList.map((st, idx) => <button
+                key={st.id || String(idx)}
+                type="button"
+                disabled={Boolean(st.disabled)}
+                onClick={() => { if st.onClick { st.onClick(st) } }}
+            >
+                {st.icon && <i className={st.icon} aria-hidden="true" />}
+                <span>{st.label}</span>
+                <i className="ri-arrow-right-line" aria-hidden="true" />
+            </button>)}
+        </div>}
+        {children}
+    </div>
+}

@@ -1,4 +1,4 @@
-// Exhaustive Storyboard catalog for all 26 components and 8 utilities in wrapup.
+// Exhaustive Storyboard catalog for all 37 components and 10 utilities in wrapup.
 // Zero omissions: every item includes description, props table, keyboard/a11y spec, test guide, and copyable code.
 
 export const STORYBOARD_GROUPS = [
@@ -6,6 +6,7 @@ export const STORYBOARD_GROUPS = [
     "Docs & Search",
     "Content & Controls",
     "Media & Motion",
+    "App & Mobile UI",
     "Utilities"
 ]
 
@@ -551,10 +552,255 @@ export const STORYBOARD_ITEMS = [
         code: "import { TermrecPlayer } from 'wrapup'\nimport { mountTermrecPlayer } from '@kennethanceyer/termrec-player'\n\n<TermrecPlayer cast={CAST_DATA} mountPlayer={mountTermrecPlayer} title=\"wrapup-demo\" />"
     },
     {
+        id: "bottom-sheet",
+        name: "BottomSheet",
+        group: "App & Mobile UI",
+        summary: "Accessible flat monochrome slide-up modal sheet with backdrop click dismissal, Escape close, safe-area inset padding, header actions, and footer slot.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "open", type: "boolean", def: "false", desc: "Controls visibility. Returns null when false." },
+            { name: "onClose", type: "() => void", def: "undefined", desc: "Invoked on close button click, backdrop click, or Escape key." },
+            { name: "title", type: "string", def: "undefined", desc: "Optional dialog heading automatically linked via aria-labelledby." },
+            { name: "ariaLabel", type: "string", def: "undefined", desc: "Accessible label used when title is omitted or overridden." },
+            { name: "closeLabel", type: "string", def: "'Close'", desc: "Accessible aria-label for the header close button." },
+            { name: "headerActions / footer", type: "ReactNode", def: "undefined", desc: "Optional right-aligned header actions and bottom action footer." },
+            { name: "maxWidth", type: "number | string", def: "'560px'", desc: "Maximum width of the sheet panel." }
+        ],
+        a11y: [
+            "Renders role=\"dialog\" and aria-modal=\"true\" with automatic aria-labelledby when title is provided.",
+            "Escape key closes the sheet cleanly and removes the window listener on unmount.",
+            "Clicking inside the sheet panel stops propagation so backdrop dismissal never fires accidentally."
+        ],
+        testingGuide: [
+            "Verify open={false} renders empty output.",
+            "Verify backdrop click, close button click, and Escape key each invoke onClose while clicks inside .wu-sheet-panel do not."
+        ],
+        code: "import { BottomSheet } from 'wrapup'\n\n<BottomSheet open={open} onClose={() => setOpen(false)} title=\"Settings\">\n    <p>Configure preferences without drop shadows.</p>\n</BottomSheet>"
+    },
+    {
+        id: "segmented-control",
+        name: "SegmentedControl",
+        group: "App & Mobile UI",
+        summary: "Flat monochrome segmented selector supporting string or icon+label options, disabled states, compact sizing, and keyboard arrow navigation.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "options", type: "(string | { value, label, icon?, disabled? })[]", def: "[]", desc: "Mutually exclusive options rendered in an equal-column flat track." },
+            { name: "value", type: "string", def: "undefined", desc: "Currently active option value." },
+            { name: "onChange", type: "(nextValue) => void", def: "undefined", desc: "Fired when an enabled option is selected." },
+            { name: "size", type: "'sm'|'md'", def: "'md'", desc: "Compact or default touch-friendly height." },
+            { name: "fullWidth", type: "boolean", def: "true", desc: "Stretches across container width when true; shrinks inline when false." },
+            { name: "onTapFeedback", type: "(nextValue) => void", def: "undefined", desc: "Optional haptic or audio feedback hook fired only when value changes." }
+        ],
+        a11y: [
+            "Uses role=\"group\" with aria-label and aria-pressed on each option button.",
+            "Supports ArrowRight, ArrowLeft, Home, and End keyboard navigation while skipping disabled items."
+        ],
+        testingGuide: [
+            "Verify aria-pressed toggles accurately on click and ArrowRight/ArrowLeft/Home/End.",
+            "Verify disabled options ignore clicks and do not trigger onChange or onTapFeedback."
+        ],
+        code: "import { SegmentedControl } from 'wrapup'\n\n<SegmentedControl\n    ariaLabel=\"Theme\"\n    value={pref}\n    onChange={setPref}\n    options={[\n        { value: \"system\", label: \"System\" },\n        { value: \"light\", label: \"Light\" },\n        { value: \"dark\", label: \"Dark\" }\n    ]}\n/>"
+    },
+    {
+        id: "status-badge",
+        name: "StatusBadge",
+        group: "App & Mobile UI",
+        summary: "Flat monochrome status pill and animated or static status dot supporting neutral, online, running, completed, warning, failed, cancelled, and locked tones.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "tone", type: "'neutral'|'online'|'running'|'completed'|'warning'|'failed'|'cancelled'|'locked'", def: "'neutral'", desc: "Semantic monochrome surface and dot contrast." },
+            { name: "label", type: "string", def: "undefined", desc: "Text label inside the pill. Omit with dot={true} to render a standalone indicator dot." },
+            { name: "dot", type: "boolean", def: "false", desc: "Renders a leading 8px status dot (or dot-only indicator when label is omitted)." },
+            { name: "pulse", type: "boolean", def: "auto (true for running)", desc: "Enables flat opacity pulse animation." },
+            { name: "mono / icon", type: "boolean / string", def: "false / undefined", desc: "Applies tabular monospace typography or a leading Remix Icon." }
+        ],
+        a11y: [
+            "Sets role=\"status\" whenever ariaLabel is provided; decorative dots carry aria-hidden=\"true\"."
+        ],
+        testingGuide: [
+            "Render dot-only, pill+dot, mono, icon, and unknown fallback tone variants and verify CSS classes and ARIA attributes."
+        ],
+        code: "import { StatusBadge } from 'wrapup'\n\n<StatusBadge tone=\"running\" label=\"Running\" dot={true} />\n<StatusBadge tone=\"completed\" label=\"Unlocked\" icon=\"ri-check-line\" />"
+    },
+    {
+        id: "step-slider",
+        name: "StepSlider & StepLevelBars",
+        group: "App & Mobile UI",
+        summary: "Discrete stepped range slider with tick marks, animated monochrome cursor, live description readout, optional close button, haptic hooks, and StepLevelBars mini meter.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "options", type: "(string | { id, label, description? })[]", def: "[]", desc: "Ordered discrete stops along the slider track." },
+            { name: "value", type: "string", def: "first option", desc: "Currently selected option ID." },
+            { name: "onChange", type: "(nextId) => void", def: "undefined", desc: "Invoked whenever the discrete stop changes." },
+            { name: "label / ariaLabel", type: "string", def: "undefined / 'Level'", desc: "Visible heading and accessible range input label." },
+            { name: "compact", type: "boolean", def: "false", desc: "Compact padding variant for inline composer trays." },
+            { name: "onClose / closeLabel", type: "() => void / string", def: "undefined / 'Done'", desc: "Renders an optional Done button and handles Escape dismissal." },
+            { name: "onStepFeedback / onDragStart / onDragEnd / touchOverlay", type: "Function / ReactNode", def: "undefined", desc: "Decoupled haptic and native touch-switch integration hooks." }
+        ],
+        a11y: [
+            "Underlying <input type=\"range\"> exposes aria-label, aria-describedby, and human-readable aria-valuetext.",
+            "Pressing Escape calls onClose when provided; single-option lists hide the redundant range track."
+        ],
+        testingGuide: [
+            "Verify slider input changes invoke onStepFeedback and onChange with the mapped option ID.",
+            "Verify pointerdown/pointerup trigger onDragStart/onDragEnd and StepLevelBars fills the expected bar count."
+        ],
+        code: "import { StepSlider, StepLevelBars } from 'wrapup'\n\n<StepSlider\n    label=\"Reasoning Effort\"\n    value={effort}\n    onChange={setEffort}\n    options={[\n        { id: \"low\", label: \"Low\", description: \"Quick answers\" },\n        { id: \"medium\", label: \"Medium\", description: \"Balanced\" },\n        { id: \"high\", label: \"High\", description: \"Deep analysis\" }\n    ]}\n/>\n<StepLevelBars value={effort} options={[\"low\", \"medium\", \"high\"]} />"
+    },
+    {
+        id: "alert-card",
+        name: "AlertCard",
+        group: "App & Mobile UI",
+        summary: "Full-width flat monochrome alert and error card with automatic nested JSON/HTTP error unwrapping, collapsible monospace details, and optional retry button.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "tone", type: "'danger'|'warning'|'info'|'success'", def: "'danger'", desc: "Restrained monochrome alert treatment and leading Remix icon." },
+            { name: "summary", type: "string", def: "auto from rawError", desc: "Human-readable alert summary." },
+            { name: "detail", type: "string", def: "auto from rawError", desc: "Optional expandable technical trace rendered in monospace." },
+            { name: "rawError / errorMessages", type: "unknown / Record<string, string>", def: "undefined", desc: "Raw error string/JSON unwrapped automatically via formatErrorMessage()." },
+            { name: "onRetry / retryLabel / retrying", type: "() => void / string / boolean", def: "undefined / 'Retry now' / false", desc: "Optional inline retry button and disabled loading state." }
+        ],
+        a11y: [
+            "Uses role=\"alert\" for immediate screen reader announcement.",
+            "Details toggle exposes aria-expanded and rotates its chevron smoothly."
+        ],
+        testingGuide: [
+            "Pass nested JSON rawError and verify clean summary renders while raw payload stays collapsed until Details is clicked.",
+            "Verify Retry button invokes onRetry and respects retrying={true}."
+        ],
+        code: "import { AlertCard } from 'wrapup'\n\n<AlertCard\n    rawError='{\"error\":{\"code\":429,\"message\":\"Rate limit exceeded\"}}'\n    onRetry={() => retryTask()}\n/>"
+    },
+    {
+        id: "live-activity-fold",
+        name: "LiveActivityFold & LiveRunIndicator",
+        group: "App & Mobile UI",
+        summary: "Real-time execution status indicator (3-dot pulse + phase + tabular elapsed timer) paired with a collapsible step timeline supporting expandable command/output logs and file path links.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "status", type: "'idle'|'queued'|'running'|'completed'|'failed'", def: "'completed'", desc: "Controls live indicator display versus completed summary label." },
+            { name: "startedAt / completedAt", type: "string (ISO)", def: "undefined", desc: "Timestamps driving live elapsed seconds or completed total duration." },
+            { name: "phase / label", type: "string", def: "'Working' / 'Activity'", desc: "Live phase text while running and summary label once finished." },
+            { name: "steps", type: "ActivityStep[]", def: "[]", desc: "Timeline entries supporting kind ('thought'|'tool'|'steering'), state, durationMs, exitCode, timedOut, path, command, cwd, and output." },
+            { name: "onOpenPath / onCopyCommand / onToggleFeedback", type: "Function", def: "undefined", desc: "Callbacks for opening linked workspace files, copying shell commands, and haptic toggle feedback." }
+        ],
+        a11y: [
+            "Fold button exposes aria-expanded and aria-controls linking to the scrollable activity list.",
+            "Live phase text carries role=\"status\"; timeline log is keyboard-scrollable with tabIndex={0}."
+        ],
+        testingGuide: [
+            "Verify LiveRunIndicator handles idle (null), queued, and running states with elapsed timer cleanup on unmount.",
+            "Verify LiveActivityFold expands steps, displays failed counts, opens path callbacks, and expands/copies command boxes."
+        ],
+        code: "import { LiveActivityFold } from 'wrapup'\n\n<LiveActivityFold\n    status=\"completed\"\n    startedAt=\"2026-12-16T00:00:00Z\"\n    completedAt=\"2026-12-16T00:00:42Z\"\n    steps={[\n        { id: 1, kind: \"thought\", text: \"Inspecting build output\", state: \"done\" },\n        { id: 2, kind: \"tool\", text: \"run_command\", summary: \"npm test\", state: \"done\", command: \"npm test\", output: \"38 passed\" }\n    ]}\n/>"
+    },
+    {
+        id: "bottom-nav",
+        name: "BottomNav",
+        group: "App & Mobile UI",
+        summary: "Safe-area-aware flat monochrome bottom tab bar for mobile and PWA web applications with Remix icons, active icon swaps, and numeric badges.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "items", type: "{ id, label, icon, activeIcon?, badge?, disabled? }[]", def: "[]", desc: "Primary navigation tabs." },
+            { name: "activeId", type: "string", def: "undefined", desc: "Currently active tab ID." },
+            { name: "onChange", type: "(id) => void", def: "undefined", desc: "Fired when an enabled tab is tapped." },
+            { name: "ariaLabel", type: "string", def: "'Primary navigation'", desc: "Landmark label on the <nav> element." },
+            { name: "onTapFeedback", type: "(id) => void", def: "undefined", desc: "Optional haptic hook fired only when switching to a different tab." }
+        ],
+        a11y: [
+            "Wraps buttons in a <nav> landmark with aria-current=\"page\" on the active tab and 46px minimum touch height."
+        ],
+        testingGuide: [
+            "Verify tapping an inactive tab fires both onTapFeedback and onChange while re-tapping the active tab skips redundant feedback."
+        ],
+        code: "import { BottomNav } from 'wrapup'\n\n<BottomNav\n    activeId={tab}\n    onChange={setTab}\n    items={[\n        { id: \"sessions\", label: \"Sessions\", icon: \"ri-chat-3-line\", badge: 2 },\n        { id: \"files\", label: \"Files\", icon: \"ri-folder-3-line\" }\n    ]}\n/>"
+    },
+    {
+        id: "empty-state",
+        name: "EmptyState",
+        group: "App & Mobile UI",
+        summary: "Flat monochrome empty view featuring a Remix icon, heading, subtitle, optional primary CTA button, and hairline-divided quick-starter actions.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "icon / title / subtitle", type: "string", def: "undefined", desc: "Leading Remix icon class, primary heading, and supporting copy." },
+            { name: "action", type: "{ label, icon?, onClick, disabled?, testId? }", def: "undefined", desc: "Optional primary flat CTA button." },
+            { name: "starters", type: "{ id?, label, icon?, onClick, disabled? }[]", def: "[]", desc: "Optional quick-action starter rows with trailing arrows." },
+            { name: "compact", type: "boolean", def: "false", desc: "Removes full-height vertical centering for inline cards or drawers." }
+        ],
+        a11y: [
+            "Icons carry aria-hidden=\"true\"; starter items and CTA are native keyboard-focusable buttons."
+        ],
+        testingGuide: [
+            "Verify CTA and starter buttons fire their respective onClick handlers and respect disabled states."
+        ],
+        code: "import { EmptyState } from 'wrapup'\n\n<EmptyState\n    icon=\"ri-folder-add-line\"\n    title=\"No Sessions Yet\"\n    subtitle=\"Select a workspace directory to start.\"\n    action={{ label: \"New Session\", icon: \"ri-add-line\", onClick: createSession }}\n/>"
+    },
+    {
+        id: "toast",
+        name: "Toast",
+        group: "App & Mobile UI",
+        summary: "Accessible flat monochrome floating pill toast notification with optional auto-dismiss timer, danger tone, action link, and manual dismiss button.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "message", type: "string", def: "undefined", desc: "Short single-line notification message." },
+            { name: "visible", type: "boolean", def: "Boolean(message)", desc: "Explicit visibility control." },
+            { name: "tone", type: "'neutral'|'danger'", def: "'neutral'", desc: "Inverted monochrome pill or danger surface." },
+            { name: "actionLabel / onAction", type: "string / () => void", def: "undefined", desc: "Optional inline action button (e.g., Undo)." },
+            { name: "onDismiss / durationMs", type: "() => void / number", def: "undefined", desc: "Dismiss callback and automatic timeout in milliseconds." }
+        ],
+        a11y: [
+            "Uses role=\"status\" + aria-live=\"polite\" for neutral toasts and role=\"alert\" + aria-live=\"assertive\" for danger toasts.",
+            "Cleans up pending auto-dismiss timers on unmount or message change."
+        ],
+        testingGuide: [
+            "Verify durationMs automatically calls onDismiss and manual close button and action button fire cleanly."
+        ],
+        code: "import { Toast } from 'wrapup'\n\n<Toast message=\"Saved src/App.upx\" durationMs={2500} onDismiss={() => setToast(null)} />"
+    },
+    {
+        id: "action-button",
+        name: "ActionButton",
+        group: "App & Mobile UI",
+        summary: "Unified flat monochrome button primitive covering primary, secondary, ghost, icon, pill, and danger variants with loading spinner and haptic hook.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "variant", type: "'primary'|'secondary'|'ghost'|'icon'|'pill'|'danger'", def: "'secondary'", desc: "Visual style token preset." },
+            { name: "size", type: "'sm'|'md'", def: "'md'", desc: "Compact or 44px touch-target sizing." },
+            { name: "icon / active / loading / disabled", type: "string / boolean", def: "undefined / false", desc: "Leading Remix icon, pressed state, spinning loader (aria-busy), and disabled guard." },
+            { name: "onClick / onTapFeedback", type: "Function", def: "undefined", desc: "Click handler and optional haptic tap feedback callback." }
+        ],
+        a11y: [
+            "Exposes aria-busy while loading, aria-pressed for toggles, and disables click/feedback handlers while busy."
+        ],
+        testingGuide: [
+            "Verify all 6 variants render expected classes and loading={true} blocks clicks and displays the spinner icon."
+        ],
+        code: "import { ActionButton } from 'wrapup'\n\n<ActionButton variant=\"primary\" icon=\"ri-play-line\" onClick={run}>Run</ActionButton>\n<ActionButton variant=\"pill\" icon=\"ri-compass-3-line\">Steer</ActionButton>"
+    },
+    {
+        id: "file-chip",
+        name: "FileChip",
+        group: "App & Mobile UI",
+        summary: "Clickable flat monochrome monospace file reference chip with automatic media/code/text Remix icon detection and overflow truncation.",
+        coverage: "100% lines / 100% funcs",
+        props: [
+            { name: "path", type: "string", def: "undefined", desc: "Workspace or resource path used for icon detection, title tooltip, and onClick payload." },
+            { name: "label", type: "string", def: "path", desc: "Optional display override." },
+            { name: "icon", type: "string", def: "auto-detected", desc: "Explicit Remix icon override (defaults to image/audio/video/text/code detection)." },
+            { name: "onClick / href", type: "(path) => void / string", def: "undefined", desc: "Renders a <button> when onClick is provided, or an <a> when href is set without onClick." }
+        ],
+        a11y: [
+            "Includes full path in title attribute so truncated filenames remain discoverable."
+        ],
+        testingGuide: [
+            "Verify icon auto-detection for .png, .wav, .mp4, .md, and .upx files plus both button and anchor render modes."
+        ],
+        code: "import { FileChip } from 'wrapup'\n\n<FileChip path=\"src/components/App.upx\" onClick={(p) => openFile(p)} />"
+    },
+    {
         id: "utils-suite",
-        name: "Runtime Utilities (8 Modules)",
+        name: "Runtime Utilities (10 Modules)",
         group: "Utilities",
-        summary: "Pure, tree-shakeable helpers: inlineMarkdown, pattern, superscript, router, theme, search, syntax, and attribution.",
+        summary: "Pure, tree-shakeable helpers: inlineMarkdown, pattern, superscript, router, theme, search, syntax, attribution, duration, and errorFormat.",
         coverage: "100% lines / 100% funcs",
         props: [
             { name: "renderInline(text, navigate)", type: "Function", def: "-", desc: "Parses inline code spans, bold runs, and internal/external links." },
@@ -564,15 +810,17 @@ export const STORYBOARD_ITEMS = [
             { name: "resolveInitialTheme / applyTheme / toggleThemeValue", type: "Function", def: "-", desc: "Safe Light/Dark state synchronization with localStorage and prefers-color-scheme." },
             { name: "buildDocsSearchIndex / runSearchQuery / scoreSearchEntry / makeSearchSnippet", type: "Function", def: "-", desc: "Weighted multi-token client search engine." },
             { name: "highlightLine / highlightCode", type: "Function", def: "-", desc: "Monochrome syntax tokenizer supporting 12+ languages." },
-            { name: "ATTRIBUTION_SNIPPETS / getAttributionSnippet", type: "Constant / Function", def: "-", desc: "All 8 official Powered by @wrapup copyable attribution formats." }
+            { name: "ATTRIBUTION_SNIPPETS / getAttributionSnippet", type: "Constant / Function", def: "-", desc: "All 8 official Powered by @wrapup copyable attribution formats." },
+            { name: "formatDuration(seconds)", type: "Function", def: "-", desc: "Formats elapsed seconds into clean tabular strings (0s, 42s, 3m 12s, 1h 04m)." },
+            { name: "formatErrorMessage(raw, options?) / DEFAULT_ERROR_MESSAGES", type: "Function / Constant", def: "-", desc: "Unwraps nested JSON/HTTP errors into clean human-readable summaries + optional technical detail with i18n message overrides." }
         ],
         a11y: [
             "All utilities safely guard browser globals so SSR execution in Node.js never throws."
         ],
         testingGuide: [
-            "See tests/utils.test.mjs and tests/edge-coverage.test.mjs covering 100% of lines and functions across all 8 utility modules."
+            "See tests/utils.test.mjs, tests/app-ui.test.mjs, and tests/edge-coverage.test.mjs covering 100% of lines and functions across all 10 utility modules."
         ],
-        code: "import { generatePattern, renderInline, renderSuperscriptText, normalizePath, applyTheme } from 'wrapup'\n\nconst bg = generatePattern(\"dark\", \"project-card\")\nconst route = normalizePath(\"/docs/getting-started/\")"
+        code: "import { generatePattern, formatDuration, formatErrorMessage, normalizePath } from 'wrapup'\n\nconst bg = generatePattern(\"dark\", \"project-card\")\nconst elapsed = formatDuration(185) // \"3m 05s\"\nconst err = formatErrorMessage('{\"error\":{\"code\":429,\"message\":\"quota exceeded\"}}')"
     }
 ]
 

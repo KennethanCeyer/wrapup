@@ -1,0 +1,40 @@
+// Safe-area-aware flat monochrome bottom tab navigation bar for mobile and web apps.
+
+export func BottomNav({
+    items,
+    activeId,
+    onChange,
+    ariaLabel,
+    onTapFeedback,
+    className
+}) {
+    const list = items || []
+    if list.length === 0 { return null }
+
+    const cls = className ? ("wu-bottom-nav bottom-nav " + className) : "wu-bottom-nav bottom-nav"
+
+    return <nav className={cls} aria-label={ariaLabel || "Primary navigation"}>
+        {list.map((item) => {
+            const isActive = item.id === activeId
+            const iconCls = isActive && item.activeIcon ? item.activeIcon : item.icon
+            const hasBadge = item.badge != null && item.badge !== "" && item.badge !== 0 && item.badge !== false
+            return <button
+                key={String(item.id)}
+                type="button"
+                disabled={Boolean(item.disabled)}
+                className={isActive ? "wu-nav-tab nav-tab active" : "wu-nav-tab nav-tab"}
+                aria-current={isActive ? "page" : undefined}
+                data-testid={item.testId || ("wu-nav-tab-" + String(item.id))}
+                onClick={() => {
+                    if item.disabled { return }
+                    if !isActive && onTapFeedback { onTapFeedback(item.id) }
+                    if onChange { onChange(item.id) }
+                }}
+            >
+                {iconCls && <i className={iconCls} aria-hidden="true" />}
+                <span>{item.label}</span>
+                {hasBadge && <span className="wu-nav-badge nav-badge mono">{String(item.badge)}</span>}
+            </button>
+        })}
+    </nav>
+}

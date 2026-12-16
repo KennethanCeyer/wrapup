@@ -28,10 +28,25 @@ import {
     AnimatedRoles,
     ShowcaseMarquee,
     TermrecPlayer,
+    BottomSheet,
+    SegmentedControl,
+    StatusBadge,
+    StepSlider,
+    StepLevelBars,
+    AlertCard,
+    LiveActivityFold,
+    LiveRunIndicator,
+    BottomNav,
+    EmptyState,
+    Toast,
+    ActionButton,
+    FileChip,
     buildDocsSearchIndex,
     generatePattern,
     renderInline,
-    renderSuperscriptText
+    renderSuperscriptText,
+    formatDuration,
+    formatErrorMessage
 } from 'wrapup'
 import { STORYBOARD_GROUPS, STORYBOARD_ITEMS, findStoryboardItem } from '../data/storyboard.upx'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
@@ -176,6 +191,15 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     const [hdrSearch, setHdrSearch] = useState(true)
     const [hdrLang, setHdrLang] = useState(false)
     const [hdrRepo, setHdrRepo] = useState(true)
+    const [sheetOpen, setSheetOpen] = useState(false)
+    const [segVal, setSegVal] = useState("system")
+    const [stepVal, setStepVal] = useState("medium")
+    const [alertTone, setAlertTone] = useState("danger")
+    const [liveStatus, setLiveStatus] = useState("completed")
+    const [navTab, setNavTab] = useState("sessions")
+    const [toastMsg, setToastMsg] = useState("")
+    const [btnLoading, setBtnLoading] = useState(false)
+    const [chipMsg, setChipMsg] = useState("")
 
     const q = filter.trim().toLowerCase()
     const filteredItems = STORYBOARD_ITEMS.filter((it) => {
@@ -567,7 +591,219 @@ export func StoryboardPage({ componentId, navigate, theme }) {
             />
         }
 
+        if item.id === "bottom-sheet" {
+            return <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div className="sb-controls-row">
+                    <ActionButton variant="primary" icon="ri-layout-bottom-line" onClick={() => setSheetOpen(true)}>
+                        <span>Open BottomSheet</span>
+                    </ActionButton>
+                </div>
+                <p style={{ margin: 0, fontSize: "13px", color: "var(--text-secondary)" }}>
+                    Click above to launch the accessible slide-up dialog. Dismiss via backdrop click, close icon, or Escape.
+                </p>
+                <BottomSheet
+                    open={sheetOpen}
+                    onClose={() => setSheetOpen(false)}
+                    title="Workspace Settings"
+                    footer={<>
+                        <ActionButton variant="secondary" size="sm" onClick={() => setSheetOpen(false)}>Cancel</ActionButton>
+                        <ActionButton variant="primary" size="sm" onClick={() => setSheetOpen(false)}>Save</ActionButton>
+                    </>}
+                >
+                    <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)" }}>
+                        Flat monochrome modal sheet with zero drop shadows and safe-area inset padding.
+                    </p>
+                    <SegmentedControl
+                        ariaLabel="Sheet theme demo"
+                        value={segVal}
+                        onChange={setSegVal}
+                        options={[
+                            { value: "system", label: "System" },
+                            { value: "light", label: "Light" },
+                            { value: "dark", label: "Dark" }
+                        ]}
+                    />
+                </BottomSheet>
+            </div>
+        }
+
+        if item.id === "segmented-control" {
+            return <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "420px" }}>
+                <SegmentedControl
+                    ariaLabel="Theme preference"
+                    value={segVal}
+                    onChange={setSegVal}
+                    options={[
+                        { value: "system", label: "System", icon: "ri-computer-line" },
+                        { value: "light", label: "Light", icon: "ri-sun-line" },
+                        { value: "dark", label: "Dark", icon: "ri-moon-line" }
+                    ]}
+                />
+                <div style={{ fontSize: "13px", color: "var(--text-secondary)" }}>
+                    Selected value: <code className="inline-code">{segVal}</code> (try ArrowLeft / ArrowRight / Home / End).
+                </div>
+            </div>
+        }
+
+        if item.id === "status-badge" {
+            return <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                <StatusBadge tone="online" dot={true} ariaLabel="Online" />
+                <StatusBadge tone="running" label="Running" dot={true} />
+                <StatusBadge tone="completed" label="Unlocked" icon="ri-check-line" />
+                <StatusBadge tone="warning" label="Stale" />
+                <StatusBadge tone="failed" label="Failed" dot={true} />
+                <StatusBadge tone="neutral" label="3 queued" mono={true} />
+            </div>
+        }
+
+        if item.id === "step-slider" {
+            const stepOptions = [
+                { id: "off", label: "Off", description: "No extra reasoning budget" },
+                { id: "low", label: "Low", description: "Quick answers and small edits" },
+                { id: "medium", label: "Medium", description: "Balanced for everyday tasks" },
+                { id: "high", label: "High", description: "Deeper analysis for complex tasks" },
+                { id: "max", label: "Max", description: "Extended reasoning depth" }
+            ]
+            return <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "460px" }}>
+                <StepSlider
+                    label="Reasoning effort"
+                    value={stepVal}
+                    onChange={setStepVal}
+                    options={stepOptions}
+                />
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "var(--text-secondary)" }}>
+                    <span>StepLevelBars preview:</span>
+                    <StepLevelBars value={stepVal} options={stepOptions} />
+                    <code className="inline-code">{stepVal}</code>
+                </div>
+            </div>
+        }
+
+        if item.id === "alert-card" {
+            return <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "560px" }}>
+                <div className="sb-controls-row">
+                    {["danger", "warning", "info", "success"].map((t) => <button
+                        key={t}
+                        type="button"
+                        className={alertTone === t ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setAlertTone(t)}
+                    >{t}</button>)}
+                </div>
+                <AlertCard
+                    tone={alertTone}
+                    rawError={alertTone === "danger" ? '{"error":{"code":429,"message":"Rate limit exceeded for model endpoint"}}' : undefined}
+                    summary={alertTone === "danger" ? undefined : ("Sample " + alertTone + " status notice")}
+                    detail={alertTone === "danger" ? undefined : "Expandable monospace diagnostic payload for inspection."}
+                    onRetry={() => setToastMsg("Retry triggered")}
+                />
+            </div>
+        }
+
+        if item.id === "live-activity-fold" {
+            const demoSteps = [
+                { id: 1, kind: "thought", text: "Inspecting package manifest and verifying uptrans compiler output.", state: "done" },
+                { id: 2, kind: "tool", text: "run_command", summary: "npm run test:coverage", state: "done", durationMs: 3200, path: "tests/app-ui.test.mjs", command: "npm run test:coverage", cwd: "repos/wrapup", output: "38 passed | 99.95% lines" },
+                { id: 3, kind: "steering", text: "Keep flat monochrome tokens strict.", state: "done" }
+            ]
+            return <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "560px" }}>
+                <div className="sb-controls-row">
+                    {["running", "queued", "completed"].map((st) => <button
+                        key={st}
+                        type="button"
+                        className={liveStatus === st ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setLiveStatus(st)}
+                    >{st}</button>)}
+                </div>
+                <LiveActivityFold
+                    status={liveStatus}
+                    startedAt="2026-12-16T00:00:00Z"
+                    completedAt="2026-12-16T00:00:42Z"
+                    phase="Running test suite"
+                    steps={demoSteps}
+                    defaultOpen={true}
+                    onOpenPath={(p) => setChipMsg("Opened " + p)}
+                    onCopyCommand={() => setChipMsg("Command copied")}
+                />
+                {chipMsg && <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>{chipMsg}</div>}
+            </div>
+        }
+
+        if item.id === "bottom-nav" {
+            return <div style={{ border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)", overflow: "hidden", maxWidth: "420px" }}>
+                <div style={{ padding: "24px 16px", fontSize: "13px", color: "var(--text-secondary)" }}>
+                    Active tab: <code className="inline-code">{navTab}</code>
+                </div>
+                <BottomNav
+                    activeId={navTab}
+                    onChange={setNavTab}
+                    items={[
+                        { id: "sessions", label: "Sessions", icon: "ri-chat-3-line", activeIcon: "ri-chat-3-fill", badge: 2 },
+                        { id: "files", label: "Files", icon: "ri-folder-3-line", activeIcon: "ri-folder-3-fill" },
+                        { id: "settings", label: "Settings", icon: "ri-settings-3-line", activeIcon: "ri-settings-3-fill" }
+                    ]}
+                />
+            </div>
+        }
+
+        if item.id === "empty-state" {
+            return <EmptyState
+                compact={true}
+                icon="ri-folder-add-line"
+                title="No Active Sessions"
+                subtitle="Select a workspace directory to initialize a flat monochrome project."
+                action={{ label: "New Project", icon: "ri-add-line", onClick: () => setChipMsg("Created project") }}
+                starters={[
+                    { id: "s1", label: "Inspect build pipeline", icon: "ri-terminal-box-line", onClick: () => setChipMsg("Started pipeline check") },
+                    { id: "s2", label: "Audit monochrome tokens", icon: "ri-palette-line", onClick: () => setChipMsg("Started token audit") }
+                ]}
+            />
+        }
+
+        if item.id === "toast" {
+            return <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div className="sb-controls-row">
+                    <ActionButton variant="primary" size="sm" onClick={() => setToastMsg("Saved src/App.upx")}>Show Neutral Toast</ActionButton>
+                    <ActionButton variant="danger" size="sm" onClick={() => setToastMsg("Connection interrupted")}>Show Danger Toast</ActionButton>
+                </div>
+                <Toast
+                    message={toastMsg}
+                    visible={Boolean(toastMsg)}
+                    tone={toastMsg.indexOf("interrupted") >= 0 ? "danger" : "neutral"}
+                    icon={toastMsg.indexOf("interrupted") >= 0 ? "ri-error-warning-line" : "ri-check-line"}
+                    onDismiss={() => setToastMsg("")}
+                    durationMs={3500}
+                />
+            </div>
+        }
+
+        if item.id === "action-button" {
+            return <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                <ActionButton variant="primary" icon="ri-play-line" loading={btnLoading} onClick={() => setBtnLoading((v) => !v)}>
+                    <span>{btnLoading ? "Running..." : "Primary"}</span>
+                </ActionButton>
+                <ActionButton variant="secondary" icon="ri-refresh-line" onClick={() => setBtnLoading(false)}>Secondary</ActionButton>
+                <ActionButton variant="ghost">Ghost</ActionButton>
+                <ActionButton variant="pill" icon="ri-compass-3-line" active={true}>Active Pill</ActionButton>
+                <ActionButton variant="danger" icon="ri-stop-circle-line">Cancel</ActionButton>
+                <ActionButton variant="icon" icon="ri-settings-3-line" ariaLabel="Settings" />
+            </div>
+        }
+
+        if item.id === "file-chip" {
+            return <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                    <FileChip path="src/components/StepSlider.upx" onClick={(p) => setChipMsg("Selected " + p)} />
+                    <FileChip path="docs/assets/preview.png" onClick={(p) => setChipMsg("Selected " + p)} />
+                    <FileChip path="media/tone.wav" onClick={(p) => setChipMsg("Selected " + p)} />
+                    <FileChip path="media/demo.mp4" onClick={(p) => setChipMsg("Selected " + p)} />
+                    <FileChip path="README.md" onClick={(p) => setChipMsg("Selected " + p)} />
+                </div>
+                {chipMsg && <div style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>{chipMsg}</div>}
+            </div>
+        }
+
         // Utilities interactive sandbox
+        const sampleErr = formatErrorMessage('{"error":{"code":429,"message":"quota exceeded"}}')
         return <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <label style={{ fontSize: "13px", fontFamily: "var(--font-mono)" }}>Pattern seed:</label>
@@ -580,7 +816,10 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 <strong>renderInline:</strong> {renderInline("Compile `.upx` with **uptrans** or read [Docs](/docs/getting-started).", navigate)}
             </div>
             <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
-                <strong>renderSuperscriptText:</strong> {renderSuperscriptText("Flat monochrome tokens (^v0.1) with zero drop shadows ^(strict).")}
+                <strong>renderSuperscriptText:</strong> {renderSuperscriptText("Flat monochrome tokens (^v0.2) with zero drop shadows ^(strict).")}
+            </div>
+            <div style={{ fontSize: "14px", color: "var(--text-secondary)" }}>
+                <strong>formatDuration(185):</strong> <code className="inline-code">{formatDuration(185)}</code> · <strong>formatErrorMessage:</strong> <code className="inline-code">{sampleErr.summary}</code>
             </div>
         </div>
     }
@@ -644,7 +883,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                     </div>
                 </div>
                 <div className="sb-stage-outer">
-                    <div className={stageCls} data-vp={viewport} style={{ width: stageWidth, maxWidth: "100%" }}>
+                    <div className={stageCls} data-theme={stageTheme} data-vp={viewport} style={{ width: stageWidth, maxWidth: "100%" }}>
                         {renderLiveStage()}
                     </div>
                 </div>

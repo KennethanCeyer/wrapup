@@ -12,7 +12,7 @@
   <a href="https://github.com/KennethanCeyer/wrapup/releases"><img src="https://img.shields.io/github/v/release/KennethanCeyer/wrapup?style=flat&label=release&labelColor=222222&color=555555" alt="Release" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/KennethanCeyer/wrapup?style=flat&label=license&labelColor=222222&color=555555" alt="License" /></a>
   <a href="https://wrapup.uplang.dev/docs/testing-and-coverage"><img src="https://img.shields.io/badge/coverage-99.9%25-555555?style=flat&labelColor=222222" alt="Coverage 99.9%" /></a>
-  <a href="https://wrapup.uplang.dev/storyboard"><img src="https://img.shields.io/badge/storyboard-26%20components-555555?style=flat&labelColor=222222" alt="Storyboard 26 components" /></a>
+  <a href="https://wrapup.uplang.dev/storyboard"><img src="https://img.shields.io/badge/storyboard-37%20components-555555?style=flat&labelColor=222222" alt="Storyboard 37 components" /></a>
   <a href="https://uptrans.uplang.dev"><img src="https://img.shields.io/badge/built%20with-.upx%20%2B%20uptrans-555555?style=flat&labelColor=222222" alt="Built with .upx and uptrans" /></a>
 </p>
 
@@ -40,7 +40,7 @@ Install `wrapup` alongside React 18 or 19 in any `.upx` project bundled with `up
 
 ```bash
 npm install react react-dom
-npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.1.1/wrapup-0.1.1.tgz
+npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.0/wrapup-0.2.0.tgz
 ```
 
 Load the flat monochrome stylesheet once in `src/main.upx` so `uptrans web bundle` merges design tokens and component rules automatically while keeping `src/ssr.upx` free of CSS imports:
@@ -96,7 +96,7 @@ Every component receives branding, routes, chapters, and runtime hooks strictly 
 
 Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.md).
 
-## Component Catalog (26 Components & 8 Utilities)
+## Component Catalog (37 Components & 10 Utilities)
 
 | Category | Exports |
 | --- | --- |
@@ -104,25 +104,26 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 | Docs & Search | `DocsLayout`, `SearchModal`, `SearchInput`, `HeaderSearch`, `TableOfContents` |
 | Content & Controls | `Accordion`, `CodeBlock`, `CopyButton`, `Callout`, `Checklist`, `MarkdownRenderer` |
 | Media & Motion | `ImageLightbox`, `ThemeAsset`, `AsciiHeroCanvas`, `AnimatedRoles`, `ShowcaseMarquee`, `TermrecPlayer`, `resolveTermrecTheme` |
-| Runtime Utilities | `renderInline`, `generatePattern`, `hashPatternSeed`, `formatPlainSuperscriptText`, `renderSuperscriptText`, `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue`, `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery`, `highlightLine`, `highlightCode`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` |
+| App & Mobile UI | `BottomSheet`, `SegmentedControl`, `StatusBadge`, `StepSlider`, `StepLevelBars`, `AlertCard`, `LiveActivityFold`, `LiveRunIndicator`, `BottomNav`, `EmptyState`, `Toast`, `ActionButton`, `FileChip` |
+| Runtime Utilities | `renderInline`, `generatePattern`, `hashPatternSeed`, `formatPlainSuperscriptText`, `renderSuperscriptText`, `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue`, `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery`, `highlightLine`, `highlightCode`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet`, `formatDuration`, `DEFAULT_ERROR_MESSAGES`, `formatErrorMessage` |
 
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 
 ## Testing and Coverage
 
-`wrapup` compiles all 35 `.upx` modules via `uptrans emit-js` and tests the emitted ESM output with HappyDOM, React 19, and `c8` V8 coverage mapped back to `.upx` sources via v3 source maps:
+`wrapup` compiles all 48 `.upx` modules via `uptrans emit-js` and tests the emitted ESM output with HappyDOM, React 19, and `c8` V8 coverage mapped back to `.upx` sources via v3 source maps:
 
 ```bash
 npm run build
 npm run test:coverage
 ```
 
-Verified baseline across all 26 components and 8 utilities:
+Verified baseline across all 37 components and 10 utilities:
 
-- Statements: `99.93%` (threshold `>= 95%`)
-- Lines: `99.93%` (threshold `>= 95%`)
+- Statements: `99.95%` (threshold `>= 95%`)
+- Lines: `99.95%` (threshold `>= 95%`)
 - Functions: `100.00%` (threshold `>= 95%`)
-- Branches: `85.16%` (threshold `>= 85%`)
+- Branches: `86.63%` (threshold `>= 85%`)
 - Flat design-style static audit: `0` violations
 
 ## License and Footer Attribution Policy

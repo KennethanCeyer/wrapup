@@ -1,0 +1,167 @@
+// Generalized stepped discrete range slider and signal-level bars.
+import { useEffect, useId, useRef } from 'react'
+
+func normalizeOption(item) {
+    if typeof item === "string" {
+        const lbl = item === "xhigh" ? "XHigh" : (item.length > 0 ? (item.charAt(0).toUpperCase() + item.slice(1)) : item)
+        return { id: item, label: lbl, description: null }
+    }
+    return {
+        id: String(item.id),
+        label: item.label != null ? String(item.label) : String(item.id),
+        description: item.description || null
+    }
+}
+
+export func StepSlider({
+    options,
+    value,
+    onChange,
+    label,
+    ariaLabel,
+    compact,
+    onClose,
+    closeLabel,
+    onStepFeedback,
+    onDragStart,
+    onDragEnd,
+    touchOverlay,
+    className,
+    testId
+}) {
+    const descriptionId = useId()
+    const draggingRef = useRef(false)
+
+    const finishDrag = () => {
+        if draggingRef.current {
+            draggingRef.current = false
+            if onDragEnd { onDragEnd() }
+        }
+    }
+
+    useEffect(() => {
+        return () => finishDrag()
+    }, [])
+
+    const rawList = options || []
+    if rawList.length === 0 { return null }
+
+    const items = rawList.map(normalizeOption)
+    let index = 0
+    for (let i = 0; i < items.length; i = i + 1) {
+        if items[i].id === value {
+            index = i
+            break
+        }
+    }
+    const current = items[index]
+    const denom = items.length > 1 ? (items.length - 1) : 1
+    const pct = (index / denom) * 100
+
+    let cls = "wu-step-slider effort-slider"
+    if compact { cls = cls + " compact" }
+    if className { cls = cls + " " + className }
+
+    return <div
+        className={cls}
+        data-testid={testId || "wu-step-slider"}
+        onKeyDown={(e) => {
+            if e.key === "Escape" && onClose {
+                e.preventDefault()
+                onClose()
+            }
+        }}
+    >
+        <div className="wu-step-slider-head effort-slider-head">
+            <div>
+                {label && <div className="wu-step-slider-label effort-slider-label">{label}</div>}
+                <div className="wu-step-description effort-description" id={descriptionId}>
+                    <span key={current.id}>
+                        {current.description ? (current.label + " · " + current.description) : current.label}
+                    </span>
+                </div>
+            </div>
+            {onClose && <button
+                type="button"
+                className="wu-step-done effort-done"
+                onClick={onClose}
+            >
+                {closeLabel || "Done"}
+            </button>}
+        </div>
+
+        {items.length > 1 && <div className="wu-step-track-wrap effort-track-wrap">
+            <div className="wu-step-track-bg effort-track-bg" aria-hidden="true">
+                <div className="wu-step-track-fill effort-track-fill" style={{ width: String(pct) + "%" }} />
+            </div>
+            {items.map((opt, i) => <span
+                key={opt.id}
+                aria-hidden="true"
+                style={{ left: String((i / (items.length - 1)) * 100) + "%" }}
+                className={i <= index ? "wu-step-tick effort-tick active" : "wu-step-tick effort-tick"}
+            />)}
+            <span className="wu-step-cursor effort-cursor" aria-hidden="true" style={{ left: String(pct) + "%" }}>
+                <span key={current.id} />
+            </span>
+            <input
+                type="range"
+                className="wu-step-range-input effort-range-input"
+                aria-label={ariaLabel || label || "Level"}
+                aria-describedby={descriptionId}
+                aria-valuetext={current.label}
+                min={0}
+                max={items.length - 1}
+                step={1}
+                value={index}
+                onPointerDown={(e) => {
+                    if e.isPrimary === false || (e.button != null && e.button !== 0) { return }
+                    draggingRef.current = true
+                    if onDragStart { onDragStart() }
+                }}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
+                onBlur={finishDrag}
+                onChange={(e) => {
+                    const num = Number(e.target.value)
+                    const nextIdx = Number.isFinite(num) ? Math.max(0, Math.min(items.length - 1, Math.round(num))) : index
+                    const next = items[nextIdx]
+                    if next && next.id !== value {
+                        if onStepFeedback { onStepFeedback(next.id) }
+                        if onChange { onChange(next.id) }
+                    }
+                }}
+            />
+            {touchOverlay}
+        </div>}
+    </div>
+}
+
+export func StepLevelBars({ value, options, bars, className }) {
+    const rawList = options || []
+    const barCount = bars || 4
+    let pos = -1
+    for (let i = 0; i < rawList.length; i = i + 1) {
+        const id = typeof rawList[i] === "string" ? rawList[i] : String(rawList[i].id)
+        if id === value {
+            pos = i
+            break
+        }
+    }
+    const filled = (value === "off" || value === "auto" || rawList.length === 0 || pos < 0)
+        ? 0
+        : Math.ceil((barCount * (pos + 1)) / rawList.length)
+
+    const levels = []
+    for (let lvl = 1; lvl <= barCount; lvl = lvl + 1) {
+        levels.push(lvl)
+    }
+
+    const cls = className ? ("wu-step-bars effort-mini-bars " + className) : "wu-step-bars effort-mini-bars"
+    return <span className={cls} aria-hidden="true">
+        {levels.map((lvl) => <span
+            key={lvl}
+            className={filled >= lvl ? "wu-step-bar effort-mini-bar filled" : "wu-step-bar effort-mini-bar"}
+            style={{ height: String(5 + lvl * 2) + "px" }}
+        />)}
+    </span>
+}
