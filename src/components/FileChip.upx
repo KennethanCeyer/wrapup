@@ -18,20 +18,31 @@ func resolveFileIcon(path, explicitIcon) {
     return "ri-file-code-line"
 }
 
+func isSafeChipHref(href) {
+    if !href { return false }
+    const s = String(href).trim()
+    if s.startsWith("/") || s.startsWith("#") || s.startsWith("./") || s.startsWith("../") {
+        return true
+    }
+    const lower = s.toLowerCase()
+    return lower.startsWith("https://") || lower.startsWith("http://")
+}
+
 export func FileChip({ path, label, icon, onClick, href, className, testId }) {
     const display = label || path || ""
     if !display { return null }
     const resolvedIcon = resolveFileIcon(path || label, icon)
     const cls = className ? ("wu-file-chip file-link-chip " + className) : "wu-file-chip file-link-chip"
+    const safeHref = isSafeChipHref(href) ? String(href).trim() : ""
 
-    if href && !onClick {
+    if safeHref && !onClick {
         return <a
-            href={href}
+            href={safeHref}
             className={cls}
             title={path || display}
             data-testid={testId || "wu-file-chip"}
-            target={href.startsWith("/") ? undefined : "_blank"}
-            rel={href.startsWith("/") ? undefined : "noopener noreferrer"}
+            target={safeHref.startsWith("/") ? undefined : "_blank"}
+            rel={safeHref.startsWith("/") ? undefined : "noopener noreferrer"}
         >
             <i className={resolvedIcon} aria-hidden="true" />
             <span className="mono">{display}</span>

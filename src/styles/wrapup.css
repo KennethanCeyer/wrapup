@@ -3222,3 +3222,20 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Shared responsive table scroll & grid overflow guards for all wrapup sites */
+.docs-layout > *,
+.docs-main,
+.docs-body {
+  min-width: 0;
+}
+
+.ref-table-wrap,
+.table-wrap,
+.md-table-wrap,
+.docs-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

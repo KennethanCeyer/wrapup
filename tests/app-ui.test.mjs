@@ -33,6 +33,7 @@ const {
   FileChip,
   SiteHeader,
   SearchModal,
+  renderInline,
   formatDuration,
   formatErrorMessage,
   DEFAULT_ERROR_MESSAGES,
@@ -748,5 +749,24 @@ describe("App & Mobile UI Components", () => {
         assert.ok(sbPage.includes(`item.id === "${id}"`), `StoryboardPage.upx missing live stage: ${id}`);
       }
     }
+  });
+
+  it("HTTPS security meta tags & unsafe URL scheme sanitization", () => {
+    const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const html = fs.readFileSync(path.join(rootDir, "website", "index.html"), "utf8");
+    assert.ok(html.includes("upgrade-insecure-requests"), "index.html must enforce upgrade-insecure-requests");
+    assert.ok(html.includes('name="referrer"'), "index.html must declare referrer policy");
+
+    const unsafeInline = renderInline("[bad](javascript:alert(1)) and [ok](https://wrapup.uplang.dev)");
+    const renderedInline = renderSSR(React.createElement("div", null, unsafeInline));
+    assert.ok(!renderedInline.includes("javascript:"), "inlineMarkdown must block javascript: URLs");
+    assert.ok(renderedInline.includes("https://wrapup.uplang.dev"), "inlineMarkdown must keep https: URLs");
+
+    const unsafeChip = renderSSR(React.createElement(FileChip, { path: "evil.js", href: "javascript:alert(1)" }));
+    assert.ok(!unsafeChip.includes("javascript:"), "FileChip must block javascript: href");
+    assert.ok(unsafeChip.includes("<button"), "FileChip falls back to safe button when href scheme is blocked");
+
+    const safeChip = renderSSR(React.createElement(FileChip, { path: "docs/guide.md", href: "https://wrapup.uplang.dev/docs" }));
+    assert.ok(safeChip.includes('href="https://wrapup.uplang.dev/docs"'));
   });
 });

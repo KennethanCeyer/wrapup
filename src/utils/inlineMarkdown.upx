@@ -1,5 +1,15 @@
 // Inline markdown renderer for code spans, strong text, and internal/external links.
 
+func isSafeUrl(href) {
+    if !href { return false }
+    const trimmed = String(href).trim()
+    if trimmed.startsWith("/") || trimmed.startsWith("#") || trimmed.startsWith("./") || trimmed.startsWith("../") {
+        return true
+    }
+    const lower = trimmed.toLowerCase()
+    return lower.startsWith("https://") || lower.startsWith("http://") || lower.startsWith("mailto:")
+}
+
 export func renderInline(text, navigate) {
     if !text { return null }
     const s = String(text)
@@ -44,7 +54,13 @@ export func renderInline(text, navigate) {
                 if closeParen > closeBracket + 2 {
                     flush()
                     const label = s.slice(i + 1, closeBracket)
-                    const href = s.slice(closeBracket + 2, closeParen)
+                    const href = s.slice(closeBracket + 2, closeParen).trim()
+                    if !isSafeUrl(href) {
+                        parts.push(label)
+                        key = key + 1
+                        i = closeParen + 1
+                        continue
+                    }
                     const isInternal = href.startsWith("/")
                     if isInternal {
                         parts.push(<a
