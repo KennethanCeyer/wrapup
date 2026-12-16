@@ -113,5 +113,7 @@ jobs:
           for route in "/" "/storyboard" "/storyboard/bottom-sheet" "/storyboard/step-slider" "/storyboard/live-activity-fold" "/docs/app-mobile-ui" "/reference"; do
             curl -sfL --max-time 20 -o /dev/null -w "https://wrapup.uplang.dev${route} -> HTTP %{http_code} (%{time_total}s)\n" "https://wrapup.uplang.dev${route}"
           done
-          curl -sfL --max-time 20 "https://wrapup.uplang.dev/" | grep -q "wrapup v0.2"
-          curl -sfL --max-time 20 "https://wrapup.uplang.dev/storyboard/bottom-sheet" | grep -q "BottomSheet"
+          HOME_HTML="$(curl -sfL --max-time 20 "https://wrapup.uplang.dev/")"
+          grep -Fq "wrapup v0.2" <<< "$HOME_HTML"
+          BS_HTML="$(curl -sfL --max-time 20 "https://wrapup.uplang.dev/storyboard/bottom-sheet")"
+          grep -Fq "BottomSheet" <<< "$BS_HTML"
