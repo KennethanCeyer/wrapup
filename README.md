@@ -109,22 +109,14 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 
-## Testing and Coverage
-
-`wrapup` compiles all 48 `.upx` modules via `uptrans emit-js` and tests the emitted ESM output with HappyDOM, React 19, and `c8` V8 coverage mapped back to `.upx` sources via v3 source maps:
+## Development
 
 ```bash
 npm run build
 npm run test:coverage
 ```
 
-Verified baseline across all 37 components and 10 utilities:
-
-- Statements: `99.95%` (threshold `>= 95%`)
-- Lines: `99.95%` (threshold `>= 95%`)
-- Functions: `100.00%` (threshold `>= 95%`)
-- Branches: `86.63%` (threshold `>= 85%`)
-- Flat monochrome CSS compliance: zero box-shadows, zero emojis, zero unresolved `@import` directives
+See [wrapup.uplang.dev/docs/testing-and-coverage](https://wrapup.uplang.dev/docs/testing-and-coverage) for test architecture and coverage reports.
 
 ## License and Footer Attribution Policy
 
