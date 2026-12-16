@@ -686,6 +686,13 @@ describe("App & Mobile UI Components", () => {
     assert.equal(/box-shadow\s*:\s*(?!none\b)/i.test(tokensCss), false, "tokens.css must contain zero non-none box-shadow declarations");
     assert.equal(/box-shadow\s*:\s*(?!none\b)/i.test(siteCss), false, "website site.css must contain zero non-none box-shadow declarations");
 
+    // Version parity guard across package.json, upkg.toml, and website/package.json
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+    const webPkg = JSON.parse(fs.readFileSync(path.join(rootDir, "website", "package.json"), "utf8"));
+    const upkgToml = fs.readFileSync(path.join(rootDir, "upkg.toml"), "utf8");
+    assert.ok(upkgToml.includes(`version = "${rootPkg.version}"`), "upkg.toml version must match package.json");
+    assert.equal(webPkg.dependencies.wrapup, `file:../wrapup-${rootPkg.version}.tgz`, "website/package.json wrapup tarball must match root package.json version");
+
     // Mobile responsiveness & Storyboard parity guards
     assert.ok(stylesCss.includes("overflow-x: clip"), "styles.css must guard horizontal overflow with clip");
     assert.ok(stylesCss.includes(".site-header > .docs-mega-panel"), "mobile media query must only hide header-attached DocsMegaPanel, not inline previews");
