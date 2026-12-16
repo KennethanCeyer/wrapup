@@ -180,6 +180,18 @@ export func StoryboardPage({ componentId, navigate, theme }) {
         }
     }, [])
 
+    useEffect(() => {
+        if theme { setStageTheme(theme) }
+    }, [theme])
+
+    useEffect(() => {
+        setSheetOpen(false)
+        setToastMsg("")
+        setChipMsg("")
+        setModalOpen(false)
+        setLightboxOpen(false)
+    }, [item.id])
+
     // Live interactive state per component story
     const [megaOpen, setMegaOpen] = useState(true)
     const [megaColsMode, setMegaColsMode] = useState("3-wide")

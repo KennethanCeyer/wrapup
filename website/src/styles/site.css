@@ -690,38 +690,10 @@
   background-color: var(--bg-canvas);
 }
 
-.sb-stage-frame.stage-dark {
-  --bg-canvas: #000000;
-  --bg-subtle: #111111;
-  --bg-elevated: #1a1a1a;
-  --bg-code: #0c0c0d;
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #71717a;
-  --border-subtle: #262626;
-  --border-strong: #3f3f46;
-  --accent: #ffffff;
-  --accent-contrast: #000000;
-  --pattern-rgb: 255, 255, 255;
-  background-color: #000000;
-  color: #ffffff;
-}
-
+.sb-stage-frame.stage-dark,
 .sb-stage-frame.stage-light {
-  --bg-canvas: #ffffff;
-  --bg-subtle: #fafafa;
-  --bg-elevated: #f4f4f5;
-  --bg-code: #fafafa;
-  --text-primary: #101216;
-  --text-secondary: #52525b;
-  --text-tertiary: #71717a;
-  --border-subtle: #eaeaea;
-  --border-strong: #d4d4d8;
-  --accent: #101216;
-  --accent-contrast: #ffffff;
-  --pattern-rgb: 16, 18, 22;
-  background-color: #ffffff;
-  color: #101216;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 .sb-controls-row {

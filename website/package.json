@@ -1,6 +1,6 @@
 {
   "name": "wrapup-uplang-dev",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Official wrapup.uplang.dev documentation and interactive Storyboard website built in .upx with uptrans and wrapup.",

@@ -31,6 +31,8 @@ const {
   Toast,
   ActionButton,
   FileChip,
+  SiteHeader,
+  SearchModal,
   formatDuration,
   formatErrorMessage,
   DEFAULT_ERROR_MESSAGES,
@@ -517,6 +519,139 @@ describe("App & Mobile UI Components", () => {
     assert.ok(log.includes("btn-click"));
     assert.ok(log.includes("chip:media/demo.png"));
     await m.unmount();
+  });
+
+  it("closes remaining line and branch gaps across SiteHeader, SearchModal, FileChip, StepSlider, SegmentedControl, and LiveActivityFold", async () => {
+    // 1. SiteHeader macOS detection (Cmd K shortcut label)
+    Object.defineProperty(globalThis.navigator, "userAgentData", {
+      value: { platform: "macOS" },
+      configurable: true,
+    });
+    const hdr = await mountComponent(
+      React.createElement(SiteHeader, {
+        brand: { name: "mac-app" },
+        navItems: [{ label: "Docs", href: "/docs" }],
+        route: "/",
+        onOpenSearch: () => {},
+      })
+    );
+    assert.ok(hdr.container.textContent.includes("Cmd K"));
+    await hdr.unmount();
+
+    // 2. SearchModal mouseenter updates active index
+    const modal = await mountComponent(
+      React.createElement(SearchModal, {
+        open: true,
+        onClose: () => {},
+        items: [
+          { id: "a", kind: "page", title: "Alpha", excerpt: "First item", path: "/a", searchText: "alpha first" },
+          { id: "b", kind: "page", title: "Beta", excerpt: "Second item", path: "/b", searchText: "beta second" },
+        ],
+        navigate: () => {},
+      })
+    );
+    const opts = modal.container.querySelectorAll('[role="option"]');
+    assert.equal(opts.length, 2);
+    await fireEvent(opts[1], "mouseover", { bubbles: true });
+    assert.equal(opts[1].getAttribute("aria-selected"), "true");
+    await modal.unmount();
+
+    // 3. FileChip remaining extensions & no-onClick button
+    const chips = await mountComponent(
+      React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(FileChip, { path: "notes.txt" }),
+        React.createElement(FileChip, { path: "voice.mp3" }),
+        React.createElement(FileChip, { path: "clip.webm" }),
+        React.createElement(FileChip, { path: "photo.jpg" }),
+        React.createElement(FileChip, { label: "README.md" })
+      )
+    );
+    await fireClick(chips.container.querySelector("button"));
+    assert.ok(chips.container.querySelector(".ri-file-text-line"));
+    assert.ok(chips.container.querySelector(".ri-volume-up-line"));
+    assert.ok(chips.container.querySelector(".ri-film-line"));
+    assert.ok(chips.container.querySelector(".ri-image-line"));
+    await chips.unmount();
+
+    // 4. StepSlider edge cases (non-primary pointer, object without label, unknown StepLevelBars)
+    let dragStarts = 0;
+    const sliderWrap = await mountComponent(
+      React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(StepSlider, {
+          value: "missing",
+          options: [{ id: "only-id" }, { id: "two", label: "Two" }],
+          onDragStart: () => { dragStarts += 1; },
+        }),
+        React.createElement(StepLevelBars, { value: "unknown", options: ["low", "high"] }),
+        React.createElement(StepLevelBars, { value: "high" })
+      )
+    );
+    const range = sliderWrap.container.querySelector('input[type="range"]');
+    await fireEvent(range, "pointerdown", { button: 2 });
+    assert.equal(dragStarts, 0);
+    await fireInput(range, "1");
+    await sliderWrap.unmount();
+
+    // 5. SegmentedControl End/Home on enabled options + wrap-around ArrowLeft
+    const segChanges = [];
+    const seg = await mountComponent(
+      React.createElement(SegmentedControl, {
+        options: [{ value: "a" }, { value: "b", label: "B" }, { value: "c", label: "C" }],
+        value: "a",
+        onChange: (v) => segChanges.push(v),
+      })
+    );
+    const segBtns = seg.container.querySelectorAll("button");
+    await fireKeyDown(segBtns[0], "ArrowLeft");
+    await fireKeyDown(segBtns[0], "End");
+    await fireKeyDown(segBtns[2], "Home");
+    assert.deepEqual(segChanges, ["c", "c", "a"]);
+    await seg.unmount();
+
+    // 6. LiveActivityFold singular step + clipboard fallback + running steering/tool steps
+    let clipWritten = "";
+    Object.defineProperty(globalThis.navigator, "clipboard", {
+      value: {
+        writeText: async (text) => { clipWritten = text; },
+      },
+      configurable: true,
+    });
+    const fold = await mountComponent(
+      React.createElement(LiveActivityFold, {
+        status: "running",
+        startedAt: "not-a-date",
+        defaultOpen: true,
+        steps: [
+          { id: 1, kind: "tool", text: "build", command: "npm run build" },
+        ],
+      })
+    );
+    try {
+      assert.ok(fold.container.textContent.includes("1 step"));
+      assert.ok(fold.container.textContent.includes("Running"));
+      await fireClick(fold.container.querySelector(".wu-activity-step-toggle"));
+      await fireClick(fold.container.querySelector(".wu-activity-copy"));
+      assert.equal(clipWritten, "npm run build");
+
+      await fold.rerender(
+        React.createElement(LiveActivityFold, {
+          status: "running",
+          defaultOpen: true,
+          steps: [
+            { id: 1, kind: "steering", text: "Steer now", state: "pending" },
+            { id: 2, kind: "tool", text: "read", summary: "reading file", state: "running" },
+          ],
+        })
+      );
+      assert.ok(fold.container.textContent.includes("Waiting"));
+      assert.ok(fold.container.textContent.includes("reading file"));
+    } finally {
+      await fold.unmount();
+    }
   });
 
   it("all new App & Mobile UI components SSR-render cleanly and pass zero-shadow CSS audit", () => {
