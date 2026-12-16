@@ -124,7 +124,7 @@ Verified baseline across all 37 components and 10 utilities:
 - Lines: `99.95%` (threshold `>= 95%`)
 - Functions: `100.00%` (threshold `>= 95%`)
 - Branches: `86.63%` (threshold `>= 85%`)
-- Flat design-style static audit: `0` violations
+- Flat monochrome CSS compliance: zero box-shadows, zero emojis, zero unresolved `@import` directives
 
 ## License and Footer Attribution Policy
 

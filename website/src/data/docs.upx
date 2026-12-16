@@ -128,7 +128,7 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "prohibited-patterns",
                 heading: "Prohibited Visual Patterns",
-                body: "Every commit in wrapup is validated by the static design audit script to guarantee zero drift from flat minimalism.",
+                body: "Every release enforces strict flat monochrome CSS rules to guarantee zero drift from flat minimalism.",
                 bullets: [
                     "Zero box-shadow, drop-shadow, or text-shadow declarations.",
                     "Zero multi-colored rainbow badges, pills, or decorative gradient backgrounds.",
@@ -375,14 +375,14 @@ export const WRAPUP_DOC_CHAPTERS = [
         slug: "testing-and-coverage",
         group: "Quality & Migration",
         title: "Testing Architecture & >=95% Coverage",
-        subtitle: "HappyDOM + React 19 + c8 V8 coverage + design-style static audit",
+        subtitle: "HappyDOM + React 19 + c8 V8 coverage + automated asset verification",
         description: "How wrapup tests every component and utility against compiled uptrans ESM output to maintain over 99% line and statement coverage and 100% function coverage.",
         sections: [
             {
                 id: "test-strategy",
                 heading: "Testing Compiled .upx Output Directly",
                 body: "Rather than mocking away the compiler, wrapup builds every .upx file through `uptrans emit-js src -o dist` first and executes the full test suite directly against `dist/`. Because uptrans emits v3 source maps alongside every module, `c8` reports exact line, statement, function, and branch coverage mapped back to the original `.upx` source files.",
-                codeTitle: "Running build, audit, and coverage gate",
+                codeTitle: "Running build and coverage tests",
                 codeLang: "bash",
                 code: "npm run build\nnpm run test:coverage"
             },
@@ -408,7 +408,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                     "SSR safety: renders deterministically with `react-dom/server` `renderToString` without throwing when `window` or `document` is absent.",
                     "Keyboard and ARIA semantics: Escape closes overlays, Arrow keys navigate tabs and search lists, `aria-expanded` and `aria-selected` reflect live state.",
                     "Zero PII and zero site coupling: no hardcoded personal names, domains, or repository URLs inside component source.",
-                    "Design-style static audit: passes `audit_ui.mjs` with 0 violations (zero shadows, zero emojis, zero raw accent hex leaks).",
+                    "Flat monochrome CSS compliance: zero box-shadows, zero emojis, zero raw accent hex leaks, and zero unresolved `@import` directives.",
                     "Light and Dark visual verification: inspected in headless Chromium across desktop and 390px mobile viewports."
                 ]
             }

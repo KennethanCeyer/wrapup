@@ -195,7 +195,52 @@ async function main() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`,
     "utf8"
   );
-  console.log(`[wrapup-web] pre-rendered ${routes.length} SSR routes + sitemap.xml into dist/`);
+
+  verifyBuiltAssets(distDir, routes);
+  console.log(`[wrapup-web] pre-rendered ${routes.length} SSR routes + sitemap.xml into dist/ (assets verified)`);
+}
+
+function walkFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function verifyBuiltAssets(outDir, routes) {
+  const files = walkFiles(outDir);
+  for (const file of files) {
+    if (file.endsWith(".css")) {
+      const css = fs.readFileSync(file, "utf8");
+      if (/@import\b/i.test(css)) {
+        throw new Error(`Unresolved @import directive found in built CSS: ${path.relative(outDir, file)}`);
+      }
+    }
+    if (file.endsWith(".html")) {
+      const html = fs.readFileSync(file, "utf8");
+      const assetRefs = [
+        ...html.matchAll(/<link\b[^>]*\brel="(?:stylesheet|icon|apple-touch-icon|modulepreload)"[^>]*\bhref="(\/[^"?#]+)"/gi),
+        ...html.matchAll(/<script\b[^>]*\bsrc="(\/[^"?#]+)"/gi),
+      ];
+      for (const m of assetRefs) {
+        const refPath = path.join(outDir, m[1].replace(/^\/+/, ""));
+        if (!fs.existsSync(refPath)) {
+          throw new Error(`Missing local asset ${m[1]} referenced by ${path.relative(outDir, file)}`);
+        }
+      }
+    }
+  }
+  for (const r of routes) {
+    const routeHtml =
+      r.path === "/"
+        ? path.join(outDir, "index.html")
+        : path.join(outDir, r.path.replace(/^\/+/, ""), "index.html");
+    if (!fs.existsSync(routeHtml)) {
+      throw new Error(`Missing pre-rendered route HTML for ${r.path}`);
+    }
+  }
 }
 
 main().catch((err) => {

@@ -1,0 +1,189 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { React, setupDom, mountComponent, fireClick } from "./test-env.mjs";
+import { CodeBlock } from "../dist/index.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+
+function walkFiles(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function findBinary(name) {
+  const isWin = process.platform === "win32";
+  const binName = isWin ? `${name}.exe` : name;
+  const candidates = [
+    path.join(os.homedir(), ".local", "bin", binName),
+    ...(isWin ? [process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", binName) : null] : [`/usr/local/bin/${binName}`, `/usr/bin/${binName}`]),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  try {
+    const out = execFileSync(isWin ? "where" : "which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const first = out.split(/\r?\n/).map((s) => s.trim()).find(Boolean);
+    if (first && fs.existsSync(first)) return first;
+  } catch {}
+  return null;
+}
+
+test("CSS assets contain zero unresolved @import directives", () => {
+  const cssTargets = [
+    ...walkFiles(path.join(rootDir, "src", "styles")),
+    ...walkFiles(path.join(rootDir, "dist")),
+    ...walkFiles(path.join(rootDir, "website", "src", "styles")),
+    ...walkFiles(path.join(rootDir, "website", "dist", "assets")),
+  ].filter((f) => f.endsWith(".css"));
+
+  assert.ok(cssTargets.length >= 4, "expected package and website CSS files to exist");
+  for (const cssFile of cssTargets) {
+    const content = fs.readFileSync(cssFile, "utf8");
+    assert.equal(
+      /@import\b/i.test(content),
+      false,
+      `Unresolved @import directive found in ${path.relative(rootDir, cssFile)}`
+    );
+  }
+});
+
+test("Runnable CodeBlock snippets execute cleanly and no shell snippets are marked runnable", async () => {
+  const websiteSrcFiles = walkFiles(path.join(rootDir, "website", "src")).filter((f) => f.endsWith(".upx"));
+  const runnableBlocks = [];
+
+  for (const file of websiteSrcFiles) {
+    const src = fs.readFileSync(file, "utf8");
+    // Ensure no bash/sh/shell doc section has runnable: true
+    assert.equal(
+      /codeLang:\s*["'](?:bash|sh|shell)["'][\s\S]{0,160}runnable:\s*true/i.test(src),
+      false,
+      `Shell snippet must not be marked runnable in ${path.relative(rootDir, file)}`
+    );
+
+    // Find every <CodeBlock ... runnable={true} ... /> in website/src
+    const matches = src.matchAll(/<CodeBlock\b[\s\S]*?\/>/g);
+    for (const m of matches) {
+      const block = m[0];
+      if (!/runnable=\{true\}/.test(block)) continue;
+      const langMatch = block.match(/lang=["']([^"']+)["']/);
+      const lang = langMatch ? langMatch[1] : "up";
+      assert.ok(
+        !["bash", "sh", "shell"].includes(lang.toLowerCase()),
+        `Shell CodeBlock must not be runnable in ${path.relative(rootDir, file)}`
+      );
+      const codeMatch = block.match(/code=\{(['"])([\s\S]*?)\1\}/);
+      assert.ok(codeMatch, `Could not extract code prop from runnable CodeBlock in ${path.relative(rootDir, file)}`);
+      const code = codeMatch[2].replaceAll("\\n", "\n").replaceAll('\\"', '"');
+      runnableBlocks.push({ file: path.relative(rootDir, file), lang, code });
+    }
+  }
+
+  assert.ok(runnableBlocks.length >= 1, "expected at least one runnable CodeBlock in website/src");
+
+  const upBin = findBinary("up");
+  const upxBin = findBinary("upx");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "wrapup-snippet-test-"));
+
+  try {
+    for (let i = 0; i < runnableBlocks.length; i += 1) {
+      const blk = runnableBlocks[i];
+      if (blk.lang === "up" || blk.lang === "upx") {
+        const tmpFile = path.join(tmpDir, `snippet_${i}.${blk.lang}`);
+        fs.writeFileSync(tmpFile, `${blk.code}\n`, "utf8");
+        if (upBin) {
+          const out = execFileSync(upBin, ["run", tmpFile], { encoding: "utf8", timeout: 15000 });
+          assert.ok(out.trim().length > 0, `up run produced empty output for ${blk.file}`);
+        }
+        if (upxBin) {
+          const out = execFileSync(upxBin, ["run", tmpFile], { encoding: "utf8", timeout: 15000 });
+          assert.ok(out.trim().length > 0, `upx run produced empty output for ${blk.file}`);
+        }
+      }
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // Verify CodeBlock executes the canonical Storyboard snippet cleanly in DOM
+  setupDom();
+  const blk = runnableBlocks[0];
+  const { container, unmount } = await mountComponent(
+    React.createElement(CodeBlock, {
+      title: "hello.up",
+      lang: blk.lang,
+      code: blk.code,
+      runnable: true,
+      onExecute: async () => ({ ok: true, output: "Hello from wrapup\n", engine: "upx VM", elapsedMs: 1 }),
+    })
+  );
+  const runBtn = container.querySelector("button.code-run-btn");
+  assert.ok(runBtn, "Run button should render");
+  await fireClick(runBtn);
+  const outPre = container.querySelector(".code-output-pre");
+  assert.ok(outPre, "Output pane should render after clicking Run");
+  assert.match(outPre.textContent, /Hello from wrapup/);
+  assert.equal(container.querySelector(".pg-error"), null);
+  await unmount();
+});
+
+test("Built website dist assets and sitemap routes are complete (when website/dist exists)", () => {
+  const websiteDist = path.join(rootDir, "website", "dist");
+  if (!fs.existsSync(websiteDist)) return;
+
+  const sitemapPath = path.join(websiteDist, "sitemap.xml");
+  assert.ok(fs.existsSync(sitemapPath), "website/dist/sitemap.xml must exist");
+  const sitemap = fs.readFileSync(sitemapPath, "utf8");
+  const locs = [...sitemap.matchAll(/<loc>https:\/\/wrapup\.uplang\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
+  assert.ok(locs.length >= 40, `expected >= 40 pre-rendered routes in sitemap.xml, found ${locs.length}`);
+
+  for (const route of locs) {
+    const htmlPath =
+      route === "/"
+        ? path.join(websiteDist, "index.html")
+        : path.join(websiteDist, route.replace(/^\/+/, ""), "index.html");
+    assert.ok(fs.existsSync(htmlPath), `Missing pre-rendered HTML for route ${route}`);
+    const html = fs.readFileSync(htmlPath, "utf8");
+    const assetRefs = [
+      ...html.matchAll(/<link\b[^>]*\brel="(?:stylesheet|icon|apple-touch-icon|modulepreload)"[^>]*\bhref="(\/[^"?#]+)"/gi),
+      ...html.matchAll(/<script\b[^>]*\bsrc="(\/[^"?#]+)"/gi),
+    ];
+    for (const m of assetRefs) {
+      const target = path.join(websiteDist, m[1].replace(/^\/+/, ""));
+      assert.ok(fs.existsSync(target), `Missing local asset ${m[1]} referenced by ${route}`);
+    }
+  }
+});
+
+test("Documentation and website copy contain zero leaked internal tooling commentary", () => {
+  const docFiles = [
+    path.join(rootDir, "README.md"),
+    path.join(rootDir, "ATTRIBUTION.md"),
+    path.join(rootDir, "docs", "COMPONENTS.md"),
+    path.join(rootDir, "docs", "DOCS_PANEL_SPEC.md"),
+    path.join(rootDir, "website", "src", "data", "docs.upx"),
+    path.join(rootDir, "website", "src", "data", "storyboard.upx"),
+  ];
+  const forbidden = [/audit_ui\.mjs/i, /design-style static audit/i, /\bTODO:/, /\bFIXME:/];
+
+  for (const file of docFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const pattern of forbidden) {
+      assert.equal(
+        pattern.test(content),
+        false,
+        `Forbidden internal reference ${pattern} found in ${path.relative(rootDir, file)}`
+      );
+    }
+  }
+});
