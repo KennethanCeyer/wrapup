@@ -9,6 +9,7 @@ const distDir = path.join(rootDir, "dist");
 const ssrDir = path.join(rootDir, ".ssr");
 const cacheDir = path.join(rootDir, ".cache");
 const SITE_URL = "https://wrapup.uplang.dev";
+const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 const UPTRANS_DOWNLOAD_URLS = [
   process.env.UPTRANS_DOWNLOAD_URL,
   process.env.UPX_DOWNLOAD_URL,
@@ -113,6 +114,7 @@ function injectSeo(templateHtml, route, ssrHtml, meta) {
     headline: meta.title,
     description: meta.description,
     url: canonical,
+    image: OG_IMAGE_URL,
     applicationCategory: "DeveloperApplication",
     license: "https://www.apache.org/licenses/LICENSE-2.0",
     codeRepository: "https://github.com/KennethanCeyer/wrapup",
@@ -125,8 +127,10 @@ function injectSeo(templateHtml, route, ssrHtml, meta) {
   html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escapeAttr(meta.title)}" />`);
   html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escapeAttr(meta.description)}" />`);
   html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${escapeAttr(canonical)}" />`);
+  html = html.replace(/<meta property="og:image" content="[^"]*"\s*\/>/, `<meta property="og:image" content="${escapeAttr(OG_IMAGE_URL)}" />`);
   html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`);
   html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`);
+  html = html.replace(/<meta name="twitter:image" content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${escapeAttr(OG_IMAGE_URL)}" />`);
   html = html.replace("<!--SEO_EXTRA-->", `<script type="application/ld+json">${jsonLd}</script>`);
   html = html.replace("<!--SSR_OUTLET-->", ssrHtml);
   return html;
