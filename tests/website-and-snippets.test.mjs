@@ -21,6 +21,21 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
+function isUpRuntimeBinary(filePath) {
+  if (!fs.existsSync(filePath)) return false;
+  try {
+    const out = execFileSync(filePath, ["--help"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 5000,
+    });
+    if (/Ultimate Packer for eXecutables/i.test(out)) return false;
+    return /\brun\b/i.test(out);
+  } catch {
+    return false;
+  }
+}
+
 function findBinary(name) {
   const isWin = process.platform === "win32";
   const binName = isWin ? `${name}.exe` : name;
@@ -29,12 +44,13 @@ function findBinary(name) {
     ...(isWin ? [process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", binName) : null] : [`/usr/local/bin/${binName}`, `/usr/bin/${binName}`]),
   ].filter(Boolean);
   for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
+    if (isUpRuntimeBinary(c)) return c;
   }
   try {
     const out = execFileSync(isWin ? "where" : "which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    const first = out.split(/\r?\n/).map((s) => s.trim()).find(Boolean);
-    if (first && fs.existsSync(first)) return first;
+    for (const line of out.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) {
+      if (isUpRuntimeBinary(line)) return line;
+    }
   } catch {}
   return null;
 }
