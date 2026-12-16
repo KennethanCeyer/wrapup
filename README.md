@@ -1,7 +1,9 @@
 <p align="center">
-  <img src="./docs/assets/logo_dark.svg#gh-dark-mode-only" width="440" alt="wrapup logo" />
-  <img src="./docs/assets/logo_light.svg#gh-light-mode-only" width="440" alt="wrapup logo" />
+  <img src="./docs/assets/logo_dark.svg#gh-dark-mode-only" width="76" alt="wrapup logo" />
+  <img src="./docs/assets/logo_light.svg#gh-light-mode-only" width="76" alt="wrapup logo" />
 </p>
+
+<h1 align="center">wrapup</h1>
 
 <p align="center">
   Independent flat monochrome UI component framework authored in .upx and compiled with uptrans for unified navigation, Docs panels, and interactive storyboards.
