@@ -209,17 +209,43 @@ test("search utilities build index, score matches, make snippets, and run querie
   assert.equal(runSearchQuery([], "test").length, 0);
 });
 
-test("syntax highlighter handles up, upx, bash, js, text, comments, strings, decorators, numbers, and calls", () => {
+test("syntax highlighter handles up, upx, bash, json, toml, js, text, comments, strings, decorators, numbers, props, tags, and operators", () => {
   const bashComment = renderSSR(React.createElement("pre", null, highlightLine("# comment", "bash", 0)));
   assert.match(bashComment, /tok-cmt/);
 
-  const bashCmd = renderSSR(React.createElement("pre", null, highlightLine("npm install wrapup", "sh", 0)));
-  assert.match(bashCmd, /npm install wrapup/);
+  const bashCmd = renderSSR(React.createElement("pre", null, highlightLine("$ sudo FOO=bar npm install --save \"wrapup\" $HOME ${USER} | grep -i 'ok' && ./run # tail", "sh", 0)));
+  assert.match(bashCmd, /tok-fn">sudo<\/span>/);
+  assert.match(bashCmd, /tok-fn">npm<\/span>/);
+  assert.match(bashCmd, /tok-ann">--save<\/span>/);
+  assert.match(bashCmd, /tok-prop">FOO<\/span>/);
+  assert.match(bashCmd, /tok-prop">\$HOME<\/span>/);
+  assert.match(bashCmd, /tok-prop">\$\{USER\}<\/span>/);
+  assert.match(bashCmd, /tok-str">&quot;wrapup&quot;<\/span>/);
+  assert.match(bashCmd, /tok-op">\|<\/span>/);
+  assert.match(bashCmd, /tok-cmt"># tail<\/span>/);
+
+  const bashEsc = renderSSR(React.createElement("pre", null, highlightLine("echo \"a \\\"b\\\"\" > out.txt", "bash", 0)));
+  assert.match(bashEsc, /tok-str/);
+  assert.match(bashEsc, /tok-op">&gt;<\/span>/);
+
+  const tomlHtml = renderSSR(React.createElement("pre", null, highlightCode("# cfg\n[package]\nname = \"up\" # inline\nport = 8080\nenabled = true\nmode = auto", "toml")));
+  assert.match(tomlHtml, /tok-cmt/);
+  assert.match(tomlHtml, /tok-type">\[package\]<\/span>/);
+  assert.match(tomlHtml, /tok-prop">name<\/span>/);
+  assert.match(tomlHtml, /tok-str">&quot;up&quot;<\/span>/);
+  assert.match(tomlHtml, /tok-num">8080<\/span>/);
+  assert.match(tomlHtml, /tok-num">true<\/span>/);
+
+  const jsonHtml = renderSSR(React.createElement("pre", null, highlightCode('{"name": "up", "ok": true, "n": 42}', "json")));
+  assert.match(jsonHtml, /tok-prop">&quot;name&quot;<\/span>/);
+  assert.match(jsonHtml, /tok-str">&quot;up&quot;<\/span>/);
+  assert.match(jsonHtml, /tok-num">true<\/span>/);
+  assert.match(jsonHtml, /tok-num">42<\/span>/);
 
   const plain = renderSSR(React.createElement("pre", null, highlightLine("raw text", "plain", 0)));
   assert.match(plain, /raw text/);
 
-  const upCode = `@route("/api")\nfunc main() -> int {\n    # comment\n    const x = 42\n    return print("hi \\"there\\"")\n}`;
+  const upCode = `@route("/api")\nfunc main() -> int {\n    # comment\n    const ok = true\n    const x = 42\n    return print(obj.value, "hi \\"there\\"")\n}`;
   const upHtml = renderSSR(React.createElement("pre", null, highlightCode(upCode, "up")));
   assert.match(upHtml, /tok-ann/);
   assert.match(upHtml, /tok-kw/);
@@ -227,11 +253,28 @@ test("syntax highlighter handles up, upx, bash, js, text, comments, strings, dec
   assert.match(upHtml, /tok-cmt/);
   assert.match(upHtml, /tok-num/);
   assert.match(upHtml, /tok-fn/);
+  assert.match(upHtml, /tok-prop/);
+  assert.match(upHtml, /tok-op/);
   assert.match(upHtml, /tok-str/);
 
-  const jsHtml = renderSSR(React.createElement("pre", null, highlightCode("// js comment\nconst a = 'ok'", "js")));
+  const upxHtml = renderSSR(React.createElement("pre", null, highlightCode("// jsx\nreturn <CodeBlock lang=\"up\">ok</CodeBlock>", "upx")));
+  assert.match(upxHtml, /tok-cmt/);
+  assert.match(upxHtml, /tok-tag">CodeBlock<\/span>/);
+
+  const jsHtml = renderSSR(React.createElement("pre", null, highlightCode("// js comment\nconst a = 'ok' // tail", "js")));
   assert.match(jsHtml, /tok-cmt/);
   assert.match(jsHtml, /tok-str/);
+});
+
+test("design tokens define distinct non-monochrome semantic syntax colors for Light and Dark themes", async () => {
+  const fs = await import("node:fs");
+  const css = fs.readFileSync(new URL("../dist/tokens.css", import.meta.url), "utf8");
+  for (const token of ["--tok-kw: #8250df;", "--tok-fn: #0550ae;", "--tok-type: #0e7490;", "--tok-str: #15803d;", "--tok-num: #c2410c;", "--tok-ann: #a16207;", "--tok-prop: #be123c;"]) {
+    assert.ok(css.includes(token), `light tokens.css must include ${token}`);
+  }
+  for (const token of ["--tok-kw: #d2a8ff;", "--tok-fn: #79c0ff;", "--tok-type: #56d4dd;", "--tok-str: #7ee787;", "--tok-num: #ffa657;", "--tok-ann: #f2cc60;", "--tok-prop: #ff7b72;"]) {
+    assert.ok(css.includes(token), `dark tokens.css must include ${token}`);
+  }
 });
 
 test("attribution snippets expose official Powered by @wrapup formats", () => {

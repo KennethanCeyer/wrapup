@@ -1140,9 +1140,12 @@ textarea {
 .tok-kw { color: var(--tok-kw); font-weight: 600; }
 .tok-type { color: var(--tok-type); font-weight: 500; }
 .tok-str { color: var(--tok-str); }
-.tok-num { color: var(--tok-num); }
+.tok-num { color: var(--tok-num); font-weight: 500; }
 .tok-fn { color: var(--tok-fn); }
-.tok-ann { color: var(--tok-ann); }
+.tok-ann { color: var(--tok-ann); font-weight: 500; }
+.tok-prop { color: var(--tok-prop); }
+.tok-tag { color: var(--tok-tag); font-weight: 500; }
+.tok-op { color: var(--tok-op); }
 
 .code-output {
   border-top: 1px solid var(--border-subtle);
