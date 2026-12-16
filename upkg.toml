@@ -1,6 +1,6 @@
 [package]
 name = "wrapup"
-version = "0.2.3"
+version = "0.2.4"
 description = "Flat monochrome UI component framework for .upx and uptrans web applications."
 license = "Apache-2.0"
 homepage = "https://wrapup.uplang.dev"

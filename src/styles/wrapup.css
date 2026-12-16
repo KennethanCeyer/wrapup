@@ -186,6 +186,9 @@ textarea {
   background-color: var(--bg-canvas);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-strong);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 .docs-mega-inner {
@@ -626,8 +629,9 @@ textarea {
   gap: var(--space-3);
   padding: var(--space-4);
   margin: var(--space-4) 0;
-  border-radius: var(--radius-sm);
-  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-strong);
   background-color: var(--bg-subtle);
   font-size: 14px;
   line-height: 1.65;
@@ -652,6 +656,34 @@ textarea {
   margin-bottom: 4px;
 }
 
+/* Canonical gently-rounded flat monochrome panel / card / table containers */
+.wu-panel,
+.wu-card {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.docs-table-wrap,
+.wu-table-wrap {
+  margin: var(--space-4) 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  overflow-x: auto;
+}
+
+.docs-table-wrap .docs-table,
+.wu-table-wrap .docs-table {
+  margin: 0;
+}
+
+.docs-table-wrap .docs-table tbody tr:last-child td,
+.wu-table-wrap .docs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .docs-table {
   width: 100%;
   border-collapse: collapse;
@@ -661,7 +693,7 @@ textarea {
 
 .docs-table th,
 .docs-table td {
-  padding: 10px 12px;
+  padding: 10px 14px;
   text-align: left;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
@@ -673,6 +705,7 @@ textarea {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-tertiary);
+  background-color: var(--bg-subtle);
 }
 
 .docs-contrib-bar {
