@@ -47,7 +47,7 @@ export func ReferencePage({ navigate }) {
                             <span>Open Storyboard</span>
                         </button>
                     </div>
-                    <div style={{ overflowX: "auto" }}>
+                    <div className="wu-table-scroll">
                         <table className="docs-table">
                             <thead>
                                 <tr>

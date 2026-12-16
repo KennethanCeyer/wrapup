@@ -798,6 +798,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.wu-table-scroll .docs-table {
+  min-width: 520px;
+}
+
 @media (max-width: 1024px) {
   .wu-hero-grid,
   .wu-grid-3,
@@ -880,6 +884,16 @@
   }
   .wu-panel-preview-bar {
     padding: 10px 14px;
+  }
+  .wu-catalog-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .wu-catalog-filters::-webkit-scrollbar {
+    display: none;
   }
   .sb-stage-outer {
     padding: var(--space-3);

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { mountTermrecPlayer } from '@kennethanceyer/termrec-player'
 import {
     SiteHeader,
@@ -173,6 +173,12 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
     const [viewport, setViewport] = useState("desktop")
     const [stageTheme, setStageTheme] = useState(theme || "light")
+
+    useEffect(() => {
+        if typeof window !== "undefined" && window.innerWidth <= 768 {
+            setViewport("mobile")
+        }
+    }, [])
 
     // Live interactive state per component story
     const [megaOpen, setMegaOpen] = useState(true)
@@ -927,7 +933,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
 
             <section id="sb-props">
                 <h2 className="sb-panel-heading">Props & API Contract</h2>
-                <div style={{ overflowX: "auto" }}>
+                <div className="wu-table-scroll">
                     <table className="docs-table">
                         <thead>
                             <tr>
