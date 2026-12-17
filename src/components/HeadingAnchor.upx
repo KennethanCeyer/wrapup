@@ -1,0 +1,89 @@
+// Shareable section heading with clickable # anchor link, smooth offset scroll, and URL copy feedback.
+import { useEffect, useRef, useState } from 'react'
+import { scrollToElementById } from '../utils/router.upx'
+
+export func slugifyHeading(text) {
+    const raw = String(text || "").trim().toLowerCase()
+    const cleaned = raw
+        .replace(new RegExp("[^a-z0-9\\s._-]", "g"), "")
+        .replace(new RegExp("[\\s_]+", "g"), "-")
+        .replace(new RegExp("-+", "g"), "-")
+        .replace(new RegExp("^-|-$", "g"), "")
+    return cleaned || "section"
+}
+
+export func HeadingAnchor({
+    id,
+    as,
+    className,
+    children,
+    title,
+    copyOnClick,
+    offsetPx
+}) {
+    const [copied, setCopied] = useState(false)
+    const timerRef = useRef(null)
+
+    useEffect(() => {
+        return () => {
+            if timerRef.current != null {
+                clearTimeout(timerRef.current)
+            }
+        }
+    }, [])
+
+    const fallbackText = typeof children === "string" || typeof children === "number" ? String(children) : ""
+    const resolvedId = id || slugifyHeading(title || fallbackText)
+    const labelText = title || fallbackText || resolvedId
+    const shouldCopy = copyOnClick !== false
+    const offset = typeof offsetPx === "number" ? offsetPx : 88
+
+    const handleClick = (e) => {
+        if e && e.preventDefault { e.preventDefault() }
+        if typeof window !== "undefined" {
+            const nextHash = "#" + resolvedId
+            if window.history && window.history.pushState {
+                window.history.pushState(null, "", nextHash)
+            }
+            scrollToElementById(resolvedId, offset)
+            if shouldCopy && typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText {
+                const fullUrl = window.location.origin + window.location.pathname + nextHash
+                try {
+                    navigator.clipboard.writeText(fullUrl)
+                    setCopied(true)
+                    if timerRef.current != null { clearTimeout(timerRef.current) }
+                    timerRef.current = setTimeout(() => {
+                        setCopied(false)
+                        timerRef.current = null
+                    }, 1400)
+                } catch {}
+            }
+        }
+    }
+
+    const headingCls = className ? ("wu-heading-anchor " + className) : "wu-heading-anchor"
+    const linkCls = copied ? "wu-heading-anchor-link is-copied" : "wu-heading-anchor-link"
+
+    const inner = <a
+        href={"#" + resolvedId}
+        className={linkCls}
+        aria-label={"Link to " + labelText}
+        title={copied ? "Section link copied" : "Copy link to section"}
+        onClick={handleClick}
+    >
+        <span className="wu-heading-anchor-text">{children}</span>
+        <span className="wu-heading-anchor-hash" aria-hidden="true">{copied ? "✓" : "#"}</span>
+    </a>
+
+    const level = as || "h2"
+    if level === "h1" {
+        return <h1 id={resolvedId} className={headingCls}>{inner}</h1>
+    }
+    if level === "h3" {
+        return <h3 id={resolvedId} className={headingCls}>{inner}</h3>
+    }
+    if level === "h4" {
+        return <h4 id={resolvedId} className={headingCls}>{inner}</h4>
+    }
+    return <h2 id={resolvedId} className={headingCls}>{inner}</h2>
+}

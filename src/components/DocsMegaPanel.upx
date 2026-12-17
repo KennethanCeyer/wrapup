@@ -66,6 +66,8 @@ export func DocsMegaPanel({
         innerCls = "docs-mega-inner cols-1"
     } else if columns.length === 2 {
         innerCls = "docs-mega-inner cols-2"
+    } else if columns.length >= 4 {
+        innerCls = columns[0].wide ? "docs-mega-inner cols-4-wide" : "docs-mega-inner cols-4"
     } else if !columns[0].wide {
         innerCls = "docs-mega-inner cols-3-even"
     }

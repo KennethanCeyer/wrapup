@@ -1,0 +1,137 @@
+// Canonical up ecosystem registry and grouping helpers for SiteFooter.
+
+export const UP_ECOSYSTEM_SITES = [
+    { id: "up", label: "up", href: "https://uplang.dev", icon: "ri-code-s-slash-line" },
+    { id: "upx", label: "upx", href: "https://upx.uplang.dev", icon: "ri-cpu-line" },
+    { id: "uptrans", label: "uptrans", href: "https://uptrans.uplang.dev", icon: "ri-shuffle-line" },
+    { id: "upkg", label: "upkg", href: "https://upkg.uplang.dev", icon: "ri-box-3-line" },
+    { id: "uplift", label: "uplift", href: "https://uplift.uplang.dev", icon: "ri-server-line" },
+    { id: "upkit", label: "upkit", href: "https://upkit.uplang.dev", icon: "ri-layout-masonry-line" },
+    { id: "upstudio", label: "upstudio", href: "https://upstudio.uplang.dev", icon: "ri-code-box-line" },
+    { id: "upterm", label: "upterm", href: "https://upterm.uplang.dev", icon: "ri-terminal-box-line" },
+    { id: "upnote", label: "upnote", href: "https://note.uplang.dev", icon: "ri-book-open-line" },
+    { id: "uplight", label: "uplight", href: "https://uplight.uplang.dev", icon: "ri-palette-line" },
+    { id: "wrapup", label: "wrapup", href: "https://wrapup.uplang.dev", icon: "ri-window-line" },
+    { id: "upped", label: "upped", href: "https://upped.uplang.dev", icon: "ri-brain-line" },
+    { id: "upcom", label: "upcom", href: "https://upcom.uplang.dev", icon: "ri-links-line" },
+    { id: "termrec", label: "termrec", href: "https://termrec.uplang.dev", icon: "ri-record-circle-line" },
+    { id: "coffee-bun", label: "coffee-bun", href: "https://coffee-bun.uplang.dev", icon: "ri-cup-line" },
+    { id: "milo", label: "milo", href: "https://milo.uplang.dev", icon: "ri-robot-2-line" },
+    { id: "up.num", label: "up.num", href: "https://num.uplang.dev", icon: "ri-grid-line" },
+    { id: "up.data", label: "up.data", href: "https://data.uplang.dev", icon: "ri-table-line" },
+    { id: "up.plot", label: "up.plot", href: "https://plot.uplang.dev", icon: "ri-line-chart-line" },
+    { id: "up.ml", label: "up.ml", href: "https://ml.uplang.dev", icon: "ri-sparkling-line" },
+    { id: "up.image", label: "up.image", href: "https://image.uplang.dev", icon: "ri-image-line" },
+    { id: "up.audio", label: "up.audio", href: "https://audio.uplang.dev", icon: "ri-equalizer-line" },
+    { id: "up.graphics", label: "up.graphics", href: "https://github.com/KennethanCeyer/up.graphics", icon: "ri-shape-line" },
+    { id: "up.game", label: "up.game", href: "https://github.com/KennethanCeyer/up.game", icon: "ri-gamepad-line" }
+]
+
+func findCanonicalSite(label) {
+    const key = String(label || "").toLowerCase()
+    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i = i + 1) {
+        if UP_ECOSYSTEM_SITES[i].label.toLowerCase() === key {
+            return UP_ECOSYSTEM_SITES[i]
+        }
+    }
+    return null
+}
+
+export func getEcosystemSites(currentLabel) {
+    const cur = String(currentLabel || "").toLowerCase()
+    return UP_ECOSYSTEM_SITES.map((s) => ({
+        id: s.id,
+        label: s.label,
+        href: s.href,
+        icon: s.icon,
+        current: cur !== "" && s.label.toLowerCase() === cur
+    }))
+}
+
+export func resolveEcosystemSites(sites, currentLabel) {
+    const cur = String(currentLabel || "").toLowerCase()
+    const input = Array.isArray(sites) ? sites : []
+
+    if input.length === 0 {
+        if cur !== "" {
+            return getEcosystemSites(cur)
+        }
+        return []
+    }
+
+    let isUpEcosystem = false
+    const inputMap = {}
+    for (let i = 0; i < input.length; i = i + 1) {
+        const item = input[i]
+        if !item || !item.label { continue }
+        const key = String(item.label).toLowerCase()
+        inputMap[key] = item
+        if key === "up" || key === "wrapup" || key.startsWith("up.") {
+            isUpEcosystem = true
+        }
+    }
+
+    if !isUpEcosystem {
+        return input.map((item) => {
+            const canon = findCanonicalSite(item.label)
+            const key = String(item.label || "").toLowerCase()
+            return {
+                id: item.id || (canon ? canon.id : key),
+                label: item.label,
+                href: item.href,
+                icon: item.icon || (canon ? canon.icon : "ri-global-line"),
+                current: Boolean(item.current) || (cur !== "" && key === cur)
+            }
+        })
+    }
+
+    const merged = []
+    const seen = {}
+    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i = i + 1) {
+        const canon = UP_ECOSYSTEM_SITES[i]
+        const key = canon.label.toLowerCase()
+        const custom = inputMap[key]
+        seen[key] = true
+        merged.push({
+            id: canon.id,
+            label: canon.label,
+            href: (custom && custom.href) ? custom.href : canon.href,
+            icon: (custom && custom.icon) ? custom.icon : canon.icon,
+            current: Boolean(custom && custom.current) || (cur !== "" && key === cur)
+        })
+    }
+
+    for (let i = 0; i < input.length; i = i + 1) {
+        const item = input[i]
+        if !item || !item.label { continue }
+        const key = String(item.label).toLowerCase()
+        if !seen[key] {
+            seen[key] = true
+            merged.push({
+                id: item.id || key,
+                label: item.label,
+                href: item.href,
+                icon: item.icon || "ri-global-line",
+                current: Boolean(item.current) || (cur !== "" && key === cur)
+            })
+        }
+    }
+
+    return merged
+}
+
+export func splitEcosystemSites(sites) {
+    const list = Array.isArray(sites) ? sites : []
+    const core = []
+    const upPackages = []
+    for (let i = 0; i < list.length; i = i + 1) {
+        const item = list[i]
+        if !item || !item.label { continue }
+        if String(item.label).toLowerCase().startsWith("up.") {
+            upPackages.push(item)
+        } else {
+            core.push(item)
+        }
+    }
+    return { core: core, upPackages: upPackages }
+}

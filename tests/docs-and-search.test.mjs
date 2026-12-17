@@ -14,11 +14,18 @@ import {
 
 import {
   DocsLayout,
+  HeadingAnchor,
+  slugifyHeading,
   SearchModal,
   SearchInput,
   HeaderSearch,
   TableOfContents,
   buildDocsSearchIndex,
+  scrollToCurrentHash,
+  UP_ECOSYSTEM_SITES,
+  getEcosystemSites,
+  resolveEcosystemSites,
+  splitEcosystemSites,
 } from "../dist/index.js";
 
 const DOCS = [
@@ -107,12 +114,16 @@ test("DocsLayout renders 3-column shell, mobile drawer, filter search, scroll-sp
   assert.equal(visibleBtns[0].textContent, "Design Tokens");
   await fireInput(searchInput, "");
 
-  // Trigger scroll-spy
+  // Trigger scroll-spy and TOC click
   const h2Verify = view.container.querySelector("#verify");
+  assert.ok(h2Verify.querySelector("a.wu-heading-anchor-link[href='#verify']"));
+  assert.ok(h2Verify.querySelector(".wu-heading-anchor-hash").textContent === "#");
   h2Verify.getBoundingClientRect = () => ({ top: 80 });
   await fireEvent(window, "scroll");
   const activeToc = view.container.querySelector(".docs-toc-link.is-active");
   assert.equal(activeToc.textContent, "Verify Build");
+  await fireClick(view.container.querySelector('.docs-toc-link[href="#install"]'));
+  assert.equal(view.container.querySelector(".docs-toc-link.is-active").textContent, "Install Package");
 
   // Pager next button & CodeBlock playground action
   await fireClick(view.container.querySelector(".docs-pager-btn"));
@@ -310,4 +321,80 @@ test("TableOfContents calculates proportional layout, tracks scroll progress, co
   await vZeroSpan.unmount();
 
   teardownDom();
+});
+
+test("HeadingAnchor renders h1-h4 with # links, copies section URL, and scrolls on hash mount", async () => {
+  setupDom();
+  let copiedUrl = "";
+  let scrolledTop = null;
+  window.scrollTo = (opts) => { scrolledTop = opts.top; };
+  Object.defineProperty(window.navigator, "clipboard", {
+    value: { writeText: (t) => { copiedUrl = t; return Promise.resolve(); } },
+    configurable: true,
+  });
+
+  assert.equal(slugifyHeading("Static Files & SPA Serving!"), "static-files-spa-serving");
+  assert.equal(slugifyHeading("   "), "section");
+
+  const v = await mountComponent(React.createElement(
+    "div",
+    null,
+    React.createElement(HeadingAnchor, { as: "h1", id: "top-title", className: "extra" }, "Main Title"),
+    React.createElement(HeadingAnchor, { as: "h2", id: "sec-a" }, "Section A"),
+    React.createElement(HeadingAnchor, { as: "h3" }, "Auto Slug Heading"),
+    React.createElement(HeadingAnchor, { as: "h4", id: "sec-d", copyOnClick: false }, "Section D")
+  ));
+
+  assert.ok(v.container.querySelector("h1#top-title.wu-heading-anchor.extra"));
+  assert.ok(v.container.querySelector("h2#sec-a a.wu-heading-anchor-link[href='#sec-a']"));
+  assert.ok(v.container.querySelector("h3#auto-slug-heading"));
+  assert.ok(v.container.querySelector("h4#sec-d"));
+
+  const linkA = v.container.querySelector("h2#sec-a a");
+  await fireClick(linkA);
+  assert.ok(copiedUrl.endsWith("#sec-a"));
+  assert.equal(v.container.querySelector("h2#sec-a .wu-heading-anchor-hash").textContent, "✓");
+  assert.equal(typeof scrolledTop, "number");
+
+  // Click again to reset existing timer, then click copyOnClick=false
+  await fireClick(linkA);
+  await fireClick(v.container.querySelector("h4#sec-d a"));
+
+  // scrollToCurrentHash with valid hash and empty hash
+  window.history.pushState(null, "", "#sec-a");
+  assert.equal(scrollToCurrentHash(88), true);
+  window.history.pushState(null, "", "/docs");
+  assert.equal(scrollToCurrentHash(88), false);
+
+  // DocsLayout auto-activates hash section on mount
+  window.history.pushState(null, "", "/docs/start#verify");
+  const dView = await mountComponent(React.createElement(DocsLayout, {
+    chapters: DOCS,
+    activeSlug: "start",
+  }));
+  assert.equal(dView.container.querySelector(".docs-toc-link.is-active").textContent, "Verify Build");
+  await waitMs(60);
+  await dView.unmount();
+
+  await v.unmount();
+  teardownDom();
+});
+
+test("ecosystem helpers return full canonical catalog and split core vs up.* packages", () => {
+  assert.ok(UP_ECOSYSTEM_SITES.length >= 24);
+  const all = getEcosystemSites("up.plot");
+  assert.equal(all.filter((s) => s.current).length, 1);
+  assert.equal(all.find((s) => s.current).label, "up.plot");
+
+  const split = splitEcosystemSites(all);
+  assert.ok(split.core.some((s) => s.label === "upstudio"));
+  assert.ok(split.core.some((s) => s.label === "uplight"));
+  assert.ok(split.core.some((s) => s.label === "upnote"));
+  assert.ok(split.upPackages.every((s) => s.label.startsWith("up.")));
+  assert.ok(split.upPackages.some((s) => s.label === "up.game"));
+  assert.ok(split.upPackages.some((s) => s.label === "up.graphics"));
+
+  assert.deepEqual(resolveEcosystemSites([], ""), []);
+  assert.equal(resolveEcosystemSites([], "up").length, UP_ECOSYSTEM_SITES.length);
+  assert.deepEqual(splitEcosystemSites(null), { core: [], upPackages: [] });
 });

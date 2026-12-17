@@ -82,7 +82,7 @@ export const WRAPUP_DOC_CHAPTERS = [
     {
         slug: "design-tokens",
         group: "Core Architecture",
-        title: "Design Tokens & Flat Monochrome System",
+        title: "Design Tokens",
         subtitle: "Light (#ffffff) and Dark (#000000) semantic variables",
         description: "Understand the strict flat monochrome token ramp, typography stack, 4px spatial rhythm, compatibility aliases, and prohibited patterns enforced across every wrapup component.",
         sections: [
@@ -205,11 +205,11 @@ export const WRAPUP_DOC_CHAPTERS = [
         ]
     },
     {
-        slug: "navigation-shell",
+        slug: "site-header",
         group: "Navigation & Docs",
-        title: "Navigation, Shell & Attribution",
-        subtitle: "SiteHeader, SiteFooter, PoweredByWrapup, Tabs, Switchers, ScrollToTop",
-        description: "Complete usage guide for the top-level chrome components that frame every application, including theme and locale controls, keyboard-accessible tabs, and required attribution.",
+        title: "SiteHeader",
+        subtitle: "Sticky navigation bar, DocsMegaPanel trigger, and mobile drawer",
+        description: "Configure the sticky 64px top bar with brand slot, primary navigation links, canonical DocsMegaPanel integration, search shortcut, theme/locale controls, and mobile drawer.",
         sections: [
             {
                 id: "site-header",
@@ -222,14 +222,6 @@ export const WRAPUP_DOC_CHAPTERS = [
                 ]
             },
             {
-                id: "site-footer",
-                heading: "SiteFooter and PoweredByWrapup",
-                body: "SiteFooter adapts cleanly to both multi-site documentation ecosystems and personal portfolios. It renders brand/license text, navigation links, social icon links, an optional Ecosystem directory row, and the mandatory Powered by @wrapup attribution in the bottom meta bar.",
-                codeTitle: "Footer with ecosystem links and attribution badge",
-                codeLang: "upx",
-                code: "<SiteFooter\n    brandName=\"wrapup\"\n    metaText=\"Apache-2.0. Built in .upx with uptrans.\"\n    links={[\n        { label: \"Storyboard\", href: \"/storyboard\" },\n        { label: \"Docs\", href: \"/docs\" },\n        { label: \"Attribution\", href: \"/attribution\" }\n    ]}\n    ecosystemSites={ECOSYSTEM_SITES}\n    attributionVariant=\"badge\"\n    showAttributionArrow={true}\n    navigate={navigate}\n/>"
-            },
-            {
                 id: "tabs-switchers",
                 heading: "Tabs, ThemeSwitcher, LanguageSwitcher, and ScrollToTop",
                 body: "Tabs implements a flat bottom-underline tab strip with full WAI-ARIA tablist semantics and ArrowRight, ArrowLeft, Home, and End keyboard navigation. ThemeSwitcher toggles Light and Dark icons cleanly. LanguageSwitcher accepts either string codes (`[\"en\", \"ko\"]`) or `{ code, label }` objects and dismisses on outside click or Escape. ScrollToTop mounts lazily only after `window.scrollY` passes its threshold (default 360px).",
@@ -240,22 +232,62 @@ export const WRAPUP_DOC_CHAPTERS = [
         ]
     },
     {
-        slug: "documentation-system",
+        slug: "site-footer",
         group: "Navigation & Docs",
-        title: "Documentation & Search Components",
-        subtitle: "DocsLayout, SearchModal, SearchInput, HeaderSearch, TableOfContents",
-        description: "Build fast, searchable technical documentation and long-form editorial articles with unified sidebar filtering, weighted Cmd+K search, and proportional reading-progress tables of contents.",
+        title: "SiteFooter & Ecosystem",
+        subtitle: "Icon-grid ecosystem directory, stacked up.* fan-out, and attribution",
+        description: "Render unified footers with compact icon-tile ecosystem grids, hover-expanding stacked up.* package decks, and mandatory Powered by @wrapup attribution.",
+        sections: [
+            {
+                id: "site-footer",
+                heading: "SiteFooter and PoweredByWrapup",
+                body: "SiteFooter renders brand/license text, navigation links, social icon links, a compact icon-tile Ecosystem grid with an overlapping stacked `up.*` family group that fans out on hover or tap, and the mandatory Powered by @wrapup attribution in the bottom meta bar.",
+                codeTitle: "Footer with canonical ecosystemCurrent and attribution badge",
+                codeLang: "upx",
+                code: "<SiteFooter\n    brandName=\"wrapup\"\n    metaText=\"Apache-2.0. Built in .upx with uptrans.\"\n    links={[\n        { label: \"Storyboard\", href: \"/storyboard\" },\n        { label: \"Docs\", href: \"/docs\" },\n        { label: \"Attribution\", href: \"/attribution\" }\n    ]}\n    ecosystemCurrent=\"wrapup\"\n    attributionVariant=\"badge\"\n    showAttributionArrow={true}\n    navigate={navigate}\n/>"
+            }
+        ]
+    },
+    {
+        slug: "docs-layout",
+        group: "Navigation & Docs",
+        title: "DocsLayout & Heading Anchors",
+        subtitle: "3-column docs shell, shareable # heading links, and scroll-spy ToC",
+        description: "Build technical documentation with filterable sidebars, clickable # section anchors for direct URL sharing, and scroll-tracking On This Page outlines.",
         sections: [
             {
                 id: "docs-layout",
                 heading: "DocsLayout 3-Column Shell",
-                body: "DocsLayout renders a sticky filterable left chapter sidebar (240px), a fluid reading column, and a sticky right-hand On This Page outline (200px) with automatic scroll-spy highlighting. On screens narrower than 768px, the left sidebar collapses into an accessible collapsible top bar (.docs-mobile-bar) so readers never scroll past dozens of links before reaching the heading.",
+                body: "DocsLayout renders a sticky filterable left chapter sidebar (240px), a fluid reading column where every section heading includes a clickable `#` anchor link (`HeadingAnchor`), and a sticky right-hand On This Page outline (200px) with automatic scroll-spy highlighting. On screens narrower than 768px, the left sidebar collapses into an accessible collapsible top bar (.docs-mobile-bar) so readers never scroll past dozens of links before reaching the heading.",
                 bullets: [
-                    "Supports structured chapter sections: `callout`, `body`, `paragraphs`, `steps`, `bullets`, `widget`, `demo` (Light/Dark image pair), `code` (with optional `onExecuteCode` and `onOpenPlayground`), `note`, and `table`.",
-                    "Automatically computes Previous and Next chapter pager links from the chapter array order.",
-                    "Accepts `renderWidget(widgetName, section)` so specialized portals can embed interactive previews directly inside documentation chapters."
+                    "Every `h2` section heading automatically gets a `#` anchor link that updates the URL hash, scrolls with sticky header offset, and copies the shareable section URL.",
+                    "Opening any URL with `#section-id` automatically scrolls to and highlights that section in the right-hand On This Page outline.",
+                    "Supports structured chapter sections: `callout`, `body`, `paragraphs`, `steps`, `bullets`, `widget`, `demo`, `code`, `note`, and `table`.",
+                    "Automatically computes Previous and Next chapter pager links from the chapter array order."
                 ]
             },
+            {
+                id: "heading-anchor",
+                heading: "HeadingAnchor for Reference & Custom Pages",
+                body: "Use `HeadingAnchor` on API Reference pages and custom guides so every module and symbol heading carries a consistent `#` anchor link.",
+                codeTitle: "Shareable section & symbol heading anchor",
+                codeLang: "upx",
+                code: "import { HeadingAnchor } from 'wrapup'\n\n<HeadingAnchor id=\"site-header\" as=\"h2\">SiteHeader</HeadingAnchor>"
+            },
+            {
+                id: "table-of-contents",
+                heading: "Proportional TableOfContents",
+                body: "TableOfContents computes proportional vertical positions for H2 and H3 headings, tracks scroll progress with a hairline vertical indicator bar, collapses H3 entries automatically when total headings exceed 12, and smooth-scrolls with header offset compensation."
+            }
+        ]
+    },
+    {
+        slug: "search-modal",
+        group: "Navigation & Docs",
+        title: "Search & Indexing",
+        subtitle: "SearchModal, buildDocsSearchIndex, SearchInput, HeaderSearch",
+        description: "Deliver instant client-side Cmd/Ctrl+K search across pages, documentation chapters, deep section headings, tables, steps, and code presets.",
+        sections: [
             {
                 id: "search-modal",
                 heading: "SearchModal and Weighted Indexing",
@@ -265,16 +297,16 @@ export const WRAPUP_DOC_CHAPTERS = [
                 code: "import { SearchModal, buildDocsSearchIndex } from 'wrapup'\n\nconst searchItems = buildDocsSearchIndex({\n    pages: [{ id: \"sb\", title: \"Storyboard\", excerpt: \"Interactive preview\", path: \"/storyboard\" }],\n    chapters: DOC_CHAPTERS\n})\n\n<SearchModal\n    open={searchOpen}\n    onClose={() => setSearchOpen(false)}\n    items={searchItems}\n    navigate={navigate}\n/>"
             },
             {
-                id: "toc-and-inputs",
-                heading: "TableOfContents, SearchInput, and HeaderSearch",
-                body: "TableOfContents computes proportional vertical positions for H2 and H3 headings, tracks scroll progress with a hairline vertical indicator bar, collapses H3 entries automatically when total headings exceed 12, and smooth-scrolls with header offset compensation. SearchInput provides an inline filter field with a clear button, while HeaderSearch expands smoothly inside a navigation bar on click and collapses on empty blur."
+                id: "search-inputs",
+                heading: "SearchInput and HeaderSearch",
+                body: "SearchInput provides an inline filter field with a clear button, while HeaderSearch expands smoothly inside a navigation bar on click and collapses on empty blur."
             }
         ]
     },
     {
         slug: "content-components",
         group: "Components & Media",
-        title: "Content, Code & Editorial Primitives",
+        title: "Editorial & Code Primitives",
         subtitle: "Accordion, CodeBlock, CopyButton, Callout, Checklist, MarkdownRenderer",
         description: "Reusable editorial primitives engineered for technical documentation, project write-ups, blog posts, and interactive tutorials.",
         sections: [
@@ -456,9 +488,15 @@ export const WRAPUP_DOC_CHAPTERS = [
     }
 ]
 
+const WRAPUP_DOC_ALIASES = {
+    "navigation-shell": "site-header",
+    "documentation-system": "docs-layout"
+}
+
 export func findWrapupDocChapter(slug) {
+    const resolved = WRAPUP_DOC_ALIASES[slug] || slug
     for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
-        if WRAPUP_DOC_CHAPTERS[i].slug === slug {
+        if WRAPUP_DOC_CHAPTERS[i].slug === resolved {
             return WRAPUP_DOC_CHAPTERS[i]
         }
     }

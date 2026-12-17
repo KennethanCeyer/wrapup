@@ -222,7 +222,7 @@ export func App({ initialPath }) {
                 { label: "Sponsor", href: "https://github.com/sponsors/KennethanCeyer", external: true },
                 { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
             ]}
-            ecosystemSites={ECOSYSTEM_SITES}
+            ecosystemCurrent="wrapup"
             navigate={navigate}
         />
         <ScrollToTop />

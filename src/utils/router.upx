@@ -52,3 +52,14 @@ export func scrollToElementById(id, offsetPx) {
     }
     return true
 }
+
+export func scrollToCurrentHash(offsetPx) {
+    if typeof window === "undefined" || !window.location || !window.location.hash { return false }
+    const raw = window.location.hash.slice(1)
+    if !raw { return false }
+    let decoded = raw
+    try {
+        decoded = decodeURIComponent(raw)
+    } catch {}
+    return scrollToElementById(decoded, offsetPx)
+}

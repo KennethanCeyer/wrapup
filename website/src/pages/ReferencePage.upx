@@ -1,10 +1,14 @@
-import { useState } from 'react'
-import { SearchInput, CodeBlock } from 'wrapup'
+import { useEffect, useState } from 'react'
+import { SearchInput, CodeBlock, HeadingAnchor, scrollToCurrentHash } from 'wrapup'
 import { STORYBOARD_GROUPS, STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
 export func ReferencePage({ navigate }) {
     const [query, setQuery] = useState("")
     const q = query.trim().toLowerCase()
+
+    useEffect(() => {
+        setTimeout(() => { scrollToCurrentHash(88) }, 40)
+    }, [])
 
     const filtered = STORYBOARD_ITEMS.filter((item) => {
         if q === "" { return true }
@@ -36,11 +40,13 @@ export func ReferencePage({ navigate }) {
             if items.length === 0 { return null }
             return <section key={grp} style={{ marginBottom: "48px" }}>
                 <p className="section-eyebrow">{grp}</p>
-                {items.map((item) => <div key={item.id} id={item.id} style={{ padding: "24px 0", borderTop: "1px solid var(--border-subtle)" }}>
+                {items.map((item) => <div key={item.id} style={{ padding: "24px 0", borderTop: "1px solid var(--border-subtle)" }}>
                     <div className="sb-header-row" style={{ marginBottom: "10px" }}>
                         <div>
-                            <h2 style={{ margin: "0 0 4px 0", fontFamily: "var(--font-mono)", fontSize: "20px" }}>{item.name}</h2>
-                            <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)" }}>{item.summary}</p>
+                            <HeadingAnchor id={item.id} as="h2" title={item.name} className="wu-ref-heading">
+                                <span style={{ fontFamily: "var(--font-mono)", fontSize: "20px" }}>{item.name}</span>
+                            </HeadingAnchor>
+                            <p style={{ margin: "4px 0 0 0", fontSize: "14px", color: "var(--text-secondary)" }}>{item.summary}</p>
                         </div>
                         <button type="button" className="sb-ctrl-btn" onClick={() => navigate("/storyboard/" + item.id)}>
                             <i className="ri-play-circle-line" aria-hidden="true" />

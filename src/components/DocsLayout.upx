@@ -1,8 +1,10 @@
-// Unified 3-column DocsLayout with filterable sidebar, mobile chapter drawer, scroll-spy ToC, and pager.
+// Unified 3-column DocsLayout with filterable sidebar, mobile chapter drawer, scroll-spy ToC, shareable heading anchors, and pager.
 import { useEffect, useState } from 'react'
 import { CodeBlock } from './CodeBlock.upx'
 import { Callout } from './Callout.upx'
+import { HeadingAnchor } from './HeadingAnchor.upx'
 import { renderInline } from '../utils/inlineMarkdown.upx'
+import { scrollToCurrentHash, scrollToElementById } from '../utils/router.upx'
 
 export func DocsLayout({
     chapters,
@@ -39,8 +41,22 @@ export func DocsLayout({
     const [activeSectionId, setActiveSectionId] = useState(firstSectionId)
 
     useEffect(() => {
-        setActiveSectionId(firstSectionId)
-        if typeof window === "undefined" || !chapter || !chapter.sections || chapter.sections.length === 0 { return }
+        if typeof window === "undefined" || !chapter || !chapter.sections || chapter.sections.length === 0 {
+            setActiveSectionId(firstSectionId)
+            return
+        }
+        let initialActive = firstSectionId
+        const hashId = window.location && window.location.hash ? window.location.hash.slice(1) : ""
+        if hashId {
+            for (let i = 0; i < chapter.sections.length; i = i + 1) {
+                if chapter.sections[i].id === hashId {
+                    initialActive = hashId
+                    break
+                }
+            }
+            setTimeout(() => { scrollToCurrentHash(88) }, 40)
+        }
+        setActiveSectionId(initialActive)
         const onScroll = () => {
             let current = chapter.sections[0].id
             for (let i = 0; i < chapter.sections.length; i = i + 1) {
@@ -166,7 +182,7 @@ export func DocsLayout({
             {chapter.description && <p className="docs-lead">{renderInline(chapter.description, navigate)}</p>}
 
             {sections.map((sec) => <section key={sec.id} className="docs-section">
-                <h2 id={sec.id}>{sec.heading}</h2>
+                <HeadingAnchor id={sec.id} as="h2" title={sec.heading}>{sec.heading}</HeadingAnchor>
 
                 {sec.callout && <Callout
                     tone={sec.callout.tone || "info"}
@@ -269,6 +285,16 @@ export func DocsLayout({
                 key={sec.id}
                 href={"#" + sec.id}
                 className={activeSectionId === sec.id ? "docs-toc-link is-active" : "docs-toc-link"}
+                onClick={(e) => {
+                    e.preventDefault()
+                    setActiveSectionId(sec.id)
+                    if typeof window !== "undefined" {
+                        if window.history && window.history.pushState {
+                            window.history.pushState(null, "", "#" + sec.id)
+                        }
+                        scrollToElementById(sec.id, 88)
+                    }
+                }}
             >{sec.heading}</a>)}
             {resolvedEditUrl && <a href={resolvedEditUrl} className="docs-toc-edit" target="_blank" rel="noopener noreferrer">
                 <i className="ri-edit-line" aria-hidden="true" />

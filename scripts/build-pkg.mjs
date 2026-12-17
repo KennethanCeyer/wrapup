@@ -105,6 +105,8 @@ export declare function DocsMegaPanel(props: Record<string, any>): ReactNode;
 export declare function SiteHeader(props: Record<string, any>): ReactNode;
 export declare function SiteFooter(props: Record<string, any>): ReactNode;
 export declare function DocsLayout(props: Record<string, any>): ReactNode;
+export declare function HeadingAnchor(props: Record<string, any>): ReactNode;
+export declare function slugifyHeading(text?: string): string;
 export declare function PoweredByWrapup(props: Record<string, any>): ReactNode;
 export declare function AttributionGallery(props: Record<string, any>): ReactNode;
 export declare function Accordion(props: Record<string, any>): ReactNode;
@@ -174,6 +176,18 @@ export declare function normalizePath(p?: string): string;
 export declare function parseRouteHash(pathWithHash?: string, explicitHash?: string): string;
 export declare function isRouteActive(currentRoute: string, targetPath: string, options?: { matchPrefix?: boolean; aliases?: string[] }): boolean;
 export declare function scrollToElementById(id: string, offsetPx?: number): boolean;
+export declare function scrollToCurrentHash(offsetPx?: number): boolean;
+export interface EcosystemSite {
+  id?: string;
+  label: string;
+  href: string;
+  icon?: string;
+  current?: boolean;
+}
+export declare const UP_ECOSYSTEM_SITES: EcosystemSite[];
+export declare function getEcosystemSites(currentLabel?: string): EcosystemSite[];
+export declare function resolveEcosystemSites(sites?: EcosystemSite[], currentLabel?: string): EcosystemSite[];
+export declare function splitEcosystemSites(sites?: EcosystemSite[]): { core: EcosystemSite[]; upPackages: EcosystemSite[] };
 export declare const DEFAULT_THEME_STORAGE_KEY: string;
 export declare function resolveInitialTheme(storageKey?: string): "light" | "dark";
 export declare function applyTheme(theme: string, storageKey?: string): "light" | "dark";

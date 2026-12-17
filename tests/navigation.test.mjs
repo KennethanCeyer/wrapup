@@ -82,6 +82,26 @@ test("DocsMegaPanel renders 1, 2, 3-even, and 3-wide columns and handles selecti
   const v3 = await mountComponent(React.createElement(DocsMegaPanel, { open: true, columns: cols3Even }));
   assert.ok(v3.container.querySelector(".docs-mega-inner.cols-3-even"));
   await v3.unmount();
+
+  const cols4 = [
+    { heading: "G1", wide: false, items: [{ title: "1", href: "/1" }] },
+    { heading: "G2", wide: false, items: [{ title: "2", href: "/2" }] },
+    { heading: "G3", wide: false, items: [{ title: "3", href: "/3" }] },
+    { heading: "G4", wide: false, items: [{ title: "4", href: "/4" }] },
+  ];
+  const v4 = await mountComponent(React.createElement(DocsMegaPanel, { open: true, columns: cols4 }));
+  assert.ok(v4.container.querySelector(".docs-mega-inner.cols-4"));
+  await v4.unmount();
+
+  const cols4Wide = [
+    { heading: "G1", wide: true, items: [{ title: "1", href: "/1" }] },
+    { heading: "G2", wide: false, items: [{ title: "2", href: "/2" }] },
+    { heading: "G3", wide: false, items: [{ title: "3", href: "/3" }] },
+    { heading: "G4", wide: false, items: [{ title: "4", href: "/4" }] },
+  ];
+  const v4w = await mountComponent(React.createElement(DocsMegaPanel, { open: true, columns: cols4Wide }));
+  assert.ok(v4w.container.querySelector(".docs-mega-inner.cols-4-wide"));
+  await v4w.unmount();
   teardownDom();
 });
 
@@ -217,7 +237,7 @@ test("PoweredByWrapup renders all variants and AttributionGallery switches tabs"
   teardownDom();
 });
 
-test("SiteFooter renders links, socials, ecosystem bar, copyright, and Powered by @wrapup", async () => {
+test("SiteFooter renders links, socials, icon-grid ecosystem bar with stacked up.* fan-out group, copyright, and Powered by @wrapup", async () => {
   setupDom();
   let nav = "";
   const view = await mountComponent(React.createElement(SiteFooter, {
@@ -232,6 +252,7 @@ test("SiteFooter renders links, socials, ecosystem bar, copyright, and Powered b
     ecosystemSites: [
       { label: "up", href: "https://uplang.dev" },
       { label: "wrapup", href: "https://wrapup.uplang.dev", current: true },
+      { label: "custom-tool", href: "https://example.com/custom" },
     ],
     navigate: (p) => { nav = p; },
     className: "extra",
@@ -239,11 +260,48 @@ test("SiteFooter renders links, socials, ecosystem bar, copyright, and Powered b
 
   assert.ok(view.container.textContent.includes("Powered by"));
   assert.ok(view.container.textContent.includes("@wrapup"));
+  assert.ok(view.container.querySelector(".wu-footer-eco-grid"));
+  assert.ok(view.container.querySelector(".wu-footer-eco-up-group"));
+  assert.ok(view.container.querySelectorAll(".wu-footer-eco-up-tile").length >= 8);
+  assert.ok(view.container.textContent.includes("upstudio"));
+  assert.ok(view.container.textContent.includes("uplight"));
+  assert.ok(view.container.textContent.includes("up.game"));
+  assert.ok(view.container.textContent.includes("custom-tool"));
+
+  // Toggle stacked up.* expansion for touch devices
+  const stackBtn = view.container.querySelector(".wu-footer-eco-stack-badge");
+  await fireClick(stackBtn);
+  assert.ok(view.container.querySelector(".wu-footer-eco-up-group.is-expanded"));
+  await fireClick(stackBtn);
+  assert.equal(view.container.querySelector(".wu-footer-eco-up-group.is-expanded"), null);
+
   await fireClick(view.container.querySelector('.footer-links a[href="/docs"]'));
   assert.equal(nav, "/docs");
-  await fireClick(view.container.querySelector(".footer-eco a.is-current"));
+  await fireClick(view.container.querySelector(".wu-footer-eco a.is-current"));
   assert.equal(nav, "/");
   await view.unmount();
+
+  // Current on an up.* site via ecosystemCurrent
+  const vUp = await mountComponent(React.createElement(SiteFooter, {
+    brandName: "up.ml",
+    ecosystemCurrent: "up.ml",
+    navigate: (p) => { nav = p; },
+  }));
+  const curUpTile = vUp.container.querySelector(".wu-footer-eco-up-tile.is-current");
+  assert.ok(curUpTile);
+  assert.ok(curUpTile.textContent.includes("up.ml"));
+  await fireClick(curUpTile);
+  assert.equal(nav, "/");
+  await vUp.unmount();
+
+  // Non-up custom ecosystem list stays unmerged
+  const vCustom = await mountComponent(React.createElement(SiteFooter, {
+    brandName: "acme",
+    ecosystemSites: [{ label: "acme-cli", href: "https://acme.dev", current: true }],
+  }));
+  assert.equal(vCustom.container.querySelectorAll(".wu-footer-eco-tile").length, 1);
+  assert.equal(vCustom.container.querySelector(".wu-footer-eco-up-group"), null);
+  await vCustom.unmount();
 
   // Minimal copyright-only footer
   const v2 = await mountComponent(React.createElement(SiteFooter, { copyright: "Minimal copy" }));
