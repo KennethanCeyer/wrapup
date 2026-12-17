@@ -97,10 +97,10 @@ describe("App & Mobile UI Utilities (duration & errorFormat)", () => {
     assert.equal(nullErr.summary, DEFAULT_ERROR_MESSAGES.generic);
 
     const localized = formatErrorMessage("network timeout", {
-      messages: { network: "네트워크 오류" },
+      messages: { network: "Custom network failure" },
       maxInlineLength: 40,
     });
-    assert.equal(localized.summary, "네트워크 오류");
+    assert.equal(localized.summary, "Custom network failure");
   });
 });
 

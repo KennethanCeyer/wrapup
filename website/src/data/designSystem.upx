@@ -12,18 +12,18 @@ export const FONT_FAMILIES = [
         sample: "Flat monochrome interfaces built for clarity.",
         sampleSub: "ABCDEFGHIJKLMNOPQRSTUVWXYZ  abcdefghijklmnopqrstuvwxyz  0123456789",
         fontFamilyCss: '"Gilroy", -apple-system, sans-serif',
-        notes: "Scoped strictly via unicode-range so Latin headlines, navigation items, and geometric numbers render in Gilroy without distorting Korean or CJK fallback weight."
+        notes: "Scoped strictly via unicode-range so Latin headlines, navigation items, and geometric numbers render in Gilroy without distorting multilingual fallback weight."
     },
     {
         id: "pretendard",
-        role: "Korean / CJK & Multilingual Prose",
+        role: "Multilingual & Extended Prose Fallback",
         name: "Pretendard Variable",
         token: "--font-sans",
         stack: '"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
         weights: "100–900 Variable (dynamic subset)",
-        script: "Hangul, Hanja & CJK",
-        sample: "영문과 한글이 자연스럽게 조화되는 문서 타이포그래피.",
-        sampleSub: "가나다라마바사 아자차카타파하 · 4px 리듬과 명확한 계층 구조",
+        script: "Extended Latin, Punctuation & Multilingual Fallback",
+        sample: "Balanced editorial typography crafted for technical documentation.",
+        sampleSub: "Crisp rhythm, legible punctuation, and consistent 4px spatial hierarchy.",
         fontFamilyCss: '"Pretendard Variable", "Pretendard", sans-serif',
         notes: "Paired immediately after Gilroy in --font-sans. Dynamic subsetting loads only glyphs present on the page while matching Gilroy's x-height and stroke contrast."
     },
