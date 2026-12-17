@@ -144,6 +144,7 @@ textarea {
 }
 
 .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -156,13 +157,25 @@ textarea {
 }
 
 .nav-link:hover,
-.nav-link.is-active {
+.nav-link.is-open {
   color: var(--text-primary);
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-elevated);
 }
 
 .nav-link.is-active {
+  color: var(--text-primary);
   font-weight: 600;
+}
+
+.nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--text-primary);
 }
 
 .nav-docs-trigger {
@@ -367,16 +380,26 @@ textarea {
   justify-content: space-between;
   min-height: 44px;
   padding: 10px 12px;
+  border-left: 2px solid transparent;
   border-radius: var(--radius-sm);
   font-size: 15px;
   font-weight: 500;
   color: var(--text-secondary);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.mobile-drawer-link.is-active,
 .mobile-drawer-link:hover {
   color: var(--text-primary);
   background-color: var(--bg-subtle);
+}
+
+.mobile-drawer-link.is-active {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+  border-left-color: var(--text-primary);
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+  font-weight: 600;
 }
 
 .mobile-docs-sub {
@@ -391,15 +414,25 @@ textarea {
   align-items: center;
   min-height: 36px;
   padding: 6px 10px;
+  border-left: 2px solid transparent;
   border-radius: var(--radius-sm);
   font-size: 13px;
   color: var(--text-secondary);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.mobile-docs-link.is-active,
 .mobile-docs-link:hover {
   color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.mobile-docs-link.is-active {
+  color: var(--text-primary);
   background-color: var(--bg-elevated);
+  border-left-color: var(--text-primary);
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+  font-weight: 600;
 }
 
 /* ============================================================================

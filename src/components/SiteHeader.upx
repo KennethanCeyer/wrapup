@@ -170,6 +170,9 @@ export func SiteHeader({
                         })
 
                         if isDocsTrigger {
+                            const docsLinkClass = active && docsOpen
+                                ? "nav-link is-active is-open"
+                                : (active ? "nav-link is-active" : (docsOpen ? "nav-link is-open" : "nav-link"))
                             return <div
                                 key={item.href || item.label}
                                 className="nav-docs-trigger"
@@ -180,7 +183,8 @@ export func SiteHeader({
                             >
                                 <a
                                     href={item.href || baseDocs}
-                                    className={active || docsOpen ? "nav-link is-active" : "nav-link"}
+                                    className={docsLinkClass}
+                                    aria-current={active ? "page" : undefined}
                                     aria-expanded={docsOpen}
                                     aria-haspopup="true"
                                     onClick={(e) => go(e, item.href || baseDocs)}
@@ -209,6 +213,7 @@ export func SiteHeader({
                             key={item.href || item.label}
                             href={item.href}
                             className={active ? "nav-link is-active" : "nav-link"}
+                            aria-current={active ? "page" : undefined}
                             onClick={(e) => go(e, item.href)}
                             onMouseEnter={hasDocsMega ? () => setDocsOpen(false) : undefined}
                         >
@@ -282,6 +287,7 @@ export func SiteHeader({
             <a
                 href={brandInfo.href || "/"}
                 className={curRoute === (brandInfo.href || "/") ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
+                aria-current={curRoute === (brandInfo.href || "/") ? "page" : undefined}
                 onClick={(e) => go(e, brandInfo.href || "/")}
             >
                 <span>Home</span>
@@ -308,6 +314,7 @@ export func SiteHeader({
                     <a
                         href={item.href}
                         className={active ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
+                        aria-current={active ? "page" : undefined}
                         onClick={(e) => go(e, item.href)}
                     >
                         <span>{item.label}</span>
@@ -318,6 +325,7 @@ export func SiteHeader({
                             key={ch.slug}
                             href={baseDocs + "/" + ch.slug}
                             className={activeDocSlug === ch.slug ? "mobile-docs-link is-active" : "mobile-docs-link"}
+                            aria-current={activeDocSlug === ch.slug ? "page" : undefined}
                             onClick={(e) => go(e, baseDocs + "/" + ch.slug)}
                         >
                             {ch.title}

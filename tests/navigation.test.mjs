@@ -210,7 +210,56 @@ test("SiteHeader works with logoSrc brand and without Docs mega-panel", async ()
   }));
   assert.ok(view.container.querySelector('img[src="/logo.png"]'));
   assert.equal(view.container.querySelector(".docs-mega-panel"), null);
+  const homeLink = view.container.querySelector('.nav-link[href="/"]');
+  assert.equal(homeLink.getAttribute("aria-current"), "page");
   await view.unmount();
+  teardownDom();
+});
+
+test("SiteHeader separates active route indicator from Docs mega-panel open state", async () => {
+  setupDom();
+  const view = await mountComponent(React.createElement(SiteHeader, {
+    brand: { name: "wrapup", href: "/" },
+    navItems: [
+      { label: "Docs", href: "/docs", isDocs: true },
+      { label: "Storyboard", href: "/storyboard" },
+    ],
+    docsChapters: SAMPLE_CHAPTERS,
+    route: "/storyboard",
+    autoHide: false,
+  }));
+
+  const docsLink = view.container.querySelector('.nav-docs-trigger a[href="/docs"]');
+  const sbLink = view.container.querySelector('.nav-link[href="/storyboard"]');
+  assert.equal(docsLink.className, "nav-link");
+  assert.equal(docsLink.getAttribute("aria-current"), null);
+  assert.equal(sbLink.className, "nav-link is-active");
+  assert.equal(sbLink.getAttribute("aria-current"), "page");
+
+  // Hovering Docs marks it is-open without falsely marking it is-active
+  await fireEvent(view.container.querySelector(".nav-docs-trigger"), "mouseover");
+  assert.equal(docsLink.className, "nav-link is-open");
+  assert.equal(docsLink.getAttribute("aria-current"), null);
+  assert.equal(sbLink.className, "nav-link is-active");
+  await view.unmount();
+
+  // When Docs IS the active route, opening adds is-open alongside is-active
+  const vDocs = await mountComponent(React.createElement(SiteHeader, {
+    brand: { name: "wrapup", href: "/" },
+    navItems: [
+      { label: "Docs", href: "/docs", isDocs: true },
+      { label: "Storyboard", href: "/storyboard" },
+    ],
+    docsChapters: SAMPLE_CHAPTERS,
+    route: "/docs/intro",
+    autoHide: false,
+  }));
+  const activeDocsLink = vDocs.container.querySelector('.nav-docs-trigger a[href="/docs"]');
+  assert.equal(activeDocsLink.className, "nav-link is-active");
+  assert.equal(activeDocsLink.getAttribute("aria-current"), "page");
+  await fireEvent(vDocs.container.querySelector(".nav-docs-trigger"), "mouseover");
+  assert.equal(activeDocsLink.className, "nav-link is-active is-open");
+  await vDocs.unmount();
   teardownDom();
 });
 
