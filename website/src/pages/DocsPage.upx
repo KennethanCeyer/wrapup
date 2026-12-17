@@ -1,5 +1,6 @@
 import { DocsLayout } from 'wrapup'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
+import { DesignSystemWidget } from '../components/DesignSystemWidgets.upx'
 
 export func DocsPage({ slug, navigate, theme }) {
     return <DocsLayout
@@ -9,6 +10,7 @@ export func DocsPage({ slug, navigate, theme }) {
         docsBasePath="/docs"
         navigate={navigate}
         theme={theme}
+        renderWidget={(widgetId) => <DesignSystemWidget widgetId={widgetId} theme={theme} />}
         editUrl="https://github.com/KennethanCeyer/wrapup/edit/main/website/src/data/docs.upx"
         issueUrl="https://github.com/KennethanCeyer/wrapup/issues/new"
         sidebarFooter={<div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)" }}>

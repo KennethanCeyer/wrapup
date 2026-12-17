@@ -11,8 +11,9 @@ import {
 } from 'wrapup'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
 import { STORYBOARD_GROUPS, STORYBOARD_ITEMS } from '../data/storyboard.upx'
+import { FontFamiliesWidget, TypeScaleWidget, ColorPaletteWidget, SyntaxPaletteWidget } from '../components/DesignSystemWidgets.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.3/wrapup-0.2.3.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.8/wrapup-0.2.8.tgz"
 
 const FEATURED_IDS = [
     "site-header",
@@ -200,6 +201,56 @@ export func HomePage({ navigate, theme }) {
                         : <div className="wu-panel-preview-closed">
                             Panel collapsed. Toggle Panel Open above to inspect the full-width DocsMegaPanel layout.
                         </div>}
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section" id="typography">
+            <div className="wu-container">
+                <div className="wu-section-head-row">
+                    <div>
+                        <p className="section-eyebrow">Typography</p>
+                        <h2 className="wu-section-title">Gilroy, Pretendard & Roboto Mono hierarchy.</h2>
+                        <p className="wu-section-lead">
+                            Latin display headings and numerals render in Gilroy via unicode-range scoping, Korean and CJK copy falls through seamlessly to Pretendard Variable, and code, eyebrows, and tabular metrics render in Roboto Mono.
+                        </p>
+                    </div>
+                    <button type="button" className="wu-btn-secondary" onClick={() => navigate("/docs/typography")}>
+                        <span>Full Typography guide</span>
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                    </button>
+                </div>
+
+                <FontFamiliesWidget compact={true} />
+
+                <div style={{ marginTop: "28px" }}>
+                    <p className="section-eyebrow">Recommended Type Scale</p>
+                    <TypeScaleWidget compact={true} />
+                </div>
+            </div>
+        </section>
+
+        <section className="wu-section" id="color-palette">
+            <div className="wu-container">
+                <div className="wu-section-head-row">
+                    <div>
+                        <p className="section-eyebrow">Color Palette</p>
+                        <h2 className="wu-section-title">Adaptive Light & Dark monochrome + UpLight syntax.</h2>
+                        <p className="wu-section-lead">
+                            UI chrome stays strictly achromatic across Light (#FFFFFF) and Dark (#000000) with WCAG-verified ink steps and hairline borders, while code blocks and terminals pull semantic syntax tokens directly from @kennethanceyer/uplight.
+                        </p>
+                    </div>
+                    <button type="button" className="wu-btn-secondary" onClick={() => navigate("/docs/color-palette")}>
+                        <span>Full Color Palette & ANSI</span>
+                        <i className="ri-arrow-right-line" aria-hidden="true" />
+                    </button>
+                </div>
+
+                <ColorPaletteWidget theme={theme} compact={true} />
+
+                <div style={{ marginTop: "28px" }}>
+                    <p className="section-eyebrow">UpLight Semantic Syntax Tokens</p>
+                    <SyntaxPaletteWidget theme={theme} compact={true} />
                 </div>
             </div>
         </section>

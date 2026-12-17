@@ -20,7 +20,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 heading: "Why wrapup Exists",
                 body: "Web applications across the up ecosystem and personal portfolios previously maintained independent copies of headers, documentation panels, accordions, syntax highlighters, search modals, and footers. Over time, each site drifted in behavior: some portals rendered a floating popover for documentation links while others expanded a full-width panel below the navigation bar, and mobile chapter drawers broke when stylesheets diverged.",
                 paragraphs: [
-                    "wrapup consolidates all 26 UI components and 8 runtime utilities into a single, PII-free package authored in .upx and compiled through uptrans emit-js. Every website imports the exact same compiled ESM modules and semantic CSS tokens, so navigation behavior, keyboard shortcuts, and visual hierarchy remain identical everywhere."
+                    "wrapup consolidates all 37 UI components and 10 runtime utilities into a single, PII-free package authored in .upx and compiled through uptrans emit-js. Every website imports the exact same compiled ESM modules and semantic CSS tokens, so navigation behavior, keyboard shortcuts, and visual hierarchy remain identical everywhere."
                 ]
             },
             {
@@ -29,7 +29,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 body: "Add wrapup alongside react and react-dom in your website package.json, and pin standalone up v0.3.0 under [toolchain] in upkg.toml for consistent toolchain discovery.",
                 codeTitle: "Install via npm or release tarball (up v0.3.0 toolchain)",
                 codeLang: "bash",
-                code: "curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh\nnpm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.3/wrapup-0.2.3.tgz"
+                code: "curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh\nnpm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.8/wrapup-0.2.8.tgz"
             },
             {
                 id: "stylesheet-entry",
@@ -68,7 +68,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 table: {
                     headers: ["Import Path", "Contents", "Recommended Usage"],
                     rows: [
-                        ["wrapup", "All 26 components and 8 utility modules", "Default import for applications and SSR"],
+                        ["wrapup", "All 37 components and 10 utility modules", "Default import for applications and SSR"],
                         ["wrapup/styles.css", "Design tokens plus all component rules", "Single CSS import in src/main.upx"],
                         ["wrapup/tokens.css", "Only CSS custom properties (Light and Dark)", "Headless token usage with custom CSS"],
                         ["wrapup/components/<Name>", "Individual compiled component module", "Direct single-component import"],
@@ -80,61 +80,190 @@ export const WRAPUP_DOC_CHAPTERS = [
         ]
     },
     {
-        slug: "design-tokens",
+        slug: "typography",
         group: "Core Architecture",
-        title: "Design Tokens",
-        subtitle: "Light (#ffffff) and Dark (#000000) semantic variables",
-        description: "Understand the strict flat monochrome token ramp, typography stack, 4px spatial rhythm, compatibility aliases, and prohibited patterns enforced across every wrapup component.",
+        title: "Typography",
+        subtitle: "Font families, recommended type hierarchy scale, and tabular numerals",
+        description: "Canonical font family pairing (Gilroy + Pretendard Variable + Roboto Mono), recommended heading-to-overline hierarchy sizes, line-height and tracking rules, and mobile legibility guidelines.",
         sections: [
             {
-                id: "palette-ramp",
-                heading: "Achromatic Surface and Ink Ramp",
-                body: "wrapup communicates depth through tonal surface contrast and hairline borders rather than blur shadows or saturated status colors. Both themes switch atomically through the html[data-theme] attribute while honoring prefers-color-scheme on first load.",
+                id: "font-families",
+                heading: "Recommended Font Families",
+                body: "wrapup pairs a geometric Latin display sans (Gilroy) with a variable Korean/CJK sans (Pretendard Variable) inside `--font-sans`, and reserves Roboto Mono (`--font-mono`) for code, metrics, eyebrows, and keyboard hints.",
+                widget: "font-families",
                 table: {
-                    headers: ["Token", "Light (#ffffff)", "Dark (#000000)", "Role"],
+                    headers: ["Token", "Primary Family", "Fallback Stack", "Recommended Role"],
                     rows: [
-                        ["--bg-canvas", "#ffffff", "#000000", "Primary page canvas and sticky header surface"],
-                        ["--bg-subtle", "#fafafa", "#111111", "Secondary chrome, code headers, search inputs, callout backgrounds"],
-                        ["--bg-elevated", "#f4f4f5", "#1a1a1a", "Active nav items, inline code spans, hover highlights"],
-                        ["--bg-active", "#e4e4e7", "#27272a", "Pressed control surface"],
-                        ["--text-primary", "#101216", "#ffffff", "Headings, primary labels, active tabs, strong ink"],
-                        ["--text-secondary", "#52525b", "#a1a1aa", "Body paragraphs, inactive navigation links, excerpts"],
-                        ["--text-tertiary", "#71717a", "#71717a", "Eyebrow labels, breadcrumbs, keyboard hints, timestamps"],
-                        ["--border-subtle", "#eaeaea", "#262626", "Hairline structural boundaries"],
-                        ["--border-strong", "#d4d4d8", "#3f3f46", "Interactive hover borders and modal frames"],
-                        ["--status-danger", "#991b1b", "#e5a0a0", "Minimal functional error text only"]
+                        ["--font-sans", "Gilroy + Pretendard Variable", "-apple-system, BlinkMacSystemFont, system-ui, Roboto, Helvetica Neue, Segoe UI, sans-serif", "Headings, navigation, body prose, forms, buttons, and mixed Latin/Hangul copy"],
+                        ["--font-mono", "Roboto Mono", "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", "Code blocks, inline code, eyebrows, table headers, CLI commands, and .tnum metrics"]
                     ]
                 }
             },
             {
-                id: "typography-grid",
-                heading: "Typography and 4px Spatial Rhythm",
-                body: "Headings and Latin numerals pair Gilroy or Gilroy with Pretendard for Korean and CJK copy, while code, shortcuts, metrics, and metadata render in Roboto Mono with tabular numerals (.tnum).",
+                id: "font-loading",
+                heading: "Unicode-Range Pairing & Webfont Loading",
+                body: "Load Gilroy with an explicit Latin `unicode-range` so geometric Latin characters and numerals render cleanly in Gilroy while Hangul and CJK characters fall through directly to Pretendard Variable without synthetic bolding or baseline shift.",
+                codeTitle: "Canonical @font-face & CDN font links (index.html + site.css)",
+                codeLang: "css",
+                code: "/* 1. Scope Gilroy to Latin, numerals & punctuation */\n@font-face {\n  font-family: 'Gilroy';\n  src: url('/fonts/Gilroy-Regular.woff') format('woff');\n  font-weight: 400;\n  font-display: swap;\n  unicode-range: U+0000-00FF, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;\n}\n@font-face {\n  font-family: 'Gilroy';\n  src: url('/fonts/Gilroy-Medium.woff') format('woff');\n  font-weight: 500 600;\n  font-display: swap;\n  unicode-range: U+0000-00FF, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;\n}\n@font-face {\n  font-family: 'Gilroy';\n  src: url('/fonts/Gilroy-Bold.woff') format('woff');\n  font-weight: 700 800;\n  font-display: swap;\n  unicode-range: U+0000-00FF, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;\n}\n\n/* 2. Load Pretendard Variable (dynamic subset) & Roboto Mono in index.html */\n/* Pretendard: https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css */\n/* Roboto Mono: https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap */"
+            },
+            {
+                id: "type-hierarchy",
+                heading: "Recommended Type Hierarchy Scale",
+                body: "Every typography level maps to a semantic CSS variable in `wrapup/tokens.css`. Fluid display headings scale smoothly with `clamp()` across desktop and mobile viewports, while prose and UI chrome stay anchored to crisp pixel steps.",
+                widget: "type-scale",
+                table: {
+                    headers: ["Token", "Size (Desktop / Mobile)", "Weight", "Line Height / Tracking", "Recommended Usage"],
+                    rows: [
+                        ["--text-display", "clamp(28px, 4.4vw, 48px)", "700", "1.14 / -0.03em", "Landing page hero headline (max 2 lines)"],
+                        ["--text-3xl", "clamp(26px, 3vw, 34px)", "700", "1.20 / -0.025em", "Docs, Reference, and Storyboard page H1"],
+                        ["--text-2xl", "clamp(22px, 2.8vw, 28px)", "700", "1.22 / -0.025em", "Landing & major section H2 titles"],
+                        ["--text-xl", "20px", "600", "1.30 / -0.015em", "Docs section H2 (HeadingAnchor), modal & empty-state titles"],
+                        ["--text-lg", "17px", "600", "1.45 / -0.01em", "Lead intros, card headings, BottomSheet titles"],
+                        ["--text-input", "16px", "400", "1.50 / 0em", "Mobile-safe form & search inputs (prevents iOS Safari zoom)"],
+                        ["--text-base", "15px", "400", "1.72 / 0em", "Body prose paragraphs and lists (64–72ch max measure)"],
+                        ["--text-sm", "13px", "500", "1.50 / 0em", "Sidebar links, buttons, tabs, table cells, descriptions"],
+                        ["--text-code", "13px (0.875em inline)", "400–500", "1.65 / 0em", "CodeBlock pre, CLI install strips, API signatures"],
+                        ["--text-xs", "12px", "500", "1.40 / 0em", "Captions, code headers, badges, ToC links, timestamps"],
+                        ["--text-2xs", "11px uppercase", "600", "1.30 / +0.08em", "Eyebrows, table headers, sidebar group labels, kbd hints"]
+                    ]
+                }
+            },
+            {
+                id: "tabular-numerals",
+                heading: "Tabular Numerals & Technical Metrics",
+                body: "Apply the `.tnum` utility class (`font-variant-numeric: tabular-nums`) to every counter, elapsed timer, benchmark table, percentage, and version badge so digits align vertically without horizontal shifting.",
+                widget: "tabular-numerals"
+            },
+            {
+                id: "reading-and-mobile",
+                heading: "Measure, Contrast & Mobile Rules",
+                body: "Consistent typographic discipline keeps long technical guides comfortable across desktop monitors and 390px smartphones.",
                 bullets: [
-                    "Every spacing token follows the 4px base grid: --space-1 (4px), --space-2 (8px), --space-3 (12px), --space-4 (16px), --space-5 (20px), --space-6 (24px), --space-8 (32px).",
-                    "Mobile form inputs lock font-size at 16px inside the max-width: 768px media query to prevent iOS Safari focus auto-zoom.",
-                    "Interactive mobile buttons maintain at least 44px minimum touch height.",
-                    "Iconography uses Remix Icons (ri-*) exclusively with zero Unicode emojis anywhere in labels, empty states, or headings."
+                    "Cap editorial lead copy and prose columns around `64ch` to `72ch` for effortless eye tracking.",
+                    "Pair negative letter-spacing (`-0.015em` to `-0.03em`) with display and H1–H3 headings; keep body copy at `0em` and uppercase eyebrows at `+0.06em` to `+0.08em`.",
+                    "Lock all `<input>`, `<textarea>`, and `<select>` font sizes to `var(--text-input)` (`16px`) inside `@media (max-width: 768px)` so iOS Safari never auto-zooms on focus.",
+                    "Use Remix Icons (`ri-*`) exclusively alongside labels; never mix Unicode emojis into headings, badges, or empty states."
                 ]
+            }
+        ]
+    },
+    {
+        slug: "color-palette",
+        group: "Core Architecture",
+        title: "Color Palette",
+        subtitle: "Adaptive Light (#ffffff) & Dark (#000000) ramp + UpLight syntax tokens",
+        description: "Organized flat monochrome color palette covering surface elevation, WCAG-verified ink contrast, hairline borders, restrained semantic status, opposite-theme showcases, and UpLight code/terminal themes.",
+        sections: [
+            {
+                id: "monochrome-palette",
+                heading: "Adaptive Monochrome Palette",
+                body: "wrapup separates surfaces, typography, and interactive borders strictly through achromatic contrast rather than drop shadows or saturated fills. Switch preview modes below or click any swatch to copy its CSS variable.",
+                widget: "color-palette",
+                table: {
+                    headers: ["Token", "Light (#FFFFFF)", "Dark (#000000)", "Role & Contrast"],
+                    rows: [
+                        ["--bg-canvas", "#FFFFFF", "#000000", "Primary page canvas, sticky header, and footer"],
+                        ["--bg-subtle", "#FAFAFA", "#111111", "Panels, cards, code headers, inputs, callouts"],
+                        ["--bg-elevated", "#F4F4F5", "#1A1A1A", "Active nav items, hover highlights, inline code"],
+                        ["--bg-active", "#E4E4E7", "#27272A", "Pressed controls, slider tracks"],
+                        ["--bg-code", "#F3F4F6", "#0A0C10", "CodeBlock canvas synced with UpLight"],
+                        ["--text-primary", "#101216", "#FFFFFF", "Primary ink — 18.8:1 (Light) / 21.0:1 (Dark) AAA"],
+                        ["--text-secondary", "#52525B", "#A1A1AA", "Body & secondary ink — 7.5:1 (Light) / 8.1:1 (Dark) AAA"],
+                        ["--text-tertiary", "#71717A", "#71717A", "Eyebrows, hints, timestamps — 4.8:1 (Light) / 4.4:1 (Dark)"],
+                        ["--border-subtle", "#EAEAEA", "#262626", "Hairline structural dividers & card borders"],
+                        ["--border-strong", "#D4D4D8", "#3F3F46", "Interactive hover borders & modal frames"],
+                        ["--border-focus", "#101216", "#FFFFFF", "High-contrast keyboard focus outline"],
+                        ["--accent", "#101216", "#FFFFFF", "Primary CTA background & active indicator fill"],
+                        ["--accent-contrast", "#FFFFFF", "#000000", "Foreground ink on --accent fills"],
+                        ["--status-danger", "#991B1B", "#E5A0A0", "Sole chromatic UI chrome accent for error/destructive states"]
+                    ]
+                }
+            },
+            {
+                id: "uplight-syntax-palette",
+                heading: "UpLight Syntax Highlighting Palette",
+                body: "While UI chrome remains strictly monochrome, code blocks and editors inherit calibrated semantic syntax colors from `@kennethanceyer/uplight` (`--tok-*` / `--ul-syn-*`) so keywords, types, functions, strings, and numbers remain instantly scannable without visual glare.",
+                widget: "syntax-palette",
+                note: "Both Light and Dark code tokens switch automatically when `html[data-theme]` toggles, and UpLight Dusk / Paper variants can also be selected via `data-uplight`."
+            },
+            {
+                id: "uplight-ansi-palette",
+                heading: "UpLight 16-Color ANSI Terminal Palette",
+                body: "`TermrecPlayer` and terminal previews consume the 16-color ANSI palette (`--ul-ansi-0` through `--ul-ansi-15`) bundled from `@kennethanceyer/uplight`, ensuring embedded terminal recordings match the host site's Light or Dark mode seamlessly.",
+                widget: "ansi-palette"
+            },
+            {
+                id: "color-rules",
+                heading: "Usage Rules & Prohibited Patterns",
+                body: "Every component and website built on wrapup adheres to strict flat monochrome color hygiene.",
+                bullets: [
+                    "Reserve color strictly for syntax highlighting (`--tok-*`), terminal output (`--ul-ansi-*`), and functional error alerts (`--status-danger`).",
+                    "Never hardcode `#000`, `#fff`, or raw hex colors inside components — always reference semantic tokens so `html[data-theme]` flips cleanly.",
+                    "Never use `box-shadow`, `drop-shadow`, `text-shadow`, rainbow status pills, or decorative gradients to fake hierarchy.",
+                    "Keep `SiteHeader`, `DocsMegaPanel`, `DocsLayout`, and `SiteFooter` anchored to `--bg-canvas` and `--bg-subtle` with `1px solid var(--border-subtle)` boundaries."
+                ]
+            }
+        ]
+    },
+    {
+        slug: "design-tokens",
+        group: "Core Architecture",
+        title: "Spacing, Radii & Aliases",
+        subtitle: "4px spatial rhythm, rounded panel radii, safe-area insets, and aliases",
+        description: "Complete spatial rhythm, border radius scale, layout bounds, safe-area tokens, and cross-site compatibility aliases shipped in wrapup/tokens.css.",
+        sections: [
+            {
+                id: "spatial-rhythm",
+                heading: "4px Spatial Rhythm & Layout Bounds",
+                body: "Every padding, margin, and grid gap in wrapup snaps to a 4px base unit so headers, sidebars, cards, and mobile views align cleanly across all breakpoints.",
+                table: {
+                    headers: ["Token", "Value", "Role"],
+                    rows: [
+                        ["--space-1", "4px", "Micro icon gaps, compact badge padding"],
+                        ["--space-2", "8px", "Inline control gaps, compact list spacing"],
+                        ["--space-3", "12px", "Compact card padding, form row spacing"],
+                        ["--space-4", "16px", "Standard container gap, gutter base (--gutter-x)"],
+                        ["--space-5", "20px", "Desktop page horizontal padding, modal padding"],
+                        ["--space-6", "24px", "Section internal rhythm, mega-panel padding"],
+                        ["--space-8", "32px", "Docs 3-column gap, major block separation"],
+                        ["--space-10 / --space-12", "40px / 48px", "Page vertical buffers and large section spacing"],
+                        ["--header-height", "64px", "Sticky SiteHeader height & scroll-margin offset"],
+                        ["--max-width", "1200px", "Canonical outer reading container width"],
+                        ["--safe-top / --safe-bottom", "env(safe-area-inset-*)", "iOS notch and home-indicator padding for BottomSheet & BottomNav"]
+                    ]
+                }
+            },
+            {
+                id: "radii-scale",
+                heading: "Gently-Rounded Flat Panel Radii",
+                body: "Interactive controls and surface containers share a disciplined 4-step radius ramp with zero drop shadows.",
+                table: {
+                    headers: ["Token", "Value", "Role"],
+                    rows: [
+                        ["--radius-xs", "6px", "Keyboard hints, inline badges, compact tags"],
+                        ["--radius-sm", "8px", "Buttons, inputs, nav pills, sidebar items, ecosystem tiles"],
+                        ["--radius-md", "12px", "Cards, CodeBlock, Callout, tables, SearchModal, BottomSheet panels"],
+                        ["--radius-lg", "16px", "DocsMegaPanel bottom corners, BottomSheet top corners"],
+                        ["--radius-pill", "9999px", "Status pills, action pills, toast notifications, scroll-to-top button"]
+                    ]
+                }
             },
             {
                 id: "compatibility-aliases",
                 heading: "Cross-Site Compatibility Aliases",
-                body: "To let existing up ecosystem sites and personal portfolios migrate incrementally without rewriting hundreds of CSS lines, tokens.css defines aliases that track the canonical variables.",
+                body: "To let existing up ecosystem sites and personal portfolios migrate incrementally without rewriting hundreds of CSS lines, `wrapup/tokens.css` defines aliases that track the canonical variables.",
                 codeTitle: "Compatibility aliases included in wrapup/tokens.css",
                 codeLang: "css",
                 code: ":root {\n  --bg: var(--bg-canvas);\n  --fg: var(--text-primary);\n  --fg-muted: var(--text-secondary);\n  --border: var(--border-subtle);\n  --color-body: var(--bg-canvas);\n  --color-text: var(--text-primary);\n  --color-background: var(--bg-subtle);\n  --color-border: var(--border-subtle);\n}"
             },
             {
-                id: "prohibited-patterns",
-                heading: "Prohibited Visual Patterns",
-                body: "Every release enforces strict flat monochrome CSS rules to guarantee zero drift from flat minimalism.",
-                bullets: [
-                    "Zero box-shadow, drop-shadow, or text-shadow declarations.",
-                    "Zero multi-colored rainbow badges, pills, or decorative gradient backgrounds.",
-                    "Zero nested card-inside-card frames or redundant full-width divider lines.",
-                    "Zero emojis in UI strings, placeholders, or component defaults."
-                ]
+                id: "headless-tokens",
+                heading: "Headless Token Usage",
+                body: "Need only the Typography scale, Color Palette, and Spacing variables without wrapup's component stylesheets? Import `wrapup/tokens.css` directly.",
+                codeTitle: "Importing standalone design tokens",
+                codeLang: "upx",
+                code: "import 'wrapup/tokens.css'"
             }
         ]
     },

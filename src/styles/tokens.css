@@ -27,16 +27,31 @@
   --panel-radius: var(--radius-md);
   --panel-gap: var(--space-4);
 
+  --text-2xs: 11px;
   --text-xs: 12px;
   --text-sm: 13px;
+  --text-code: 13px;
   --text-base: 15px;
   --text-input: 16px;
   --text-lg: 17px;
   --text-xl: 20px;
+  --text-2xl: clamp(22px, 2.8vw, 28px);
+  --text-3xl: clamp(26px, 3vw, 34px);
+  --text-display: clamp(28px, 4.4vw, 48px);
 
+  --leading-display: 1.14;
+  --leading-snug: 1.2;
   --leading-tight: 1.25;
   --leading-normal: 1.5;
   --leading-relaxed: 1.65;
+  --leading-prose: 1.72;
+
+  --tracking-display: -0.03em;
+  --tracking-tight: -0.025em;
+  --tracking-snug: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.06em;
+  --tracking-wider: 0.08em;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

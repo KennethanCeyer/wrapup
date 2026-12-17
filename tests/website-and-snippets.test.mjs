@@ -72,6 +72,29 @@ test("CSS assets contain zero unresolved @import directives", () => {
       `Unresolved @import directive found in ${path.relative(rootDir, cssFile)}`
     );
   }
+
+  const tokensCss = fs.readFileSync(path.join(rootDir, "src", "styles", "tokens.css"), "utf8");
+  for (const tok of [
+    "--font-sans",
+    "--font-mono",
+    "--text-2xs",
+    "--text-xs",
+    "--text-sm",
+    "--text-code",
+    "--text-base",
+    "--text-input",
+    "--text-lg",
+    "--text-xl",
+    "--text-2xl",
+    "--text-3xl",
+    "--text-display",
+    "--leading-display",
+    "--leading-prose",
+    "--tracking-display",
+    "--tracking-wider",
+  ]) {
+    assert.ok(tokensCss.includes(`${tok}:`), `Missing typography token ${tok} in src/styles/tokens.css`);
+  }
 });
 
 test("Runnable CodeBlock snippets execute cleanly and no shell snippets are marked runnable", async () => {
@@ -164,7 +187,23 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   assert.ok(fs.existsSync(sitemapPath), "website/dist/sitemap.xml must exist");
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const locs = [...sitemap.matchAll(/<loc>https:\/\/wrapup\.uplang\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
-  assert.ok(locs.length >= 40, `expected >= 40 pre-rendered routes in sitemap.xml, found ${locs.length}`);
+  assert.ok(locs.length >= 42, `expected >= 42 pre-rendered routes in sitemap.xml, found ${locs.length}`);
+  assert.ok(locs.includes("/docs/typography"), "sitemap must include /docs/typography");
+  assert.ok(locs.includes("/docs/color-palette"), "sitemap must include /docs/color-palette");
+
+  const homeHtml = fs.readFileSync(path.join(websiteDist, "index.html"), "utf8");
+  assert.match(homeHtml, /id="typography"/);
+  assert.match(homeHtml, /id="color-palette"/);
+
+  const typographyHtml = fs.readFileSync(path.join(websiteDist, "docs", "typography", "index.html"), "utf8");
+  assert.match(typographyHtml, /Recommended Font Families/);
+  assert.match(typographyHtml, /Recommended Type Hierarchy Scale/);
+  assert.match(typographyHtml, /wu-type-scale/);
+
+  const paletteHtml = fs.readFileSync(path.join(websiteDist, "docs", "color-palette", "index.html"), "utf8");
+  assert.match(paletteHtml, /Adaptive Monochrome Palette/);
+  assert.match(paletteHtml, /UpLight Syntax Highlighting Palette/);
+  assert.match(paletteHtml, /wu-palette-grid/);
 
   for (const route of locs) {
     const htmlPath =

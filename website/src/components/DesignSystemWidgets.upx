@@ -1,0 +1,334 @@
+import { useState } from 'react'
+import {
+    FONT_FAMILIES,
+    TYPE_HIERARCHY_SCALE,
+    PALETTE_GROUPS,
+    UPLIGHT_SYNTAX_TOKENS,
+    UPLIGHT_ANSI_PALETTE
+} from '../data/designSystem.upx'
+
+func copyText(text, onDone) {
+    if typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText {
+        navigator.clipboard.writeText(text).then(() => {
+            if onDone { onDone(text) }
+        }).catch(() => {
+            if onDone { onDone(text) }
+        })
+        return
+    }
+    if onDone { onDone(text) }
+}
+
+export func FontFamiliesWidget({ compact }) {
+    return <div className={compact ? "wu-type-families is-compact" : "wu-type-families"}>
+        {FONT_FAMILIES.map((f) => <div key={f.id} className="wu-type-family-card">
+            <div className="wu-type-family-head">
+                <div>
+                    <span className="wu-type-family-role">{f.role}</span>
+                    <h3 className="wu-type-family-name" style={{ fontFamily: f.fontFamilyCss }}>{f.name}</h3>
+                </div>
+                <code className="inline-code">{f.token}</code>
+            </div>
+            <div className="wu-type-family-specimen" style={{ fontFamily: f.fontFamilyCss }}>
+                <div className="wu-type-family-sample">{f.sample}</div>
+                <div className="wu-type-family-chars tnum">{f.sampleSub}</div>
+            </div>
+            <div className="wu-type-family-meta">
+                <div><strong>Weights:</strong> {f.weights}</div>
+                <div><strong>Coverage:</strong> {f.script}</div>
+                {!compact && <p className="wu-type-family-note">{f.notes}</p>}
+            </div>
+        </div>)}
+    </div>
+}
+
+export func TypeScaleWidget({ compact }) {
+    const items = compact
+        ? TYPE_HIERARCHY_SCALE.filter((it) => (
+            it.id === "display" ||
+            it.id === "page-title" ||
+            it.id === "docs-heading" ||
+            it.id === "body-prose" ||
+            it.id === "code-mono" ||
+            it.id === "overline"
+        ))
+        : TYPE_HIERARCHY_SCALE
+
+    return <div className="wu-type-scale">
+        {items.map((it) => {
+            const sampleStyle = {
+                fontFamily: it.family === "mono" ? "var(--font-mono)" : "var(--font-sans)",
+                fontSize: "var(" + it.token + ")",
+                fontWeight: it.weight,
+                lineHeight: it.lineHeight,
+                letterSpacing: it.tracking,
+                textTransform: it.uppercase ? "uppercase" : "none"
+            }
+            return <div key={it.id} className="wu-type-row">
+                <div className="wu-type-row-meta">
+                    <div className="wu-type-row-title">
+                        <strong>{it.level}</strong>
+                        <code className="inline-code">{it.token}</code>
+                    </div>
+                    <div className="wu-type-row-specs tnum">
+                        <span>{it.resolved}</span>
+                        <span>w{it.weight}</span>
+                        <span>lh {it.lineHeight}</span>
+                        <span>ls {it.tracking}</span>
+                    </div>
+                    {!compact && <div className="wu-type-row-usage">{it.usage}</div>}
+                </div>
+                <div className="wu-type-row-preview" style={sampleStyle}>
+                    {it.sample}
+                </div>
+            </div>
+        })}
+    </div>
+}
+
+export func TabularNumeralsWidget() {
+    return <div className="wu-tnum-grid">
+        <div className="wu-tnum-card">
+            <span className="wu-type-family-role">Tabular Numerals (.tnum — Recommended for Data)</span>
+            <div className="wu-tnum-lines tnum">
+                <div>1,111.00 ms</div>
+                <div>8,888.88 ms</div>
+                <div>0,420.50 ms</div>
+            </div>
+            <p className="wu-type-family-note">Equal glyph width prevents horizontal jitter in live timers, tables, benchmarks, and KPI counters.</p>
+        </div>
+        <div className="wu-tnum-card">
+            <span className="wu-type-family-role">Monospace Pair (--font-mono + .tnum)</span>
+            <div className="wu-tnum-lines tnum" style={{ fontFamily: "var(--font-mono)" }}>
+                <div>v0.2.8  99.95%</div>
+                <div>3m 05s  1200px</div>
+                <div>#101216 #FFFFFF</div>
+            </div>
+            <p className="wu-type-family-note">Used across metrics strips, version badges, hex codes, keyboard shortcuts, and build logs.</p>
+        </div>
+    </div>
+}
+
+export func ColorPaletteWidget({ theme, compact }) {
+    const [viewMode, setViewMode] = useState("auto")
+    const [copiedKey, setCopiedKey] = useState("")
+
+    const effectiveMode = viewMode === "auto" ? (theme === "dark" ? "dark" : "light") : viewMode
+    const groups = compact ? PALETTE_GROUPS.slice(0, 4) : PALETTE_GROUPS
+
+    const handleCopy = (tokenName) => {
+        copyText("var(" + tokenName + ")", () => {
+            setCopiedKey(tokenName)
+            setTimeout(() => { setCopiedKey("") }, 1400)
+        })
+    }
+
+    return <div className="wu-palette-explorer">
+        <div className="wu-palette-toolbar">
+            <span className="wu-palette-toolbar-hint">
+                <i className="ri-palette-line" aria-hidden="true" />
+                <span>Click any swatch to copy its CSS variable</span>
+            </span>
+            <div className="sb-toolbar-group" role="group" aria-label="Palette theme preview mode">
+                <button
+                    type="button"
+                    className={viewMode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setViewMode("auto")}
+                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
+                <button
+                    type="button"
+                    className={viewMode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setViewMode("light")}
+                >Light (#FFFFFF)</button>
+                <button
+                    type="button"
+                    className={viewMode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setViewMode("dark")}
+                >Dark (#000000)</button>
+                <button
+                    type="button"
+                    className={viewMode === "compare" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setViewMode("compare")}
+                >Side-by-Side</button>
+            </div>
+        </div>
+
+        {groups.map((grp) => <div key={grp.id} className="wu-palette-group">
+            <div className="wu-palette-group-head">
+                <h3 className="wu-palette-group-title">{grp.title}</h3>
+                <p className="wu-palette-group-desc">{grp.description}</p>
+            </div>
+            <div className="wu-palette-grid">
+                {grp.tokens.map((tk) => {
+                    const isCopied = copiedKey === tk.token
+                    const activeVal = effectiveMode === "dark" ? tk.dark : tk.light
+                    const activeContrast = effectiveMode === "dark" ? tk.contrastDark : tk.contrastLight
+                    return <button
+                        key={tk.token}
+                        type="button"
+                        className="wu-swatch-card"
+                        onClick={() => handleCopy(tk.token)}
+                        title={"Copy var(" + tk.token + ")"}
+                    >
+                        {viewMode === "compare"
+                            ? <div className="wu-swatch-split">
+                                <span className="wu-swatch-half" style={{ backgroundColor: tk.light }}>
+                                    <span className="wu-swatch-half-tag">L</span>
+                                </span>
+                                <span className="wu-swatch-half" style={{ backgroundColor: tk.dark }}>
+                                    <span className="wu-swatch-half-tag is-dark">D</span>
+                                </span>
+                            </div>
+                            : <div className="wu-swatch-chip" style={{ backgroundColor: activeVal }}>
+                                {activeContrast && <span className="wu-swatch-contrast tnum">{activeContrast}</span>}
+                            </div>}
+                        <div className="wu-swatch-body">
+                            <div className="wu-swatch-top">
+                                <span className="wu-swatch-label">{tk.label}</span>
+                                <span className="wu-swatch-copy">{isCopied ? "Copied" : "Copy"}</span>
+                            </div>
+                            <code className="wu-swatch-token">{tk.token}</code>
+                            <div className="wu-swatch-hex tnum">
+                                {viewMode === "compare"
+                                    ? (<span>{tk.light} / {tk.dark}</span>)
+                                    : (<span>{activeVal}</span>)}
+                            </div>
+                            {!compact && <div className="wu-swatch-role">{tk.role}</div>}
+                        </div>
+                    </button>
+                })}
+            </div>
+        </div>)}
+    </div>
+}
+
+export func SyntaxPaletteWidget({ theme, compact }) {
+    const [mode, setMode] = useState("auto")
+    const [copiedKey, setCopiedKey] = useState("")
+    const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
+    const surfaceBg = isDark ? "#0A0C10" : "#F3F4F6"
+    const surfaceFg = isDark ? "#F2F5FA" : "#0E131B"
+    const surfaceBorder = isDark ? "#1C2028" : "#DFE2E7"
+
+    const handleCopy = (tokenName) => {
+        copyText("var(" + tokenName + ")", () => {
+            setCopiedKey(tokenName)
+            setTimeout(() => { setCopiedKey("") }, 1400)
+        })
+    }
+
+    return <div className="wu-palette-explorer">
+        <div className="wu-palette-toolbar">
+            <span className="wu-palette-toolbar-hint">
+                <i className="ri-code-s-slash-line" aria-hidden="true" />
+                <span>Semantic syntax palette imported from @kennethanceyer/uplight</span>
+            </span>
+            <div className="sb-toolbar-group" role="group" aria-label="UpLight syntax preview theme">
+                <button
+                    type="button"
+                    className={mode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("auto")}
+                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
+                <button
+                    type="button"
+                    className={mode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("light")}
+                >UpLight Light</button>
+                <button
+                    type="button"
+                    className={mode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("dark")}
+                >UpLight Dark</button>
+            </div>
+        </div>
+
+        <div className="wu-syntax-grid" style={{ backgroundColor: surfaceBg, color: surfaceFg, borderColor: surfaceBorder }}>
+            {UPLIGHT_SYNTAX_TOKENS.map((st) => {
+                const hex = isDark ? st.dark : st.light
+                const isCopied = copiedKey === st.token
+                return <button
+                    key={st.token}
+                    type="button"
+                    className="wu-syntax-chip"
+                    style={{ borderColor: surfaceBorder, color: surfaceFg }}
+                    onClick={() => handleCopy(st.token)}
+                    title={"Copy var(" + st.token + ")"}
+                >
+                    <div className="wu-syntax-chip-head">
+                        <span className="wu-syntax-dot" style={{ backgroundColor: hex }} />
+                        <span className="wu-syntax-label">{st.label}</span>
+                        <span className="wu-syntax-hex tnum">{isCopied ? "Copied" : hex}</span>
+                    </div>
+                    <div className="wu-syntax-sample" style={{ color: hex }}>{st.sample}</div>
+                    {!compact && <div className="wu-syntax-tokens">{st.token} &rarr; {st.ulToken}</div>}
+                </button>
+            })}
+        </div>
+    </div>
+}
+
+export func AnsiPaletteWidget({ theme }) {
+    const [mode, setMode] = useState("auto")
+    const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
+    const surfaceBg = isDark ? "#0A0C10" : "#FFFFFF"
+    const surfaceFg = isDark ? "#F2F5FA" : "#0E131B"
+    const surfaceBorder = isDark ? "#1C2028" : "#DFE2E7"
+
+    return <div className="wu-palette-explorer">
+        <div className="wu-palette-toolbar">
+            <span className="wu-palette-toolbar-hint">
+                <i className="ri-terminal-box-line" aria-hidden="true" />
+                <span>16-color ANSI palette shared with TermrecPlayer</span>
+            </span>
+            <div className="sb-toolbar-group" role="group" aria-label="ANSI palette theme">
+                <button
+                    type="button"
+                    className={mode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("auto")}
+                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
+                <button
+                    type="button"
+                    className={mode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("light")}
+                >Light</button>
+                <button
+                    type="button"
+                    className={mode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                    onClick={() => setMode("dark")}
+                >Dark</button>
+            </div>
+        </div>
+        <div className="wu-ansi-grid" style={{ backgroundColor: surfaceBg, color: surfaceFg, borderColor: surfaceBorder }}>
+            {UPLIGHT_ANSI_PALETTE.map((c) => {
+                const hex = isDark ? c.dark : c.light
+                return <div key={c.idx} className="wu-ansi-cell" style={{ borderColor: surfaceBorder }}>
+                    <span className="wu-ansi-swatch" style={{ backgroundColor: hex }} />
+                    <span className="wu-ansi-name">{c.idx}. {c.name}</span>
+                    <span className="wu-ansi-hex tnum">{hex}</span>
+                </div>
+            })}
+        </div>
+    </div>
+}
+
+export func DesignSystemWidget({ widgetId, theme }) {
+    if widgetId === "font-families" {
+        return <FontFamiliesWidget compact={false} />
+    }
+    if widgetId === "type-scale" {
+        return <TypeScaleWidget compact={false} />
+    }
+    if widgetId === "tabular-numerals" {
+        return <TabularNumeralsWidget />
+    }
+    if widgetId === "color-palette" {
+        return <ColorPaletteWidget theme={theme} compact={false} />
+    }
+    if widgetId === "syntax-palette" {
+        return <SyntaxPaletteWidget theme={theme} compact={false} />
+    }
+    if widgetId === "ansi-palette" {
+        return <AnsiPaletteWidget theme={theme} />
+    }
+    return null
+}
