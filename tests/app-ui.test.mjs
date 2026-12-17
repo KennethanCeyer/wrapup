@@ -697,7 +697,7 @@ describe("App & Mobile UI Components", () => {
     // Mobile responsiveness & Storyboard parity guards
     assert.ok(stylesCss.includes("overflow-x: clip"), "styles.css must guard horizontal overflow with clip");
     assert.ok(stylesCss.includes(".site-header > .docs-mega-panel"), "mobile media query must only hide header-attached DocsMegaPanel, not inline previews");
-    assert.ok(siteCss.includes(".wu-panel-preview"), "site.css must define inline DocsMegaPanel preview container");
+    assert.ok(siteCss.includes(".sb-stage-frame .docs-mega-panel"), "site.css must define inline DocsMegaPanel preview container");
     assert.ok(siteCss.includes(".sb-mobile-bar"), "site.css must provide collapsible mobile Storyboard catalog picker");
     assert.ok(siteCss.includes("min-width: 0"), "site.css grids must enforce min-width: 0 to prevent mobile overflow");
 

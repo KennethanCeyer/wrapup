@@ -172,7 +172,7 @@ export func App({ initialPath }) {
         setRoute(target)
     }
 
-    let page = <HomePage navigate={navigate} theme={theme} />
+    let page = <HomePage navigate={navigate} theme={theme} onOpenSearch={() => setSearchOpen(true)} />
     if route === "/storyboard" || route.startsWith("/storyboard/") {
         const compId = route === "/storyboard" ? "site-header" : route.slice(12)
         page = <StoryboardPage componentId={compId} navigate={navigate} theme={theme} />

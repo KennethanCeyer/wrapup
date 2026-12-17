@@ -188,22 +188,35 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const locs = [...sitemap.matchAll(/<loc>https:\/\/wrapup\.uplang\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
   assert.ok(locs.length >= 42, `expected >= 42 pre-rendered routes in sitemap.xml, found ${locs.length}`);
+  assert.ok(locs.includes("/docs/design-principles"), "sitemap must include /docs/design-principles");
   assert.ok(locs.includes("/docs/typography"), "sitemap must include /docs/typography");
   assert.ok(locs.includes("/docs/color-palette"), "sitemap must include /docs/color-palette");
+  assert.ok(locs.includes("/docs/design-tokens"), "sitemap must include /docs/design-tokens");
 
   const homeHtml = fs.readFileSync(path.join(websiteDist, "index.html"), "utf8");
-  assert.match(homeHtml, /id="typography"/);
-  assert.match(homeHtml, /id="color-palette"/);
+  assert.match(homeHtml, /wu-hero-stage/);
+  assert.match(homeHtml, /wu-bento-grid/);
+  assert.equal(/id="typography"/.test(homeHtml), false, "Design System typography guide should live in /docs, not HomePage");
+  assert.equal(/id="color-palette"/.test(homeHtml), false, "Design System color palette guide should live in /docs, not HomePage");
+
+  const principlesHtml = fs.readFileSync(path.join(websiteDist, "docs", "design-principles", "index.html"), "utf8");
+  assert.match(principlesHtml, /Design System/);
+  assert.match(principlesHtml, /ds-elev-stage/);
 
   const typographyHtml = fs.readFileSync(path.join(websiteDist, "docs", "typography", "index.html"), "utf8");
-  assert.match(typographyHtml, /Recommended Font Families/);
-  assert.match(typographyHtml, /Recommended Type Hierarchy Scale/);
-  assert.match(typographyHtml, /wu-type-scale/);
+  assert.match(typographyHtml, /Font Families/);
+  assert.match(typographyHtml, /Type Scale/);
+  assert.match(typographyHtml, /ds-scale-list/);
 
   const paletteHtml = fs.readFileSync(path.join(websiteDist, "docs", "color-palette", "index.html"), "utf8");
-  assert.match(paletteHtml, /Adaptive Monochrome Palette/);
-  assert.match(paletteHtml, /UpLight Syntax Highlighting Palette/);
+  assert.match(paletteHtml, /Monochrome System Tokens/);
+  assert.match(paletteHtml, /UpLight Syntax Palette/);
   assert.match(paletteHtml, /wu-palette-grid/);
+
+  const tokensHtml = fs.readFileSync(path.join(websiteDist, "docs", "design-tokens", "index.html"), "utf8");
+  assert.match(tokensHtml, /ds-ruler-list/);
+  assert.match(tokensHtml, /ds-radii-grid/);
+  assert.match(tokensHtml, /ds-wire-shell/);
 
   for (const route of locs) {
     const htmlPath =
@@ -232,7 +245,7 @@ test("Documentation and website copy contain zero leaked internal tooling commen
     path.join(rootDir, "website", "src", "data", "docs.upx"),
     path.join(rootDir, "website", "src", "data", "storyboard.upx"),
   ];
-  const forbidden = [/audit_ui\.mjs/i, /design-style static audit/i, /\bTODO:/, /\bFIXME:/];
+  const forbidden = [/audit_ui\.mjs/i, /design-style static audit/i, /\bTODO:/, /\bFIXME:/, /[\uAC00-\uD7AF\u3130-\u318F\u1100-\u11FF]/];
 
   for (const file of docFiles) {
     const content = fs.readFileSync(file, "utf8");

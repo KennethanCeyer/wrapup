@@ -2,9 +2,12 @@ import { useState } from 'react'
 import {
     FONT_FAMILIES,
     TYPE_HIERARCHY_SCALE,
+    SURFACE_LAYERS,
     PALETTE_GROUPS,
     UPLIGHT_SYNTAX_TOKENS,
-    UPLIGHT_ANSI_PALETTE
+    UPLIGHT_ANSI_PALETTE,
+    SPACING_TOKENS,
+    RADII_TOKENS
 } from '../data/designSystem.upx'
 
 func copyText(text, onDone) {
@@ -19,43 +22,164 @@ func copyText(text, onDone) {
     if onDone { onDone(text) }
 }
 
-export func FontFamiliesWidget({ compact }) {
-    return <div className={compact ? "wu-type-families is-compact" : "wu-type-families"}>
-        {FONT_FAMILIES.map((f) => <div key={f.id} className="wu-type-family-card">
-            <div className="wu-type-family-head">
-                <div>
-                    <span className="wu-type-family-role">{f.role}</span>
-                    <h3 className="wu-type-family-name" style={{ fontFamily: f.fontFamilyCss }}>{f.name}</h3>
+export func PrinciplesVisualWidget({ theme }) {
+    const [mode, setMode] = useState("auto")
+    const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
+
+    const cCanvas = isDark ? "#000000" : "#FFFFFF"
+    const cSubtle = isDark ? "#111111" : "#FAFAFA"
+    const cElevated = isDark ? "#1A1A1A" : "#F4F4F5"
+    const cActive = isDark ? "#27272A" : "#E4E4E7"
+    const cBorder = isDark ? "#262626" : "#EAEAEA"
+    const cStrong = isDark ? "#3F3F46" : "#D4D4D8"
+    const cInk = isDark ? "#FFFFFF" : "#101216"
+    const cMuted = isDark ? "#A1A1AA" : "#52525B"
+    const cFaint = "#71717A"
+
+    return <div className="ds-stack-gap">
+        <div className="ds-panel">
+            <div className="ds-panel-bar">
+                <span className="ds-panel-label">Surface Elevation Stack · Zero Drop Shadows</span>
+                <div className="ds-seg" role="group" aria-label="Surface preview mode">
+                    <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
+                    <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
+                    <button type="button" className={mode === "dark" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("dark")}>Dark</button>
                 </div>
-                <code className="inline-code">{f.token}</code>
             </div>
-            <div className="wu-type-family-specimen" style={{ fontFamily: f.fontFamilyCss }}>
-                <div className="wu-type-family-sample">{f.sample}</div>
-                <div className="wu-type-family-chars tnum">{f.sampleSub}</div>
+
+            <div className="ds-elev-stage" style={{ backgroundColor: cCanvas, color: cInk }}>
+                <div className="ds-elev-tag-row">
+                    <span className="ds-elev-token tnum" style={{ color: cMuted }}>01 · --bg-canvas ({cCanvas})</span>
+                </div>
+                <div className="ds-elev-layer" style={{ backgroundColor: cSubtle, borderColor: cBorder }}>
+                    <div className="ds-elev-tag-row">
+                        <span className="ds-elev-token tnum" style={{ color: cMuted }}>02 · --bg-subtle ({cSubtle})</span>
+                        <span className="ds-elev-desc" style={{ color: cFaint }}>Cards & panels</span>
+                    </div>
+                    <div className="ds-elev-layer" style={{ backgroundColor: cElevated, borderColor: cBorder }}>
+                        <div className="ds-elev-tag-row">
+                            <span className="ds-elev-token tnum" style={{ color: cMuted }}>03 · --bg-elevated ({cElevated})</span>
+                            <span className="ds-elev-desc" style={{ color: cFaint }}>Hover & active rows</span>
+                        </div>
+                        <div className="ds-elev-layer is-leaf" style={{ backgroundColor: cActive, borderColor: cStrong }}>
+                            <span className="ds-elev-token tnum" style={{ color: cInk }}>04 · --bg-active ({cActive})</span>
+                            <span className="ds-elev-desc" style={{ color: cMuted }}>Pressed control</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div className="wu-type-family-meta">
-                <div><strong>Weights:</strong> {f.weights}</div>
-                <div><strong>Coverage:</strong> {f.script}</div>
-                {!compact && <p className="wu-type-family-note">{f.notes}</p>}
+
+            <div className="ds-layer-strip">
+                {SURFACE_LAYERS.map((ly) => <div key={ly.token} className="ds-layer-cell">
+                    <span className="ds-layer-dot" style={{ backgroundColor: isDark ? ly.dark : ly.light }} />
+                    <div>
+                        <div className="ds-layer-name">{ly.name}</div>
+                        <div className="ds-layer-meta tnum">{isDark ? ly.dark : ly.light}</div>
+                    </div>
+                </div>)}
+            </div>
+        </div>
+
+        <div className="ds-compare-grid">
+            <div className="ds-compare-card">
+                <div className="ds-compare-head">
+                    <span className="ds-compare-badge is-do">
+                        <i className="ri-check-line" aria-hidden="true" />
+                        <span>Do · Flat Hairline Hierarchy</span>
+                    </span>
+                </div>
+                <div className="ds-mini-ui is-good">
+                    <div className="ds-mini-ui-top">
+                        <span className="ds-mini-ui-title">
+                            <i className="ri-terminal-box-line" aria-hidden="true" />
+                            <span>Build v0.2.11</span>
+                        </span>
+                        <span className="ds-mini-pill">Passed</span>
+                    </div>
+                    <div className="ds-mini-ui-sub">48 modules · 99.9% coverage · 1px border</div>
+                    <div className="ds-mini-ui-actions">
+                        <span className="ds-mini-cta">Deploy</span>
+                        <span className="ds-mini-ghost">Logs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="ds-compare-card">
+                <div className="ds-compare-head">
+                    <span className="ds-compare-badge is-dont">
+                        <i className="ri-close-line" aria-hidden="true" />
+                        <span>Avoid · Decorative Noise</span>
+                    </span>
+                </div>
+                <div className="ds-mini-ui is-bad">
+                    <div className="ds-mini-ui-top">
+                        <span className="ds-mini-ui-title">Build v0.2.11</span>
+                        <span className="ds-mini-bad-pill">OK</span>
+                    </div>
+                    <div className="ds-mini-ui-sub">Blurred drop shadows, saturated pills, & gradients</div>
+                    <div className="ds-mini-ui-actions">
+                        <span className="ds-mini-bad-cta">Deploy</span>
+                        <span className="ds-mini-ghost">Logs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+export func FontFamiliesWidget() {
+    const [copied, setCopied] = useState("")
+
+    const onCopy = (token) => {
+        copyText("var(" + token + ")", () => {
+            setCopied(token)
+            setTimeout(() => { setCopied("") }, 1300)
+        })
+    }
+
+    return <div className="ds-specimen-list">
+        {FONT_FAMILIES.map((f) => <div key={f.id} className="ds-font-row">
+            <div className="ds-font-glyph" style={{ fontFamily: f.fontFamilyCss }}>
+                {f.glyph}
+            </div>
+            <div className="ds-font-body">
+                <div className="ds-font-head">
+                    <div className="ds-font-title-group">
+                        <span className="ds-font-name" style={{ fontFamily: f.fontFamilyCss }}>{f.name}</span>
+                        <span className="ds-font-role">{f.role}</span>
+                    </div>
+                    <button
+                        type="button"
+                        className="ds-copy-chip"
+                        onClick={() => onCopy(f.token + "-" + f.id)}
+                        title={"Copy var(" + f.token + ")"}
+                    >
+                        <span>{copied === (f.token + "-" + f.id) ? "Copied" : f.token}</span>
+                    </button>
+                </div>
+                <div className="ds-font-sample" style={{ fontFamily: f.fontFamilyCss }}>{f.sample}</div>
+                <div className="ds-font-meta tnum">
+                    <span>{f.weights}</span>
+                    <span className="ds-dot-sep" aria-hidden="true">·</span>
+                    <span>{f.script}</span>
+                </div>
             </div>
         </div>)}
     </div>
 }
 
-export func TypeScaleWidget({ compact }) {
-    const items = compact
-        ? TYPE_HIERARCHY_SCALE.filter((it) => (
-            it.id === "display" ||
-            it.id === "page-title" ||
-            it.id === "docs-heading" ||
-            it.id === "body-prose" ||
-            it.id === "code-mono" ||
-            it.id === "overline"
-        ))
-        : TYPE_HIERARCHY_SCALE
+export func TypeScaleWidget() {
+    const [copied, setCopied] = useState("")
 
-    return <div className="wu-type-scale">
-        {items.map((it) => {
+    const onCopy = (token) => {
+        copyText("var(" + token + ")", () => {
+            setCopied(token)
+            setTimeout(() => { setCopied("") }, 1300)
+        })
+    }
+
+    return <div className="ds-scale-list wu-type-scale">
+        {TYPE_HIERARCHY_SCALE.map((it) => {
             const sampleStyle = {
                 fontFamily: it.family === "mono" ? "var(--font-mono)" : "var(--font-sans)",
                 fontSize: "var(" + it.token + ")",
@@ -64,100 +188,96 @@ export func TypeScaleWidget({ compact }) {
                 letterSpacing: it.tracking,
                 textTransform: it.uppercase ? "uppercase" : "none"
             }
-            return <div key={it.id} className="wu-type-row">
-                <div className="wu-type-row-meta">
-                    <div className="wu-type-row-title">
-                        <strong>{it.level}</strong>
-                        <code className="inline-code">{it.token}</code>
+            const isCopied = copied === it.token
+            return <button
+                key={it.id}
+                type="button"
+                className="ds-scale-row"
+                onClick={() => onCopy(it.token)}
+                title={"Copy var(" + it.token + ")"}
+            >
+                <div className="ds-scale-meta">
+                    <div className="ds-scale-head">
+                        <span className="ds-scale-level">{it.level}</span>
+                        <span className="ds-scale-token tnum">{isCopied ? "Copied" : it.token}</span>
                     </div>
-                    <div className="wu-type-row-specs tnum">
-                        <span>{it.resolved}</span>
-                        <span>w{it.weight}</span>
-                        <span>lh {it.lineHeight}</span>
-                        <span>ls {it.tracking}</span>
+                    <div className="ds-scale-spec tnum">
+                        {it.resolved} · w{it.weight} · lh {it.lineHeight}
                     </div>
-                    {!compact && <div className="wu-type-row-usage">{it.usage}</div>}
                 </div>
-                <div className="wu-type-row-preview" style={sampleStyle}>
+                <div className="ds-scale-preview" style={sampleStyle}>
                     {it.sample}
                 </div>
-            </div>
+            </button>
         })}
     </div>
 }
 
 export func TabularNumeralsWidget() {
-    return <div className="wu-tnum-grid">
-        <div className="wu-tnum-card">
-            <span className="wu-type-family-role">Tabular Numerals (.tnum — Recommended for Data)</span>
-            <div className="wu-tnum-lines tnum">
+    return <div className="ds-tnum-compare">
+        <div className="ds-tnum-pane">
+            <div className="ds-tnum-head">
+                <span>Proportional (default)</span>
+                <span className="ds-tnum-tag">Shifts horizontally</span>
+            </div>
+            <div className="ds-tnum-rows is-prop">
                 <div>1,111.00 ms</div>
                 <div>8,888.88 ms</div>
                 <div>0,420.50 ms</div>
             </div>
-            <p className="wu-type-family-note">Equal glyph width prevents horizontal jitter in live timers, tables, benchmarks, and KPI counters.</p>
         </div>
-        <div className="wu-tnum-card">
-            <span className="wu-type-family-role">Monospace Pair (--font-mono + .tnum)</span>
-            <div className="wu-tnum-lines tnum" style={{ fontFamily: "var(--font-mono)" }}>
-                <div>v0.2.8  99.95%</div>
-                <div>3m 05s  1200px</div>
-                <div>#101216 #FFFFFF</div>
+        <div className="ds-tnum-pane is-recommended">
+            <div className="ds-tnum-head">
+                <span>Tabular (<code>.tnum</code>)</span>
+                <span className="ds-tnum-tag is-strong">Aligned columns</span>
             </div>
-            <p className="wu-type-family-note">Used across metrics strips, version badges, hex codes, keyboard shortcuts, and build logs.</p>
+            <div className="ds-tnum-rows tnum">
+                <div>1,111.00 ms</div>
+                <div>8,888.88 ms</div>
+                <div>0,420.50 ms</div>
+            </div>
         </div>
     </div>
 }
 
-export func ColorPaletteWidget({ theme, compact }) {
+export func ColorPaletteWidget({ theme }) {
     const [viewMode, setViewMode] = useState("auto")
     const [copiedKey, setCopiedKey] = useState("")
 
     const effectiveMode = viewMode === "auto" ? (theme === "dark" ? "dark" : "light") : viewMode
-    const groups = compact ? PALETTE_GROUPS.slice(0, 4) : PALETTE_GROUPS
 
     const handleCopy = (tokenName) => {
         copyText("var(" + tokenName + ")", () => {
             setCopiedKey(tokenName)
-            setTimeout(() => { setCopiedKey("") }, 1400)
+            setTimeout(() => { setCopiedKey("") }, 1300)
         })
     }
 
-    return <div className="wu-palette-explorer">
-        <div className="wu-palette-toolbar">
-            <span className="wu-palette-toolbar-hint">
-                <i className="ri-palette-line" aria-hidden="true" />
-                <span>Click any swatch to copy its CSS variable</span>
-            </span>
-            <div className="sb-toolbar-group" role="group" aria-label="Palette theme preview mode">
-                <button
-                    type="button"
-                    className={viewMode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setViewMode("auto")}
-                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
-                <button
-                    type="button"
-                    className={viewMode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setViewMode("light")}
-                >Light (#FFFFFF)</button>
-                <button
-                    type="button"
-                    className={viewMode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setViewMode("dark")}
-                >Dark (#000000)</button>
-                <button
-                    type="button"
-                    className={viewMode === "compare" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setViewMode("compare")}
-                >Side-by-Side</button>
+    return <div className="ds-stack-gap">
+        <div className="ds-panel-bar is-standalone">
+            <span className="ds-panel-label">Click any token to copy CSS variable</span>
+            <div className="ds-seg" role="group" aria-label="Palette theme preview mode">
+                <button type="button" className={viewMode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setViewMode("auto")}>Auto</button>
+                <button type="button" className={viewMode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setViewMode("light")}>Light</button>
+                <button type="button" className={viewMode === "dark" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setViewMode("dark")}>Dark</button>
+                <button type="button" className={viewMode === "compare" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setViewMode("compare")}>Split</button>
             </div>
         </div>
 
-        {groups.map((grp) => <div key={grp.id} className="wu-palette-group">
-            <div className="wu-palette-group-head">
-                <h3 className="wu-palette-group-title">{grp.title}</h3>
-                <p className="wu-palette-group-desc">{grp.description}</p>
+        {PALETTE_GROUPS.map((grp) => <div key={grp.id} className="ds-pal-group">
+            <div className="ds-pal-head">
+                <h3 className="ds-pal-title">{grp.title}</h3>
+                <span className="ds-pal-desc">{grp.description}</span>
             </div>
+
+            <div className="ds-ramp-bar" aria-hidden="true">
+                {grp.tokens.map((tk) => <span
+                    key={tk.token}
+                    className="ds-ramp-seg"
+                    style={{ backgroundColor: effectiveMode === "dark" ? tk.dark : tk.light }}
+                />)}
+            </div>
+
             <div className="wu-palette-grid">
                 {grp.tokens.map((tk) => {
                     const isCopied = copiedKey === tk.token
@@ -185,15 +305,10 @@ export func ColorPaletteWidget({ theme, compact }) {
                         <div className="wu-swatch-body">
                             <div className="wu-swatch-top">
                                 <span className="wu-swatch-label">{tk.label}</span>
-                                <span className="wu-swatch-copy">{isCopied ? "Copied" : "Copy"}</span>
+                                <span className="wu-swatch-copy tnum">{isCopied ? "Copied" : (viewMode === "compare" ? (tk.light + " / " + tk.dark) : activeVal)}</span>
                             </div>
                             <code className="wu-swatch-token">{tk.token}</code>
-                            <div className="wu-swatch-hex tnum">
-                                {viewMode === "compare"
-                                    ? (<span>{tk.light} / {tk.dark}</span>)
-                                    : (<span>{activeVal}</span>)}
-                            </div>
-                            {!compact && <div className="wu-swatch-role">{tk.role}</div>}
+                            <div className="wu-swatch-role">{tk.role}</div>
                         </div>
                     </button>
                 })}
@@ -202,7 +317,7 @@ export func ColorPaletteWidget({ theme, compact }) {
     </div>
 }
 
-export func SyntaxPaletteWidget({ theme, compact }) {
+export func SyntaxPaletteWidget({ theme }) {
     const [mode, setMode] = useState("auto")
     const [copiedKey, setCopiedKey] = useState("")
     const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
@@ -210,125 +325,222 @@ export func SyntaxPaletteWidget({ theme, compact }) {
     const surfaceFg = isDark ? "#F2F5FA" : "#0E131B"
     const surfaceBorder = isDark ? "#1C2028" : "#DFE2E7"
 
+    const cKw = isDark ? "#6EB8FF" : "#1864CF"
+    const cType = isDark ? "#7BE5C2" : "#0A7568"
+    const cFn = isDark ? "#7FE5F2" : "#07718A"
+    const cStr = isDark ? "#A6E89F" : "#1E753E"
+    const cNum = isDark ? "#F9C48C" : "#B04E18"
+    const cTag = isDark ? "#F7969B" : "#BE3445"
+    const cProp = isDark ? "#C5DCFA" : "#2858AD"
+    const cCmt = isDark ? "#7D889B" : "#5A6678"
+
     const handleCopy = (tokenName) => {
         copyText("var(" + tokenName + ")", () => {
             setCopiedKey(tokenName)
-            setTimeout(() => { setCopiedKey("") }, 1400)
+            setTimeout(() => { setCopiedKey("") }, 1300)
         })
     }
 
-    return <div className="wu-palette-explorer">
-        <div className="wu-palette-toolbar">
-            <span className="wu-palette-toolbar-hint">
-                <i className="ri-code-s-slash-line" aria-hidden="true" />
-                <span>Semantic syntax palette imported from @kennethanceyer/uplight</span>
-            </span>
-            <div className="sb-toolbar-group" role="group" aria-label="UpLight syntax preview theme">
-                <button
-                    type="button"
-                    className={mode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("auto")}
-                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
-                <button
-                    type="button"
-                    className={mode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("light")}
-                >UpLight Light</button>
-                <button
-                    type="button"
-                    className={mode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("dark")}
-                >UpLight Dark</button>
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">UpLight Semantic Syntax · @kennethanceyer/uplight</span>
+            <div className="ds-seg" role="group" aria-label="UpLight syntax preview theme">
+                <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
+                <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
+                <button type="button" className={mode === "dark" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("dark")}>Dark</button>
             </div>
         </div>
 
-        <div className="wu-syntax-grid" style={{ backgroundColor: surfaceBg, color: surfaceFg, borderColor: surfaceBorder }}>
-            {UPLIGHT_SYNTAX_TOKENS.map((st) => {
-                const hex = isDark ? st.dark : st.light
-                const isCopied = copiedKey === st.token
-                return <button
-                    key={st.token}
-                    type="button"
-                    className="wu-syntax-chip"
-                    style={{ borderColor: surfaceBorder, color: surfaceFg }}
-                    onClick={() => handleCopy(st.token)}
-                    title={"Copy var(" + st.token + ")"}
-                >
-                    <div className="wu-syntax-chip-head">
+        <div className="ds-syntax-stage" style={{ backgroundColor: surfaceBg, color: surfaceFg }}>
+            <pre className="ds-syntax-preview">
+                <div><span style={{ color: cCmt }}>{"// Adaptive monochrome shell + UpLight syntax"}</span></div>
+                <div><span style={{ color: cKw }}>export func</span> <span style={{ color: cFn }}>Header</span>({"{ "}<span style={{ color: cProp }}>version</span>: <span style={{ color: cType }}>str</span>{" }"}) {"{"}</div>
+                <div>{"  "}<span style={{ color: cKw }}>const</span> count = <span style={{ color: cNum }}>37</span></div>
+                <div>{"  "}<span style={{ color: cKw }}>return</span> <span style={{ color: cTag }}>{"<SiteHeader"}</span> <span style={{ color: cProp }}>badge</span>{"="}<span style={{ color: cStr }}>{'"v0.2.11"'}</span> <span style={{ color: cTag }}>{"/>"}</span></div>
+                <div>{"}"}</div>
+            </pre>
+
+            <div className="ds-syntax-chips" style={{ borderColor: surfaceBorder }}>
+                {UPLIGHT_SYNTAX_TOKENS.map((st) => {
+                    const hex = isDark ? st.dark : st.light
+                    const isCopied = copiedKey === st.token
+                    return <button
+                        key={st.token}
+                        type="button"
+                        className="ds-syn-chip"
+                        style={{ borderColor: surfaceBorder, color: surfaceFg }}
+                        onClick={() => handleCopy(st.token)}
+                        title={"Copy var(" + st.token + ")"}
+                    >
                         <span className="wu-syntax-dot" style={{ backgroundColor: hex }} />
-                        <span className="wu-syntax-label">{st.label}</span>
-                        <span className="wu-syntax-hex tnum">{isCopied ? "Copied" : hex}</span>
-                    </div>
-                    <div className="wu-syntax-sample" style={{ color: hex }}>{st.sample}</div>
-                    {!compact && <div className="wu-syntax-tokens">{st.token} → {st.ulToken}</div>}
-                </button>
-            })}
+                        <span className="ds-syn-label">{st.label}</span>
+                        <span className="ds-syn-hex tnum">{isCopied ? "Copied" : hex}</span>
+                    </button>
+                })}
+            </div>
         </div>
     </div>
 }
 
 export func AnsiPaletteWidget({ theme }) {
     const [mode, setMode] = useState("auto")
+    const [copiedIdx, setCopiedIdx] = useState(-1)
     const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
     const surfaceBg = isDark ? "#0A0C10" : "#FFFFFF"
     const surfaceFg = isDark ? "#F2F5FA" : "#0E131B"
-    const surfaceBorder = isDark ? "#1C2028" : "#DFE2E7"
+    const surfaceBorder = isDark ? "#1C2028" : "#EAEAEA"
 
-    return <div className="wu-palette-explorer">
-        <div className="wu-palette-toolbar">
-            <span className="wu-palette-toolbar-hint">
-                <i className="ri-terminal-box-line" aria-hidden="true" />
-                <span>16-color ANSI palette shared with TermrecPlayer</span>
-            </span>
-            <div className="sb-toolbar-group" role="group" aria-label="ANSI palette theme">
-                <button
-                    type="button"
-                    className={mode === "auto" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("auto")}
-                >Active ({theme === "dark" ? "Dark" : "Light"})</button>
-                <button
-                    type="button"
-                    className={mode === "light" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("light")}
-                >Light</button>
-                <button
-                    type="button"
-                    className={mode === "dark" ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
-                    onClick={() => setMode("dark")}
-                >Dark</button>
+    const onCopy = (c) => {
+        copyText("var(" + c.token + ")", () => {
+            setCopiedIdx(c.idx)
+            setTimeout(() => { setCopiedIdx(-1) }, 1300)
+        })
+    }
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">16-Color ANSI Terminal Spectrum (0–7 Normal / 8–15 Bright)</span>
+            <div className="ds-seg" role="group" aria-label="ANSI palette theme">
+                <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
+                <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
+                <button type="button" className={mode === "dark" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("dark")}>Dark</button>
             </div>
         </div>
-        <div className="wu-ansi-grid" style={{ backgroundColor: surfaceBg, color: surfaceFg, borderColor: surfaceBorder }}>
+        <div className="ds-ansi-matrix" style={{ backgroundColor: surfaceBg, color: surfaceFg }}>
             {UPLIGHT_ANSI_PALETTE.map((c) => {
                 const hex = isDark ? c.dark : c.light
-                return <div key={c.idx} className="wu-ansi-cell" style={{ borderColor: surfaceBorder }}>
-                    <span className="wu-ansi-swatch" style={{ backgroundColor: hex }} />
-                    <span className="wu-ansi-name">{c.idx}. {c.name}</span>
-                    <span className="wu-ansi-hex tnum">{hex}</span>
-                </div>
+                return <button
+                    key={c.idx}
+                    type="button"
+                    className="ds-ansi-tile"
+                    style={{ borderColor: surfaceBorder, color: surfaceFg }}
+                    onClick={() => onCopy(c)}
+                    title={"Copy var(" + c.token + ")"}
+                >
+                    <span className="ds-ansi-bar" style={{ backgroundColor: hex }} />
+                    <span className="ds-ansi-code tnum">{copiedIdx === c.idx ? "Copied" : (c.idx + " · " + hex)}</span>
+                </button>
             })}
         </div>
     </div>
 }
 
+export func SpacingRulerWidget() {
+    const [copied, setCopied] = useState("")
+
+    const onCopy = (token) => {
+        copyText("var(" + token + ")", () => {
+            setCopied(token)
+            setTimeout(() => { setCopied("") }, 1300)
+        })
+    }
+
+    return <div className="ds-ruler-list">
+        {SPACING_TOKENS.map((sp) => <button
+            key={sp.token}
+            type="button"
+            className="ds-ruler-row"
+            onClick={() => onCopy(sp.token)}
+            title={"Copy var(" + sp.token + ")"}
+        >
+            <code className="ds-ruler-token">{copied === sp.token ? "Copied" : sp.token}</code>
+            <span className="ds-ruler-px tnum">{sp.px}px</span>
+            <div className="ds-ruler-track" aria-hidden="true">
+                <span className="ds-ruler-bar" style={{ width: (sp.px * 4) + "px" }} />
+            </div>
+            <span className="ds-ruler-role">{sp.role}</span>
+        </button>)}
+    </div>
+}
+
+export func RadiiVisualWidget() {
+    const [copied, setCopied] = useState("")
+
+    const onCopy = (token) => {
+        copyText("var(" + token + ")", () => {
+            setCopied(token)
+            setTimeout(() => { setCopied("") }, 1300)
+        })
+    }
+
+    return <div className="ds-radii-grid">
+        {RADII_TOKENS.map((r) => <button
+            key={r.token}
+            type="button"
+            className="ds-radii-card"
+            onClick={() => onCopy(r.token)}
+            title={"Copy var(" + r.token + ")"}
+        >
+            <div className="ds-radii-stage">
+                <div className="ds-radii-shape" style={{ borderRadius: r.value }} />
+            </div>
+            <div className="ds-radii-top">
+                <span className="ds-radii-label">{r.label}</span>
+                <span className="ds-radii-val tnum">{copied === r.token ? "Copied" : r.value}</span>
+            </div>
+            <code className="ds-radii-token">{r.token}</code>
+            <span className="ds-radii-role">{r.role}</span>
+        </button>)}
+    </div>
+}
+
+export func LayoutWireframeWidget() {
+    return <div className="ds-wire-shell">
+        <div className="ds-wire-header">
+            <span className="ds-wire-label tnum">SiteHeader · --header-height: 64px (sticky)</span>
+            <span className="ds-wire-label tnum">max-width: 1200px</span>
+        </div>
+        <div className="ds-wire-body">
+            <div className="ds-wire-col is-side">
+                <span className="ds-wire-col-title">Sidebar</span>
+                <span className="ds-wire-col-dim tnum">240px</span>
+            </div>
+            <div className="ds-wire-col is-main">
+                <span className="ds-wire-col-title">Article Canvas</span>
+                <span className="ds-wire-col-dim tnum">minmax(0, 1fr) · 64–72ch measure</span>
+            </div>
+            <div className="ds-wire-col is-toc">
+                <span className="ds-wire-col-title">ToC</span>
+                <span className="ds-wire-col-dim tnum">200px</span>
+            </div>
+        </div>
+        <div className="ds-wire-footer">
+            <span className="ds-wire-label tnum">Mobile safe-area · env(safe-area-inset-top / bottom)</span>
+            <span className="ds-wire-label tnum">Gutter · --gutter-x: 16px</span>
+        </div>
+    </div>
+}
+
 export func DesignSystemWidget({ widgetId, theme }) {
+    if widgetId === "principles-visual" {
+        return <PrinciplesVisualWidget theme={theme} />
+    }
     if widgetId === "font-families" {
-        return <FontFamiliesWidget compact={false} />
+        return <FontFamiliesWidget />
     }
     if widgetId === "type-scale" {
-        return <TypeScaleWidget compact={false} />
+        return <TypeScaleWidget />
     }
     if widgetId === "tabular-numerals" {
         return <TabularNumeralsWidget />
     }
     if widgetId === "color-palette" {
-        return <ColorPaletteWidget theme={theme} compact={false} />
+        return <ColorPaletteWidget theme={theme} />
     }
     if widgetId === "syntax-palette" {
-        return <SyntaxPaletteWidget theme={theme} compact={false} />
+        return <SyntaxPaletteWidget theme={theme} />
     }
     if widgetId === "ansi-palette" {
         return <AnsiPaletteWidget theme={theme} />
+    }
+    if widgetId === "spacing-ruler" {
+        return <SpacingRulerWidget />
+    }
+    if widgetId === "radii-visual" {
+        return <RadiiVisualWidget />
+    }
+    if widgetId === "layout-wireframe" {
+        return <LayoutWireframeWidget />
     }
     return null
 }

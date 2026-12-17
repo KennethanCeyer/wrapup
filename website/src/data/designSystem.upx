@@ -1,274 +1,254 @@
-// Canonical Typography & Color Palette specifications for wrapup.uplang.dev.
+// Canonical Design System specifications for wrapup.uplang.dev.
 
 export const FONT_FAMILIES = [
     {
         id: "gilroy",
-        role: "Primary Latin & Geometric Display",
+        glyph: "Aa",
+        role: "Display & Latin UI",
         name: "Gilroy",
         token: "--font-sans",
-        stack: '"Gilroy", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
-        weights: "400 Regular / 500–600 Medium / 700–800 Bold",
-        script: "Latin, Numerals & Punctuation (U+0000–00FF)",
+        weights: "400 · 500 · 600 · 700",
+        script: "U+0000–00FF (Latin & Numerals)",
         sample: "Flat monochrome interfaces built for clarity.",
         sampleSub: "ABCDEFGHIJKLMNOPQRSTUVWXYZ  abcdefghijklmnopqrstuvwxyz  0123456789",
-        fontFamilyCss: '"Gilroy", -apple-system, sans-serif',
-        notes: "Scoped strictly via unicode-range so Latin headlines, navigation items, and geometric numbers render in Gilroy without distorting multilingual fallback weight."
+        fontFamilyCss: '"Gilroy", -apple-system, sans-serif'
     },
     {
         id: "pretendard",
-        role: "Multilingual & Extended Prose Fallback",
+        glyph: "Àé",
+        role: "Multilingual & Prose",
         name: "Pretendard Variable",
         token: "--font-sans",
-        stack: '"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
-        weights: "100–900 Variable (dynamic subset)",
-        script: "Extended Latin, Punctuation & Multilingual Fallback",
-        sample: "Balanced editorial typography crafted for technical documentation.",
-        sampleSub: "Crisp rhythm, legible punctuation, and consistent 4px spatial hierarchy.",
-        fontFamilyCss: '"Pretendard Variable", "Pretendard", sans-serif',
-        notes: "Paired immediately after Gilroy in --font-sans. Dynamic subsetting loads only glyphs present on the page while matching Gilroy's x-height and stroke contrast."
+        weights: "100–900 Variable",
+        script: "Dynamic subset · Hangul & Extended Latin",
+        sample: "Balanced editorial typography crafted for technical docs.",
+        sampleSub: "Crisp rhythm, matched x-height, and zero baseline shift.",
+        fontFamilyCss: '"Pretendard Variable", "Pretendard", sans-serif'
     },
     {
         id: "roboto-mono",
-        role: "Code, Metrics & Technical Labels",
+        glyph: "01",
+        role: "Code, Metrics & Labels",
         name: "Roboto Mono",
         token: "--font-mono",
-        stack: '"Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-        weights: "400 Regular / 500 Medium / 600 SemiBold / 700 Bold",
-        script: "Code, CLI, Eyebrows & Tabular Numbers (.tnum)",
+        weights: "400 · 500 · 600 · 700",
+        script: "Code · CLI · Eyebrows · .tnum",
         sample: "func build(target: str) -> Result<Bundle, Error>",
-        sampleSub: "0123456789  99.95%  3m 05s  CMD+K  #101216  --space-4",
-        fontFamilyCss: "var(--font-mono)",
-        notes: "Used for code blocks, inline code, eyebrows, table headers, keyboard shortcuts, and fixed-width numeric metrics via .tnum."
+        sampleSub: "0123456789  99.95%  v0.2.11  CMD+K  #101216  --space-4",
+        fontFamilyCss: "var(--font-mono)"
     }
 ]
 
 export const TYPE_HIERARCHY_SCALE = [
     {
         id: "display",
-        level: "Display / Hero",
-        tag: "h1.hero",
+        level: "Display",
         token: "--text-display",
-        sizeSpec: "clamp(28px, 4.4vw, 48px)",
-        resolved: "48px / 28px",
+        resolved: "48 / 28px",
         weight: 700,
         lineHeight: "1.14",
         tracking: "-0.03em",
         family: "sans",
-        usage: "Landing page hero headlines only. Keep under 2 lines.",
+        usage: "Hero headline (max 2 lines)",
         sample: "One monochrome UI. Zero drift."
     },
     {
         id: "page-title",
-        level: "Page Title (H1)",
-        tag: "h1",
+        level: "Page H1",
         token: "--text-3xl",
-        sizeSpec: "clamp(26px, 3vw, 34px)",
-        resolved: "34px / 26px",
+        resolved: "34 / 26px",
         weight: 700,
         lineHeight: "1.20",
         tracking: "-0.025em",
         family: "sans",
-        usage: "Primary page heading in DocsLayout, Reference, and Storyboard.",
-        sample: "Typography & Color System"
+        usage: "Docs, Reference & Storyboard titles",
+        sample: "Design System Foundations"
     },
     {
         id: "section-title",
-        level: "Section Title (H2)",
-        tag: "h2.section",
+        level: "Section H2",
         token: "--text-2xl",
-        sizeSpec: "clamp(22px, 2.8vw, 28px)",
-        resolved: "28px / 22px",
+        resolved: "28 / 22px",
         weight: 700,
         lineHeight: "1.22",
         tracking: "-0.025em",
         family: "sans",
-        usage: "Major marketing and overview section headings.",
-        sample: "Structured hierarchy for readable docs"
+        usage: "Landing section headings",
+        sample: "Built for flat clarity"
     },
     {
         id: "docs-heading",
-        level: "Docs Heading (H2 / H3)",
-        tag: "h2 / h3",
+        level: "Heading H2/H3",
         token: "--text-xl",
-        sizeSpec: "20px",
         resolved: "20px",
         weight: 600,
         lineHeight: "1.30",
         tracking: "-0.015em",
         family: "sans",
-        usage: "Docs chapter sections (HeadingAnchor), modal & empty-state titles.",
-        sample: "Recommended font scale and pairing"
+        usage: "Chapter sections & modals",
+        sample: "Visual elevation without shadows"
     },
     {
         id: "lead-card",
-        level: "Lead / Card Title (H4)",
-        tag: "h4 / .lead",
+        level: "Lead / Card",
         token: "--text-lg",
-        sizeSpec: "17px",
         resolved: "17px",
         weight: 600,
         lineHeight: "1.45",
         tracking: "-0.01em",
         family: "sans",
-        usage: "Sheet titles, featured card headings, and article lead intros (16–17px).",
-        sample: "Adaptive light and dark tokens without shadows."
+        usage: "Article leads & sheet headers",
+        sample: "Adaptive light and dark tokens."
     },
     {
         id: "form-input",
-        level: "Form Input (Mobile-Safe)",
-        tag: "input",
+        level: "Input",
         token: "--text-input",
-        sizeSpec: "16px",
         resolved: "16px",
         weight: 400,
         lineHeight: "1.50",
         tracking: "0em",
         family: "sans",
-        usage: "Minimum size on mobile inputs (<=768px) to prevent iOS Safari zoom.",
-        sample: "Search components, tokens, or props..."
+        usage: "iOS zoom-safe mobile inputs",
+        sample: "Search components or tokens..."
     },
     {
         id: "body-prose",
-        level: "Body Prose",
-        tag: "p / li",
+        level: "Body",
         token: "--text-base",
-        sizeSpec: "15px",
         resolved: "15px",
         weight: 400,
         lineHeight: "1.72",
         tracking: "0em",
         family: "sans",
-        usage: "Documentation body paragraphs and editorial copy (cap line length at 64–72ch).",
-        sample: "Clear hierarchy relies on size, weight, and tonal ink contrast rather than decorative color."
+        usage: "Editorial prose (64–72ch max)",
+        sample: "Hierarchy comes from scale, weight, and tonal ink contrast."
     },
     {
         id: "ui-nav",
-        level: "UI Control & Navigation",
-        tag: "nav / td",
+        level: "UI / Nav",
         token: "--text-sm",
-        sizeSpec: "13px",
         resolved: "13px",
         weight: 500,
         lineHeight: "1.50",
         tracking: "0em",
         family: "sans",
-        usage: "Sidebar navigation items, buttons, tabs, table cells, and compact card descriptions.",
-        sample: "DocsLayout · SiteHeader · SearchModal"
+        usage: "Navigation, buttons, tabs, tables",
+        sample: "SiteHeader · DocsLayout · SearchModal"
     },
     {
         id: "code-mono",
-        level: "Code & Inline Mono",
-        tag: "pre / code",
+        level: "Code",
         token: "--text-code",
-        sizeSpec: "13px (inline 0.875em)",
         resolved: "13px",
         weight: 400,
         lineHeight: "1.65",
         tracking: "0em",
         family: "mono",
-        usage: "Code blocks, API signatures, CLI install strings, and file paths.",
+        usage: "Code blocks, CLI & API signatures",
         sample: "import { SiteHeader, DocsLayout } from 'wrapup'"
     },
     {
         id: "caption",
-        level: "Caption & Metadata",
-        tag: "small",
+        level: "Caption",
         token: "--text-xs",
-        sizeSpec: "12px",
         resolved: "12px",
         weight: 500,
         lineHeight: "1.40",
         tracking: "0em",
         family: "sans",
-        usage: "Helper labels, code headers, badges, ToC items, and timestamps.",
-        sample: "Updated v0.2.8 · Apache-2.0 · 4px spatial grid"
+        usage: "Badges, ToC links, metadata",
+        sample: "v0.2.11 · Apache-2.0 · 4px grid"
     },
     {
         id: "overline",
-        level: "Overline / Eyebrow",
-        tag: ".section-eyebrow",
+        level: "Overline",
         token: "--text-2xs",
-        sizeSpec: "11px uppercase",
         resolved: "11px",
         weight: 600,
         lineHeight: "1.30",
         tracking: "0.08em",
         family: "mono",
         uppercase: true,
-        usage: "Section eyebrows, sidebar group labels, table headers, and kbd hints.",
-        sample: "CORE ARCHITECTURE · ON THIS PAGE"
+        usage: "Eyebrows, group labels, kbd hints",
+        sample: "DESIGN SYSTEM · ON THIS PAGE"
     }
+]
+
+export const SURFACE_LAYERS = [
+    { token: "--bg-canvas", name: "Canvas", light: "#FFFFFF", dark: "#000000", usage: "Page base, sticky header, footer" },
+    { token: "--bg-subtle", name: "Subtle", light: "#FAFAFA", dark: "#111111", usage: "Cards, panels, callouts, inputs" },
+    { token: "--bg-elevated", name: "Elevated", light: "#F4F4F5", dark: "#1A1A1A", usage: "Hover surfaces, active sidebar, chips" },
+    { token: "--bg-active", name: "Active", light: "#E4E4E7", dark: "#27272A", usage: "Pressed fills, slider tracks" }
 ]
 
 export const PALETTE_GROUPS = [
     {
         id: "surfaces",
-        title: "Surfaces (Achromatic Elevation Ramp)",
-        description: "Depth is conveyed purely through crisp tonal step changes and 1px hairline borders — never blur shadows.",
+        title: "Surfaces",
+        description: "Achromatic tonal steps separated by 1px hairlines.",
         tokens: [
-            { token: "--bg-canvas", label: "Canvas", light: "#FFFFFF", dark: "#000000", role: "Primary page canvas, sticky header, and footer surface" },
-            { token: "--bg-subtle", label: "Subtle Surface", light: "#FAFAFA", dark: "#111111", role: "Panels, cards, code headers, inputs, callout containers" },
-            { token: "--bg-elevated", label: "Elevated", light: "#F4F4F5", dark: "#1A1A1A", role: "Active sidebar items, hover highlights, inline code chips" },
-            { token: "--bg-active", label: "Active / Pressed", light: "#E4E4E7", dark: "#27272A", role: "Pressed surfaces, slider tracks, selected fills" },
-            { token: "--bg-code", label: "Code Canvas", light: "#F3F4F6", dark: "#0A0C10", role: "CodeBlock & editor surface mapped from UpLight" }
+            { token: "--bg-canvas", label: "Canvas", light: "#FFFFFF", dark: "#000000", role: "Page base, header, footer" },
+            { token: "--bg-subtle", label: "Subtle", light: "#FAFAFA", dark: "#111111", role: "Panels, cards, callouts" },
+            { token: "--bg-elevated", label: "Elevated", light: "#F4F4F5", dark: "#1A1A1A", role: "Hover states, active items" },
+            { token: "--bg-active", label: "Active", light: "#E4E4E7", dark: "#27272A", role: "Pressed fills, tracks" },
+            { token: "--bg-code", label: "Code", light: "#F3F4F6", dark: "#0A0C10", role: "UpLight code surface" }
         ]
     },
     {
         id: "ink",
-        title: "Ink & Typography Hierarchy",
-        description: "Three calibrated neutral ink steps ensure clear visual separation and verified WCAG AA/AAA readability in both themes.",
+        title: "Ink Hierarchy",
+        description: "Three calibrated neutral ink steps verified for WCAG AA/AAA.",
         tokens: [
-            { token: "--text-primary", label: "Primary Ink", light: "#101216", dark: "#FFFFFF", contrastLight: "18.8:1 AAA", contrastDark: "21.0:1 AAA", role: "Headings, active tabs, strong labels, primary controls" },
-            { token: "--text-secondary", label: "Secondary Ink", light: "#52525B", dark: "#A1A1AA", contrastLight: "7.5:1 AAA", contrastDark: "8.1:1 AAA", role: "Body prose, inactive nav links, card excerpts" },
-            { token: "--text-tertiary", label: "Tertiary Ink", light: "#71717A", dark: "#71717A", contrastLight: "4.8:1 AA", contrastDark: "4.4:1 AA-lg", role: "Eyebrow labels, timestamps, keyboard hints, breadcrumbs" }
+            { token: "--text-primary", label: "Primary", light: "#101216", dark: "#FFFFFF", contrastLight: "18.8:1 AAA", contrastDark: "21.0:1 AAA", role: "Headings & active controls" },
+            { token: "--text-secondary", label: "Secondary", light: "#52525B", dark: "#A1A1AA", contrastLight: "7.5:1 AAA", contrastDark: "8.1:1 AAA", role: "Body copy & inactive links" },
+            { token: "--text-tertiary", label: "Tertiary", light: "#71717A", dark: "#71717A", contrastLight: "4.8:1 AA", contrastDark: "4.4:1 AA", role: "Eyebrows, hints, timestamps" }
         ]
     },
     {
         id: "borders",
-        title: "Borders & Focus Rings",
-        description: "Hairline 1px borders replace elevation shadows; focus rings snap to maximum monochrome contrast.",
+        title: "Borders & Focus",
+        description: "1px hairline dividers replace blur shadows.",
         tokens: [
-            { token: "--border-subtle", label: "Hairline Border", light: "#EAEAEA", dark: "#262626", role: "Structural dividers, cards, tables, header/footer rules" },
-            { token: "--border-strong", label: "Strong Border", light: "#D4D4D8", dark: "#3F3F46", role: "Hover states, modal frames, secondary button outlines" },
-            { token: "--border-focus", label: "Focus Ring", light: "#101216", dark: "#FFFFFF", role: "Keyboard focus outlines and active control indicators" }
+            { token: "--border-subtle", label: "Hairline", light: "#EAEAEA", dark: "#262626", role: "Structural dividers & cards" },
+            { token: "--border-strong", label: "Strong", light: "#D4D4D8", dark: "#3F3F46", role: "Hover borders & frames" },
+            { token: "--border-focus", label: "Focus", light: "#101216", dark: "#FFFFFF", role: "Keyboard focus outline" }
         ]
     },
     {
         id: "accent-status",
-        title: "Accent & Restrained Semantic Status",
-        description: "Interactive accents remain strictly monochrome. Only destructive/error states introduce restrained crimson.",
+        title: "Accent & Semantic Status",
+        description: "Strictly monochrome interaction; crimson is reserved exclusively for errors.",
         tokens: [
-            { token: "--accent", label: "Primary Accent", light: "#101216", dark: "#FFFFFF", role: "Primary CTA fill, active pills, slider progress fill" },
-            { token: "--accent-contrast", label: "Accent Ink", light: "#FFFFFF", dark: "#000000", role: "Text and icon foreground placed on --accent fills" },
-            { token: "--accent-soft", label: "Accent Soft", light: "rgba(16, 18, 22, 0.06)", dark: "rgba(255, 255, 255, 0.08)", role: "Tinted active icon buttons and running status pills" },
-            { token: "--status-success", label: "Status Success", light: "#27272A", dark: "#E4E4E7", role: "Monochrome completed / online status text" },
-            { token: "--status-warning", label: "Status Warning", light: "#3F3F46", dark: "#D4D4D8", role: "Monochrome caution / pending status text" },
-            { token: "--status-danger", label: "Status Danger", light: "#991B1B", dark: "#E5A0A0", contrastLight: "7.9:1 AAA", contrastDark: "9.8:1 AAA", role: "Functional error text and destructive actions only" },
-            { token: "--status-danger-soft", label: "Danger Surface", light: "rgba(153, 27, 27, 0.06)", dark: "rgba(229, 160, 160, 0.09)", role: "Error AlertCard and danger Callout background tint" }
+            { token: "--accent", label: "Accent", light: "#101216", dark: "#FFFFFF", role: "Primary CTA & active fill" },
+            { token: "--accent-contrast", label: "Accent Ink", light: "#FFFFFF", dark: "#000000", role: "Text on --accent fill" },
+            { token: "--status-success", label: "Success", light: "#27272A", dark: "#E4E4E7", role: "Monochrome ready state" },
+            { token: "--status-warning", label: "Warning", light: "#3F3F46", dark: "#D4D4D8", role: "Monochrome caution state" },
+            { token: "--status-danger", label: "Danger", light: "#991B1B", dark: "#E5A0A0", contrastLight: "7.9:1 AAA", contrastDark: "9.8:1 AAA", role: "Errors & destructive actions" }
         ]
     },
     {
         id: "showcase",
-        title: "Opposite-Theme Showcase Surfaces",
-        description: "ShowcaseMarquee cards invert against the active page theme so media thumbnails stand out cleanly without glow or drop shadows.",
+        title: "Inverted Showcase",
+        description: "Opposite-theme surfaces frame media cleanly without drop shadows.",
         tokens: [
-            { token: "--wu-showcase-bg", label: "Showcase Card BG", light: "#0B0B0C", dark: "#FFFFFF", role: "Inverted spotlight card backdrop" },
-            { token: "--wu-showcase-fg", label: "Showcase Card FG", light: "#FFFFFF", dark: "#101216", role: "Inverted spotlight card text & icons" }
+            { token: "--wu-showcase-bg", label: "Showcase BG", light: "#0B0B0C", dark: "#FFFFFF", role: "Inverted spotlight backdrop" },
+            { token: "--wu-showcase-fg", label: "Showcase Ink", light: "#FFFFFF", dark: "#101216", role: "Inverted spotlight label" }
         ]
     }
 ]
 
 export const UPLIGHT_SYNTAX_TOKENS = [
-    { token: "--tok-kw", ulToken: "--ul-syn-keyword", label: "Keyword", light: "#1864CF", dark: "#6EB8FF", sample: "func / return / if" },
-    { token: "--tok-type", ulToken: "--ul-syn-type", label: "Type", light: "#0A7568", dark: "#7BE5C2", sample: "Result / Str / Vec" },
-    { token: "--tok-fn", ulToken: "--ul-syn-func", label: "Function", light: "#07718A", dark: "#7FE5F2", sample: "renderToString()" },
-    { token: "--tok-str", ulToken: "--ul-syn-string", label: "String", light: "#1E753E", dark: "#A6E89F", sample: '"wrapup/styles.css"' },
-    { token: "--tok-num", ulToken: "--ul-syn-number", label: "Number", light: "#B04E18", dark: "#F9C48C", sample: "48 / 0.28 / 1200" },
-    { token: "--tok-prop", ulToken: "--ul-syn-property", label: "Property", light: "#2858AD", dark: "#C5DCFA", sample: "docsChapters" },
-    { token: "--tok-ann", ulToken: "--ul-syn-decorator", label: "Decorator", light: "#AE3762", dark: "#F7A6BE", sample: "@export / #derive" },
-    { token: "--tok-tag", ulToken: "--ul-syn-tag", label: "JSX / UPX Tag", light: "#BE3445", dark: "#F7969B", sample: "<SiteHeader />" },
-    { token: "--tok-op", ulToken: "--ul-syn-operator", label: "Operator", light: "#4B5768", dark: "#9BA7B8", sample: "=>  ===  &&" },
-    { token: "--tok-cmt", ulToken: "--ul-syn-comment", label: "Comment", light: "#5A6678", dark: "#7D889B", sample: "// flat monochrome" }
+    { token: "--tok-kw", ulToken: "--ul-syn-keyword", label: "Keyword", light: "#1864CF", dark: "#6EB8FF", sample: "func / return" },
+    { token: "--tok-type", ulToken: "--ul-syn-type", label: "Type", light: "#0A7568", dark: "#7BE5C2", sample: "Result<T>" },
+    { token: "--tok-fn", ulToken: "--ul-syn-func", label: "Function", light: "#07718A", dark: "#7FE5F2", sample: "render()" },
+    { token: "--tok-str", ulToken: "--ul-syn-string", label: "String", light: "#1E753E", dark: "#A6E89F", sample: '"wrapup"' },
+    { token: "--tok-num", ulToken: "--ul-syn-number", label: "Number", light: "#B04E18", dark: "#F9C48C", sample: "48 / 1200" },
+    { token: "--tok-prop", ulToken: "--ul-syn-property", label: "Property", light: "#2858AD", dark: "#C5DCFA", sample: "activeSlug" },
+    { token: "--tok-ann", ulToken: "--ul-syn-decorator", label: "Decorator", light: "#AE3762", dark: "#F7A6BE", sample: "@export" },
+    { token: "--tok-tag", ulToken: "--ul-syn-tag", label: "UPX Tag", light: "#BE3445", dark: "#F7969B", sample: "<SiteHeader />" },
+    { token: "--tok-op", ulToken: "--ul-syn-operator", label: "Operator", light: "#4B5768", dark: "#9BA7B8", sample: "=>  ===" },
+    { token: "--tok-cmt", ulToken: "--ul-syn-comment", label: "Comment", light: "#5A6678", dark: "#7D889B", sample: "// flat UI" }
 ]
 
 export const UPLIGHT_ANSI_PALETTE = [
@@ -288,4 +268,24 @@ export const UPLIGHT_ANSI_PALETTE = [
     { idx: 13, name: "Bright Magenta", token: "--ul-ansi-13", light: "#C54E78", dark: "#FBC4D4" },
     { idx: 14, name: "Bright Cyan", token: "--ul-ansi-14", light: "#108AA6", dark: "#A8F0F8" },
     { idx: 15, name: "Bright White", token: "--ul-ansi-15", light: "#0E131B", dark: "#F7FAFE" }
+]
+
+export const SPACING_TOKENS = [
+    { token: "--space-1", px: 4, role: "Micro icon gap" },
+    { token: "--space-2", px: 8, role: "Inline control gap" },
+    { token: "--space-3", px: 12, role: "Compact padding & rows" },
+    { token: "--space-4", px: 16, role: "Standard gutter & gap" },
+    { token: "--space-5", px: 20, role: "Desktop padding & modals" },
+    { token: "--space-6", px: 24, role: "Section inner rhythm" },
+    { token: "--space-8", px: 32, role: "Docs column & block gap" },
+    { token: "--space-10", px: 40, role: "Vertical buffer" },
+    { token: "--space-12", px: 48, role: "Section vertical padding" }
+]
+
+export const RADII_TOKENS = [
+    { token: "--radius-xs", value: "6px", label: "XS", role: "Kbd & compact tags" },
+    { token: "--radius-sm", value: "8px", label: "SM", role: "Buttons, inputs, nav" },
+    { token: "--radius-md", value: "12px", label: "MD", role: "Cards, code, modals" },
+    { token: "--radius-lg", value: "16px", label: "LG", role: "Sheets & mega-panel" },
+    { token: "--radius-pill", value: "9999px", label: "Pill", role: "Badges & toasts" }
 ]
