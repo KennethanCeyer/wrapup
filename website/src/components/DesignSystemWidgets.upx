@@ -260,7 +260,7 @@ export func SyntaxPaletteWidget({ theme, compact }) {
                         <span className="wu-syntax-hex tnum">{isCopied ? "Copied" : hex}</span>
                     </div>
                     <div className="wu-syntax-sample" style={{ color: hex }}>{st.sample}</div>
-                    {!compact && <div className="wu-syntax-tokens">{st.token} &rarr; {st.ulToken}</div>}
+                    {!compact && <div className="wu-syntax-tokens">{st.token} → {st.ulToken}</div>}
                 </button>
             })}
         </div>
