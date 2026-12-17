@@ -1,7 +1,7 @@
 // Syntax-highlighted CodeBlock with Copy button, optional async execution, and inline output pane.
 import { useEffect, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton.upx'
-import { highlightLine } from '../utils/syntax.upx'
+import { highlightCode } from '../utils/syntax.upx'
 
 export func CodeBlock({
     code,
@@ -18,7 +18,6 @@ export func CodeBlock({
     const runSeqRef = useRef(0)
 
     const source = String(code == null ? "" : code)
-    const lines = source.split("\n")
     const resolvedLang = lang || "up"
 
     useEffect(() => {
@@ -80,7 +79,7 @@ export func CodeBlock({
             </div>
         </div>
         <pre className="code-pre">
-            <code>{lines.map((ln, idx) => <span key={idx}>{highlightLine(ln, resolvedLang, idx)}{idx < lines.length - 1 ? "\n" : ""}</span>)}</code>
+            <code>{highlightCode(source, resolvedLang)}</code>
         </pre>
         {runResult != null && <div className="code-output" role="region" aria-label="Execution output">
             <div className="code-output-bar">

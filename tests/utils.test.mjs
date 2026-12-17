@@ -264,6 +264,23 @@ test("syntax highlighter handles up, upx, bash, json, toml, js, text, comments, 
   const jsHtml = renderSSR(React.createElement("pre", null, highlightCode("// js comment\nconst a = 'ok' // tail", "js")));
   assert.match(jsHtml, /tok-cmt/);
   assert.match(jsHtml, /tok-str/);
+
+  // up: // is floor division operator (NOT a comment), .str() is tok-fn, triple-quoted strings & /* */ block comments span lines cleanly
+  const upDivHtml = renderSSR(React.createElement("pre", null, highlightCode("groups = total // 4\ns = sb.str()\nname = file.up", "up")));
+  assert.doesNotMatch(upDivHtml, /tok-cmt/);
+  assert.match(upDivHtml, /tok-op">\/\/<\/span>/);
+  assert.match(upDivHtml, /tok-fn">str<\/span>/);
+  assert.match(upDivHtml, /tok-prop">up<\/span>/);
+
+  const upMultiHtml = renderSSR(React.createElement("pre", null, highlightCode(
+    '/* inline */\n/* multi\nline comment */\ns = """\nfunc tick() -> int { return 1 }\n""", "ai.up"\nt = """one"""\nb = ```\nhello\n```',
+    "up"
+  )));
+  assert.match(upMultiHtml, /tok-cmt">\/\* inline \*\/<\/span>/);
+  assert.match(upMultiHtml, /tok-cmt">line comment \*\/<\/span>/);
+  assert.match(upMultiHtml, /tok-str">&quot;&quot;&quot;<\/span><span>, <\/span><span class="tok-str">&quot;ai\.up&quot;<\/span>/);
+  assert.match(upMultiHtml, /tok-str">&quot;&quot;&quot;one&quot;&quot;&quot;<\/span>/);
+  assert.match(upMultiHtml, /tok-str">```<\/span>/);
 });
 
 test("design tokens import UpLight CSS custom properties and map semantic syntax tokens cleanly", async () => {
