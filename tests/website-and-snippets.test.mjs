@@ -118,11 +118,14 @@ test("Runnable CodeBlock snippets execute cleanly and no shell snippets are mark
         const tmpFile = path.join(tmpDir, `snippet_${i}.${blk.lang}`);
         fs.writeFileSync(tmpFile, `${blk.code}\n`, "utf8");
         if (upBin) {
-          const out = execFileSync(upBin, ["run", tmpFile], { encoding: "utf8", timeout: 15000 });
+          if (blk.lang === "up") {
+            execFileSync(upBin, ["lint", tmpFile], { encoding: "utf8", timeout: 30000 });
+          }
+          const out = execFileSync(upBin, ["run", tmpFile], { encoding: "utf8", timeout: 30000 });
           assert.ok(out.trim().length > 0, `up run produced empty output for ${blk.file}`);
         }
         if (upxBin) {
-          const out = execFileSync(upxBin, ["run", tmpFile], { encoding: "utf8", timeout: 15000 });
+          const out = execFileSync(upxBin, ["run", tmpFile], { encoding: "utf8", timeout: 30000 });
           assert.ok(out.trim().length > 0, `upx run produced empty output for ${blk.file}`);
         }
       }

@@ -8,6 +8,7 @@ on:
       - "website/**"
       - "scripts/**"
       - "package.json"
+      - "upkg.toml"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
@@ -19,6 +20,10 @@ concurrency:
   group: deploy-web-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  UP_VERSION: "0.3.0"
+  UPTRANS_VERSION: "0.2.0"
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -29,22 +34,31 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install standalone up v0.3.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/up" version --verbose
+
       - name: Install uptrans Linux binary
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/latest/download/uptrans-linux-x86_64" \
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
             -o "$HOME/.local/bin/uptrans"
           chmod +x "$HOME/.local/bin/uptrans"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/uptrans" version
 
-      - name: Build, verify coverage, and pack wrapup package
+      - name: Lint, build, verify coverage, and pack wrapup package
         shell: bash
         run: |
           set -euo pipefail
+          up lint src/ website/src/
           npm install
           npm run build
           npm run test:coverage

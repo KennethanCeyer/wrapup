@@ -26,10 +26,10 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "installation",
                 heading: "Installation",
-                body: "Add wrapup alongside react and react-dom in your website package.json, or register it in upkg.toml for up toolchain discovery.",
-                codeTitle: "Install via npm or release tarball",
+                body: "Add wrapup alongside react and react-dom in your website package.json, and pin standalone up v0.3.0 under [toolchain] in upkg.toml for consistent toolchain discovery.",
+                codeTitle: "Install via npm or release tarball (up v0.3.0 toolchain)",
                 codeLang: "bash",
-                code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.3/wrapup-0.2.3.tgz"
+                code: "curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh\nnpm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.3/wrapup-0.2.3.tgz"
             },
             {
                 id: "stylesheet-entry",
@@ -381,10 +381,10 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "test-strategy",
                 heading: "Testing Compiled .upx Output Directly",
-                body: "Rather than mocking away the compiler, wrapup builds every .upx file through `uptrans emit-js src -o dist` first and executes the full test suite directly against `dist/`. Because uptrans emits v3 source maps alongside every module, `c8` reports exact line, statement, function, and branch coverage mapped back to the original `.upx` source files.",
-                codeTitle: "Running build and coverage tests",
+                body: "wrapup pins standalone up v0.3.0 in upkg.toml (`[toolchain] up = \"0.3.0\"`) and builds every .upx file through `uptrans emit-js src -o dist` first, then executes the full test suite directly against `dist/`. Because uptrans emits v3 source maps alongside every module, `c8` reports exact line, statement, function, and branch coverage mapped back to the original `.upx` source files.",
+                codeTitle: "Running lint, build, and coverage tests under up v0.3.0",
                 codeLang: "bash",
-                code: "npm run build\nnpm run test:coverage"
+                code: "up version --verbose\nup lint src/ website/src/\nnpm run build\nnpm run test:coverage"
             },
             {
                 id: "coverage-targets",

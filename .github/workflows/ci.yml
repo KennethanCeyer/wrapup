@@ -12,6 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UP_VERSION: "0.3.0"
+  UPTRANS_VERSION: "0.2.0"
+
 jobs:
   build-and-test:
     name: Build & Test (${{ matrix.label }})
@@ -21,184 +25,100 @@ jobs:
         include:
           - label: Linux x86_64
             os: ubuntu-latest
-            zig_arch: linux-x86_64
-            bootstrap_target: ""
+            uptrans_asset: uptrans-linux-x86_64
           - label: macOS arm64
-            os: macos-latest
-            zig_arch: macos-aarch64
-            bootstrap_target: "aarch64-macos"
+            os: macos-15
+            uptrans_asset: uptrans-darwin-aarch64
           - label: Windows x86_64
             os: windows-latest
-            zig_arch: windows-x86_64
-            bootstrap_target: "x86_64-windows-gnu"
+            uptrans_asset: uptrans-windows-x86_64.exe
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout up compiler core
-        uses: actions/checkout@v4
-        with:
-          repository: KennethanCeyer/up
-          path: up
-
-      - name: Checkout upx frontend into up/upx
-        uses: actions/checkout@v4
-        with:
-          repository: KennethanCeyer/upx
-          path: up/upx
-
-      - name: Checkout uptrans into up/uptrans
-        uses: actions/checkout@v4
-        with:
-          repository: KennethanCeyer/uptrans
-          path: up/uptrans
-
       - name: Checkout wrapup
         uses: actions/checkout@v4
-        with:
-          path: wrapup
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install Zig 0.13.0 (Unix)
+      - name: Install standalone up v0.3.0 (Unix)
         if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          mkdir -p "$HOME/.local/opt" "$HOME/.local/bin"
-          curl -fsSL "https://ziglang.org/download/0.13.0/zig-${{ matrix.zig_arch }}-0.13.0.tar.xz" \
-            | tar -xJ -C "$HOME/.local/opt"
-          ln -sf "$HOME/.local/opt/zig-${{ matrix.zig_arch }}-0.13.0/zig" "$HOME/.local/bin/zig"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/zig" version
-
-      - name: Install Zig 0.13.0 (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ZigDir = Join-Path $env:RUNNER_TEMP "zig"
-          New-Item -ItemType Directory -Path $ZigDir -Force | Out-Null
-          $ZipPath = Join-Path $ZigDir "zig.zip"
-          Invoke-WebRequest -Uri "https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip" -OutFile $ZipPath -UseBasicParsing
-          tar.exe -xf $ZipPath -C $ZigDir
-          $ZigBin = Join-Path $ZigDir "zig-windows-x86_64-0.13.0"
-          Add-Content -Path $env:GITHUB_PATH -Value $ZigBin
-          & (Join-Path $ZigBin "zig.exe") version
-
-      - name: Bootstrap and build up compiler from core (Unix)
-        if: runner.os != 'Windows'
-        working-directory: up
         shell: bash
         run: |
           set -euo pipefail
-          sh ./install.sh
-          export UP_RUNTIME_DIR="$PWD/runtime"
-          if [ -n "${{ matrix.bootstrap_target }}" ]; then
-            UP_NO_SPLIT=1 up build -O2 --no-cache --target ${{ matrix.bootstrap_target }} -o "${RUNNER_TEMP:-/tmp}/up-stage1" src/main.up
-            UP_NO_SPLIT=1 "${RUNNER_TEMP:-/tmp}/up-stage1" build -O2 --no-cache -o "${RUNNER_TEMP:-/tmp}/up-stage2" src/main.up
-          else
-            up build -O2 --no-cache -o "${RUNNER_TEMP:-/tmp}/up-stage1" src/main.up
-            "${RUNNER_TEMP:-/tmp}/up-stage1" build -O2 --no-cache -o "${RUNNER_TEMP:-/tmp}/up-stage2" src/main.up
-          fi
-          mv -f "${RUNNER_TEMP:-/tmp}/up-stage2" "$HOME/.local/bin/up"
-          chmod +x "$HOME/.local/bin/up"
-          rm -rf "$HOME/.local/share/up/runtime" "$HOME/.local/share/up/docs"
-          mkdir -p "$HOME/.local/share/up"
-          cp -R runtime "$HOME/.local/share/up/runtime"
-          cp -R docs "$HOME/.local/share/up/docs"
-          up version
+          curl -fsSL "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/up" version --verbose
+          "$HOME/.local/bin/up" env
 
-      - name: Bootstrap and build up compiler from core (Windows)
+      - name: Install standalone up v0.3.0 (Windows)
         if: runner.os == 'Windows'
-        working-directory: up
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = "Stop"
-          pwsh -NoProfile -File .\install.ps1
-          $UpRoot = Join-Path $env:LOCALAPPDATA "up"
-          $UpBinDir = Join-Path $UpRoot "bin"
+          $Script = Join-Path $env:RUNNER_TEMP "install-up.ps1"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KennethanCeyer/up/v$($env:UP_VERSION)/install.ps1" -OutFile $Script -UseBasicParsing
+          pwsh -NoProfile -File $Script
+          $UpBinDir = Join-Path $env:LOCALAPPDATA "up\bin"
           Add-Content -Path $env:GITHUB_PATH -Value $UpBinDir
+          & (Join-Path $UpBinDir "up.exe") version --verbose
+          & (Join-Path $UpBinDir "up.exe") env
 
-          Get-ChildItem -Path "runtime\*.ll" | ForEach-Object {
-            $txt = [IO.File]::ReadAllText($_.FullName).Replace("`r`n", "`n")
-            [IO.File]::WriteAllText($_.FullName, $txt, (New-Object System.Text.UTF8Encoding($false)))
-          }
-          $OrigPath = $env:PATH
-          $env:PATH = "C:\Program Files\Git\usr\bin;$UpBinDir;$OrigPath"
-          $env:UP_RUNTIME_DIR = (Resolve-Path "runtime").Path
-          $env:UP_NO_SPLIT = "1"
-          $env:UP_CACHE_DIR = Join-Path $env:RUNNER_TEMP "up-boot-cache"
-
-          $Stage1 = Join-Path $env:RUNNER_TEMP "up-stage1.exe"
-          $Stage2 = Join-Path $env:RUNNER_TEMP "up-stage2.exe"
-          & (Join-Path $UpBinDir "up.exe") build -O2 --no-cache --target x86_64-windows-gnu -o $Stage1 src/main.up
-          if (-not (Test-Path $Stage1)) {
-            $CachedExe = Get-ChildItem -Path $env:UP_CACHE_DIR -Filter "bin_*.exe" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-            if ($CachedExe) { Copy-Item -Path $CachedExe.FullName -Destination $Stage1 -Force }
-          }
-          if (-not (Test-Path $Stage1)) { throw "Failed to bootstrap up stage1 compiler (exit $LASTEXITCODE)" }
-
-          $env:PATH = "$UpBinDir;$OrigPath"
-          Remove-Item Env:\UP_NO_SPLIT -ErrorAction SilentlyContinue
-          $env:UP_CACHE_DIR = Join-Path $env:RUNNER_TEMP "up-native-cache"
-          & $Stage1 build -O2 --no-cache -o $Stage2 src/main.up
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Stage2)) { throw "Failed to build native Windows up stage2 compiler (exit $LASTEXITCODE)" }
-
-          Copy-Item -Path $Stage2 -Destination (Join-Path $UpBinDir "up.exe") -Force
-          $RtDst = Join-Path $UpRoot "runtime"
-          if (Test-Path $RtDst) { Remove-Item -Path $RtDst -Recurse -Force }
-          Copy-Item -Path "runtime" -Destination $RtDst -Recurse -Force
-          $DocsDst = Join-Path $UpRoot "docs"
-          if (Test-Path $DocsDst) { Remove-Item -Path $DocsDst -Recurse -Force }
-          Copy-Item -Path "docs" -Destination $DocsDst -Recurse -Force
-
-          & (Join-Path $UpBinDir "up.exe") version
-
-      - name: Build native uptrans binary (-O3) (Unix)
+      - name: Install uptrans binary (Unix)
         if: runner.os != 'Windows'
-        working-directory: up/uptrans
         shell: bash
         run: |
-          UP_PATH=src:plugins/dts:plugins/jsx:plugins/js_interop:plugins/web_assets:../upx/src:../src \
-            up build -O3 --no-cache -o "$HOME/.local/bin/uptrans" src/main.up
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/${{ matrix.uptrans_asset }}" \
+            -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
           "$HOME/.local/bin/uptrans" version
 
-      - name: Build native uptrans binary (-O3) (Windows)
+      - name: Install uptrans binary (Windows)
         if: runner.os == 'Windows'
-        working-directory: up/uptrans
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $env:UP_NO_SPLIT = "1"
-          $env:UP_PATH = "src;plugins/dts;plugins/jsx;plugins/js_interop;plugins/web_assets;../upx/src;../src"
-          $UptransOut = Join-Path $env:LOCALAPPDATA "up\bin\uptrans.exe"
-          & up.exe build -O3 --no-cache -o $UptransOut src/main.up
-          if ($LASTEXITCODE -ne 0) { throw "Failed to build uptrans.exe (exit $LASTEXITCODE)" }
+          $BinDir = Join-Path $env:LOCALAPPDATA "up\bin"
+          New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
+          $UptransOut = Join-Path $BinDir "uptrans.exe"
+          Invoke-WebRequest -Uri "https://github.com/KennethanCeyer/uptrans/releases/download/v$($env:UPTRANS_VERSION)/${{ matrix.uptrans_asset }}" -OutFile $UptransOut -UseBasicParsing
           Add-Content -Path $env:GITHUB_ENV -Value "UPTRANS_BIN=$UptransOut"
           & $UptransOut version
 
+      - name: Verify up lint (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: up lint src/ website/src/
+
+      - name: Verify up lint (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & up.exe lint src/ website/src/
+          if ($LASTEXITCODE -ne 0) { throw "up lint failed on Windows (exit $LASTEXITCODE)" }
+
       - name: Install dependencies
-        working-directory: wrapup
         run: npm install
 
       - name: Build wrapup package
-        working-directory: wrapup
         run: npm run build
 
       - name: Verify >=95% coverage
-        working-directory: wrapup
         run: npm run test:coverage
 
       - name: Pack local wrapup tarball
-        working-directory: wrapup
         run: npm pack --silent
 
       - name: Build wrapup.uplang.dev website (Unix)
         if: runner.os != 'Windows'
-        working-directory: wrapup/website
+        working-directory: website
         shell: bash
         run: |
           rm -f package-lock.json
@@ -207,10 +127,11 @@ jobs:
           test -f dist/index.html
           test -f dist/storyboard/index.html
           test -f dist/attribution/index.html
+          test -f dist/sitemap.xml
 
       - name: Build wrapup.uplang.dev website (Windows)
         if: runner.os == 'Windows'
-        working-directory: wrapup/website
+        working-directory: website
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -219,6 +140,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "website npm install failed (exit $LASTEXITCODE)" }
           npm run build
           if ($LASTEXITCODE -ne 0) { throw "website build failed (exit $LASTEXITCODE)" }
-          foreach ($f in @("dist/index.html", "dist/storyboard/index.html", "dist/attribution/index.html")) {
+          foreach ($f in @("dist/index.html", "dist/storyboard/index.html", "dist/attribution/index.html", "dist/sitemap.xml")) {
             if (-not (Test-Path $f)) { throw "Missing generated website file: $f" }
           }

@@ -112,11 +112,17 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 
 <details>
-<summary>Build and test from source</summary>
+<summary>Build and test from source (standalone up v0.3.0)</summary>
+
+`wrapup` pins `up = "0.3.0"` under `[toolchain]` in [upkg.toml](./upkg.toml). Install the standalone `up v0.3.0` toolchain and `uptrans` binary (no Zig or external LLVM toolchain required):
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh
+up version --verbose
+up lint src/ website/src/
 npm run build
 npm run test:coverage
+npm run website:build
 ```
 
 See [wrapup.uplang.dev/docs/testing-and-coverage](https://wrapup.uplang.dev/docs/testing-and-coverage) for test architecture and coverage reports.
