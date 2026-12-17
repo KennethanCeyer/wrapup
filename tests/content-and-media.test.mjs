@@ -422,16 +422,21 @@ test("ImageLightbox, ThemeAsset, AsciiHeroCanvas, AnimatedRoles, ShowcaseMarquee
   await waitMs(100);
   await sm.unmount();
 
-  // TermrecPlayer
-  assert.equal(resolveTermrecTheme("dark"), "minimal-dark");
-  assert.equal(resolveTermrecTheme("light"), "minimal-light");
+  // TermrecPlayer (themes imported from @kennethanceyer/uplight)
+  assert.equal(resolveTermrecTheme("dark").name, "uplight-dark");
+  assert.equal(resolveTermrecTheme("light").name, "uplight-light");
+  assert.equal(resolveTermrecTheme("dusk").name, "uplight-dusk");
+  assert.equal(resolveTermrecTheme("paper").name, "uplight-paper");
+  assert.equal(resolveTermrecTheme("custom-fallback").name, "uplight-dark");
+  const customObj = { name: "custom", mode: "dark", bg: "#000000", fg: "#ffffff", cursor: "#ffffff", border: "#222222", chromeBg: "#111111", muted: "#888888", fontFamily: "monospace", fontSize: 14, palette: [] };
+  assert.equal(resolveTermrecTheme(customObj), customObj);
   document.documentElement.setAttribute("data-theme", "dark");
-  assert.equal(resolveTermrecTheme(null), "minimal-dark");
+  assert.equal(resolveTermrecTheme(null).name, "uplight-dark");
   document.documentElement.setAttribute("data-theme", "light");
-  assert.equal(resolveTermrecTheme(null), "minimal-light");
+  assert.equal(resolveTermrecTheme(null).name, "uplight-light");
 
   let mountedOpts = null;
-  let updatedTheme = "";
+  let updatedTheme = null;
   let destroyed = false;
   const mockMount = (_el, _cast, opts) => {
     mountedOpts = opts;
@@ -446,14 +451,14 @@ test("ImageLightbox, ThemeAsset, AsciiHeroCanvas, AnimatedRoles, ShowcaseMarquee
     title: "demo",
     className: "tp-extra",
   }));
-  assert.equal(mountedOpts.theme, "minimal-light");
+  assert.equal(mountedOpts.theme.name, "uplight-light");
   await tp.rerender(React.createElement(TermrecPlayer, {
     cast: "{\"version\":2}",
     mountPlayer: mockMount,
     title: "demo",
     themeOverride: "dark",
   }));
-  assert.equal(updatedTheme, "minimal-dark");
+  assert.equal(updatedTheme.name, "uplight-dark");
   await tp.unmount();
   assert.equal(destroyed, true);
 

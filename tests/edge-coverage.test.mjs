@@ -220,7 +220,7 @@ test("deep interaction coverage for SiteHeader, DocsLayout, CodeBlock, ImageLigh
   window.HTMLCanvasElement.prototype.getBoundingClientRect = origRect;
 
   // 7. TermrecPlayer: MutationObserver fires when data-theme changes
-  let observedTheme = "";
+  let observedTheme = null;
   const tp = await mountComponent(React.createElement(TermrecPlayer, {
     cast: "{}",
     mountPlayer: () => ({
@@ -230,7 +230,7 @@ test("deep interaction coverage for SiteHeader, DocsLayout, CodeBlock, ImageLigh
   }));
   document.documentElement.setAttribute("data-theme", "dark");
   await waitMs(30);
-  assert.equal(observedTheme, "minimal-dark");
+  assert.equal(observedTheme.name, "uplight-dark");
   await tp.unmount();
 
   // 8. Misc small branches: PoweredByWrapup custom props, ThemeAsset lazy, ThemeSwitcher light, LanguageSwitcher string options, AnimatedRoles single item, ShowcaseMarquee non-left click + clamp

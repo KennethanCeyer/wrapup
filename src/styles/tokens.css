@@ -1,6 +1,6 @@
 /* wrapup Design System Tokens
  * Flat, monochrome minimalist UI chrome with adaptive Light (#ffffff) and Dark (#000000) themes,
- * paired with a high-contrast semantic syntax palette for source code snippets.
+ * paired with semantic syntax highlighting imported directly from @kennethanceyer/uplight.
  * Zero drop shadows. 4px spatial rhythm. Gilroy + Pretendard + Roboto Mono.
  */
 
@@ -49,7 +49,7 @@
   --bg-subtle: #fafafa;
   --bg-elevated: #f4f4f5;
   --bg-active: #e4e4e7;
-  --bg-code: #fafafa;
+  --bg-code: var(--ul-bg-subtle);
 
   --text-primary: #101216;
   --text-secondary: #52525b;
@@ -70,21 +70,21 @@
   --status-danger: #991b1b;
   --status-danger-soft: rgba(153, 27, 27, 0.06);
 
-  /* Semantic syntax highlighting palette (Light) */
-  --tok-cmt: #6e7781;
-  --tok-kw: #8250df;
-  --tok-type: #0e7490;
-  --tok-str: #15803d;
-  --tok-num: #c2410c;
-  --tok-fn: #0550ae;
-  --tok-ann: #a16207;
-  --tok-prop: #be123c;
-  --tok-tag: #be123c;
-  --tok-op: #52525b;
+  /* Semantic syntax highlighting palette imported from @kennethanceyer/uplight */
+  --tok-cmt: var(--ul-syn-comment);
+  --tok-kw: var(--ul-syn-keyword);
+  --tok-type: var(--ul-syn-type);
+  --tok-str: var(--ul-syn-string);
+  --tok-num: var(--ul-syn-number);
+  --tok-fn: var(--ul-syn-func);
+  --tok-ann: var(--ul-syn-decorator);
+  --tok-prop: var(--ul-syn-property);
+  --tok-tag: var(--ul-syn-tag);
+  --tok-op: var(--ul-syn-operator);
 
-  /* Code editor semantic syntax aliases (Light) */
-  --code-bg: #f6f6f7;
-  --code-gutter: #9a9aa2;
+  /* Code editor semantic syntax aliases */
+  --code-bg: var(--ul-bg-subtle);
+  --code-gutter: var(--ul-text-muted);
   --code-kw: var(--tok-kw);
   --code-str: var(--tok-str);
   --code-num: var(--tok-num);
@@ -122,7 +122,7 @@
   --color-inline-bg: var(--bg-elevated);
   --color-inline-text: var(--text-primary);
   --code-block-bg: var(--bg-code);
-  --code-block-fg: var(--text-primary);
+  --code-block-fg: var(--ul-text-primary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -132,7 +132,7 @@
     --bg-subtle: #111111;
     --bg-elevated: #1a1a1a;
     --bg-active: #27272a;
-    --bg-code: #0c0c0d;
+    --bg-code: var(--ul-bg-canvas);
 
     --text-primary: #ffffff;
     --text-secondary: #a1a1aa;
@@ -153,35 +153,10 @@
     --status-danger: #e5a0a0;
     --status-danger-soft: rgba(229, 160, 160, 0.09);
 
-    /* Semantic syntax highlighting palette (Dark) */
-    --tok-cmt: #8b949e;
-    --tok-kw: #d2a8ff;
-    --tok-type: #56d4dd;
-    --tok-str: #7ee787;
-    --tok-num: #ffa657;
-    --tok-fn: #79c0ff;
-    --tok-ann: #f2cc60;
-    --tok-prop: #ff7b72;
-    --tok-tag: #ff7b72;
-    --tok-op: #a1a1aa;
-
-    --code-bg: #111113;
-    --code-gutter: #5c5c64;
-    --code-kw: var(--tok-kw);
-    --code-str: var(--tok-str);
-    --code-num: var(--tok-num);
-    --code-cmt: var(--tok-cmt);
-    --code-type: var(--tok-type);
-    --code-fn: var(--tok-fn);
-    --code-ann: var(--tok-ann);
-    --code-prop: var(--tok-prop);
-    --code-tag: var(--tok-tag);
-    --code-op: var(--tok-op);
-    --code-keyword: var(--tok-kw);
-    --code-string: var(--tok-str);
-    --code-number: var(--tok-num);
-    --code-comment: var(--tok-cmt);
-    --code-operator: var(--tok-op);
+    --code-bg: var(--ul-bg-canvas);
+    --code-gutter: var(--ul-text-muted);
+    --code-block-bg: var(--bg-code);
+    --code-block-fg: var(--ul-text-primary);
 
     --pattern-rgb: 255, 255, 255;
     --invert-if-dark: invert(1);
@@ -200,7 +175,7 @@ html[data-theme="light"],
   --bg-subtle: #fafafa;
   --bg-elevated: #f4f4f5;
   --bg-active: #e4e4e7;
-  --bg-code: #fafafa;
+  --bg-code: var(--ul-bg-subtle);
 
   --text-primary: #101216;
   --text-secondary: #52525b;
@@ -221,35 +196,10 @@ html[data-theme="light"],
   --status-danger: #991b1b;
   --status-danger-soft: rgba(153, 27, 27, 0.06);
 
-  /* Semantic syntax highlighting palette (Light) */
-  --tok-cmt: #6e7781;
-  --tok-kw: #8250df;
-  --tok-type: #0e7490;
-  --tok-str: #15803d;
-  --tok-num: #c2410c;
-  --tok-fn: #0550ae;
-  --tok-ann: #a16207;
-  --tok-prop: #be123c;
-  --tok-tag: #be123c;
-  --tok-op: #52525b;
-
-  --code-bg: #f6f6f7;
-  --code-gutter: #9a9aa2;
-  --code-kw: var(--tok-kw);
-  --code-str: var(--tok-str);
-  --code-num: var(--tok-num);
-  --code-cmt: var(--tok-cmt);
-  --code-type: var(--tok-type);
-  --code-fn: var(--tok-fn);
-  --code-ann: var(--tok-ann);
-  --code-prop: var(--tok-prop);
-  --code-tag: var(--tok-tag);
-  --code-op: var(--tok-op);
-  --code-keyword: var(--tok-kw);
-  --code-string: var(--tok-str);
-  --code-number: var(--tok-num);
-  --code-comment: var(--tok-cmt);
-  --code-operator: var(--tok-op);
+  --code-bg: var(--ul-bg-subtle);
+  --code-gutter: var(--ul-text-muted);
+  --code-block-bg: var(--bg-code);
+  --code-block-fg: var(--ul-text-primary);
 
   --pattern-rgb: 16, 18, 22;
   --invert-if-dark: none;
@@ -267,7 +217,7 @@ html[data-theme="dark"],
   --bg-subtle: #111111;
   --bg-elevated: #1a1a1a;
   --bg-active: #27272a;
-  --bg-code: #0c0c0d;
+  --bg-code: var(--ul-bg-canvas);
 
   --text-primary: #ffffff;
   --text-secondary: #a1a1aa;
@@ -288,35 +238,10 @@ html[data-theme="dark"],
   --status-danger: #e5a0a0;
   --status-danger-soft: rgba(229, 160, 160, 0.09);
 
-  /* Semantic syntax highlighting palette (Dark) */
-  --tok-cmt: #8b949e;
-  --tok-kw: #d2a8ff;
-  --tok-type: #56d4dd;
-  --tok-str: #7ee787;
-  --tok-num: #ffa657;
-  --tok-fn: #79c0ff;
-  --tok-ann: #f2cc60;
-  --tok-prop: #ff7b72;
-  --tok-tag: #ff7b72;
-  --tok-op: #a1a1aa;
-
-  --code-bg: #111113;
-  --code-gutter: #5c5c64;
-  --code-kw: var(--tok-kw);
-  --code-str: var(--tok-str);
-  --code-num: var(--tok-num);
-  --code-cmt: var(--tok-cmt);
-  --code-type: var(--tok-type);
-  --code-fn: var(--tok-fn);
-  --code-ann: var(--tok-ann);
-  --code-prop: var(--tok-prop);
-  --code-tag: var(--tok-tag);
-  --code-op: var(--tok-op);
-  --code-keyword: var(--tok-kw);
-  --code-string: var(--tok-str);
-  --code-number: var(--tok-num);
-  --code-comment: var(--tok-cmt);
-  --code-operator: var(--tok-op);
+  --code-bg: var(--ul-bg-canvas);
+  --code-gutter: var(--ul-text-muted);
+  --code-block-bg: var(--bg-code);
+  --code-block-fg: var(--ul-text-primary);
 
   --pattern-rgb: 255, 255, 255;
   --invert-if-dark: invert(1);

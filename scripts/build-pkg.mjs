@@ -127,7 +127,28 @@ export declare function AsciiHeroCanvas(props: Record<string, any>): ReactNode;
 export declare function AnimatedRoles(props: Record<string, any>): ReactNode;
 export declare function ShowcaseMarquee(props: Record<string, any>): ReactNode;
 export declare function TermrecPlayer(props: Record<string, any>): ReactNode;
-export declare function resolveTermrecTheme(themeOverride?: string | null): "minimal-light" | "minimal-dark";
+export declare function resolveTermrecTheme(themeOverride?: string | Record<string, any> | null): {
+  name: string;
+  mode: "dark" | "light";
+  bg: string;
+  fg: string;
+  cursor: string;
+  border: string;
+  chromeBg: string;
+  muted: string;
+  fontFamily: string;
+  fontSize: number;
+  palette: string[];
+};
+export {
+  UPLIGHT_THEMES,
+  UPLIGHT_DARK,
+  UPLIGHT_LIGHT,
+  UPLIGHT_DUSK,
+  UPLIGHT_PAPER,
+  getUpLightTheme,
+  toTermrecTheme,
+} from "@kennethanceyer/uplight";
 
 export declare function BottomSheet(props: Record<string, any>): ReactNode;
 export declare function SegmentedControl(props: Record<string, any>): ReactNode;
@@ -186,14 +207,19 @@ function main() {
     stdio: "inherit",
   });
 
-  const tokensCss = fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8");
+  const uplightCssPath = path.join(rootDir, "node_modules", "@kennethanceyer", "uplight", "themes", "css", "uplight.css");
+  if (!fs.existsSync(uplightCssPath)) {
+    throw new Error(`Missing @kennethanceyer/uplight CSS at ${uplightCssPath}. Run npm install first.`);
+  }
+  const uplightCss = fs.readFileSync(uplightCssPath, "utf8");
+  const tokensCss = `${uplightCss}\n${fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8")}`;
   const wrapupCss = fs.readFileSync(path.join(srcDir, "styles", "wrapup.css"), "utf8");
 
   fs.writeFileSync(path.join(distDir, "tokens.css"), tokensCss, "utf8");
   fs.writeFileSync(path.join(distDir, "styles.css"), `${tokensCss}\n${wrapupCss}`, "utf8");
   fs.writeFileSync(path.join(distDir, "index.d.ts"), INDEX_DTS, "utf8");
 
-  console.log("[wrapup] built dist/ ESM modules, tokens.css, styles.css, and index.d.ts");
+  console.log("[wrapup] built dist/ ESM modules, tokens.css (with @kennethanceyer/uplight), styles.css, and index.d.ts");
 }
 
 main();

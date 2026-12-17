@@ -1,14 +1,30 @@
-// Adaptive Termrec .cast player wrapper with live html[data-theme] synchronization.
+// Adaptive Termrec .cast player wrapper synced to html[data-theme] and styled directly from @kennethanceyer/uplight.
 import { useEffect, useRef } from 'react'
+import { toTermrecTheme } from '@kennethanceyer/uplight'
 
 export func resolveTermrecTheme(themeOverride) {
-    if themeOverride === "dark" { return "minimal-dark" }
-    if themeOverride === "light" { return "minimal-light" }
+    if themeOverride && typeof themeOverride === "object" { return themeOverride }
+    if themeOverride {
+        const key = String(themeOverride).trim().toLowerCase()
+        if key === "dark" || key === "minimal-dark" || key === "uplight-dark" {
+            return toTermrecTheme("uplight-dark")
+        }
+        if key === "light" || key === "minimal-light" || key === "uplight-light" {
+            return toTermrecTheme("uplight-light")
+        }
+        if key === "dusk" || key === "uplight-dusk" {
+            return toTermrecTheme("uplight-dusk")
+        }
+        if key === "paper" || key === "uplight-paper" {
+            return toTermrecTheme("uplight-paper")
+        }
+        return toTermrecTheme(key)
+    }
     if typeof document !== "undefined" {
         const attr = document.documentElement.getAttribute("data-theme")
-        if attr === "dark" { return "minimal-dark" }
+        if attr === "dark" { return toTermrecTheme("uplight-dark") }
     }
-    return "minimal-light"
+    return toTermrecTheme("uplight-light")
 }
 
 export func TermrecPlayer({

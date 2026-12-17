@@ -266,14 +266,28 @@ test("syntax highlighter handles up, upx, bash, json, toml, js, text, comments, 
   assert.match(jsHtml, /tok-str/);
 });
 
-test("design tokens define distinct non-monochrome semantic syntax colors for Light and Dark themes", async () => {
+test("design tokens import UpLight CSS custom properties and map semantic syntax tokens cleanly", async () => {
   const fs = await import("node:fs");
+  const { UPLIGHT_DARK, UPLIGHT_LIGHT } = await import("@kennethanceyer/uplight");
   const css = fs.readFileSync(new URL("../dist/tokens.css", import.meta.url), "utf8");
-  for (const token of ["--tok-kw: #8250df;", "--tok-fn: #0550ae;", "--tok-type: #0e7490;", "--tok-str: #15803d;", "--tok-num: #c2410c;", "--tok-ann: #a16207;", "--tok-prop: #be123c;"]) {
-    assert.ok(css.includes(token), `light tokens.css must include ${token}`);
+  for (const mapping of [
+    "--tok-kw: var(--ul-syn-keyword);",
+    "--tok-fn: var(--ul-syn-func);",
+    "--tok-type: var(--ul-syn-type);",
+    "--tok-str: var(--ul-syn-string);",
+    "--tok-num: var(--ul-syn-number);",
+    "--tok-ann: var(--ul-syn-decorator);",
+    "--tok-prop: var(--ul-syn-property);",
+  ]) {
+    assert.ok(css.includes(mapping), `tokens.css must map ${mapping}`);
   }
-  for (const token of ["--tok-kw: #d2a8ff;", "--tok-fn: #79c0ff;", "--tok-type: #56d4dd;", "--tok-str: #7ee787;", "--tok-num: #ffa657;", "--tok-ann: #f2cc60;", "--tok-prop: #ff7b72;"]) {
-    assert.ok(css.includes(token), `dark tokens.css must include ${token}`);
+  for (const val of [
+    `--ul-syn-keyword: ${UPLIGHT_LIGHT.syntax.keyword};`,
+    `--ul-syn-func: ${UPLIGHT_LIGHT.syntax.func};`,
+    `--ul-syn-keyword: ${UPLIGHT_DARK.syntax.keyword};`,
+    `--ul-syn-func: ${UPLIGHT_DARK.syntax.func};`,
+  ]) {
+    assert.ok(css.includes(val), `tokens.css must bundle UpLight token ${val}`);
   }
 });
 
