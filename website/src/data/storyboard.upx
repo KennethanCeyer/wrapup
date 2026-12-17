@@ -478,20 +478,20 @@ export const STORYBOARD_ITEMS = [
         id: "ascii-hero-canvas",
         name: "AsciiHeroCanvas",
         group: "Media & Motion",
-        summary: "Pointer-reactive monochrome ASCII grid canvas with HiDPI scaling and prefers-reduced-motion compliance.",
+        summary: "Text-free pointer-reactive monochrome geometric dot-wave and hairline constellation hero canvas with HiDPI scaling and prefers-reduced-motion compliance (also exported as AmbientHeroCanvas).",
         coverage: "100% lines / 100% funcs",
         props: [
             { name: "theme", type: "'light'|'dark'", def: "'light'", desc: "Selects dark ink on light canvas or white ink on dark canvas." },
-            { name: "glyphs", type: "string", def: "'.:+-=*#'", desc: "Ordered density ramp of ASCII characters." },
-            { name: "cellSize", type: "number", def: "24", desc: "Grid spacing in CSS pixels." }
+            { name: "cellSize", type: "number", def: "28", desc: "Geometric lattice spacing in CSS pixels." },
+            { name: "className", type: "string", def: "undefined", desc: "Optional extra CSS class for canvas positioning." }
         ],
         a11y: [
             "Decorative canvas sets aria-hidden=\"true\", pointer-events: none, and halts animation frames under prefers-reduced-motion: reduce."
         ],
         testingGuide: [
-            "Mock 2D context and verify draw() renders glyphs across cells, responds to pointermove/resize, and cancels requestAnimationFrame on unmount."
+            "Mock 2D context and verify draw() renders geometric nodes and pointer constellation links, responds to pointermove/resize, and cancels requestAnimationFrame on unmount."
         ],
-        code: "import { AsciiHeroCanvas } from 'wrapup'\n\n<AsciiHeroCanvas theme={theme} cellSize={24} />"
+        code: "import { AmbientHeroCanvas } from 'wrapup'\n\n<AmbientHeroCanvas theme={theme} cellSize={28} />"
     },
     {
         id: "animated-roles",

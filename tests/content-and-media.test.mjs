@@ -356,29 +356,39 @@ test("ImageLightbox, ThemeAsset, AsciiHeroCanvas, AnimatedRoles, ShowcaseMarquee
   assert.ok(ta.container.querySelector('img[src="/d.svg"]'));
   await ta.unmount();
 
-  // AsciiHeroCanvas with mocked 2d context
+  // AsciiHeroCanvas (text-free geometric dot-wave & pointer constellation) with mocked 2d context
   const origGetContext = window.HTMLCanvasElement.prototype.getContext;
-  let drawn = 0;
+  let dotsDrawn = 0;
+  let linksDrawn = 0;
+  let rafFn = null;
   window.HTMLCanvasElement.prototype.getContext = () => ({
     setTransform() {},
     clearRect() {},
-    fillText() { drawn += 1; },
-    font: "",
-    textAlign: "",
-    textBaseline: "",
+    beginPath() {},
+    arc() { dotsDrawn += 1; },
+    fill() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() { linksDrawn += 1; },
     fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
   });
-  window.requestAnimationFrame = () => 1;
+  window.requestAnimationFrame = (fn) => { rafFn = fn; return 1; };
   window.cancelAnimationFrame = () => {};
   const ac = await mountComponent(React.createElement(AsciiHeroCanvas, { theme: "dark", cellSize: 40, className: "ac-extra" }));
   const canvas = ac.container.querySelector("canvas");
   canvas.getBoundingClientRect = () => ({ width: 120, height: 80, left: 0, top: 0 });
   await fireEvent(window, "resize");
   await fireEvent(window, "pointermove", { clientX: 40, clientY: 40 });
+  if (rafFn) rafFn(16);
+  if (rafFn) rafFn(32);
   await fireEvent(window, "pointerleave");
+  if (rafFn) rafFn(48);
   await ac.unmount();
   window.HTMLCanvasElement.prototype.getContext = origGetContext;
-  assert.ok(drawn >= 0);
+  assert.ok(dotsDrawn > 0);
+  assert.ok(linksDrawn > 0);
 
   // AnimatedRoles
   const ar = await mountComponent(React.createElement(AnimatedRoles, {

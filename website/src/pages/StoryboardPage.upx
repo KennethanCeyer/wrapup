@@ -578,9 +578,9 @@ export func StoryboardPage({ componentId, navigate, theme }) {
 
         if item.id === "ascii-hero-canvas" {
             return <div style={{ position: "relative", height: "180px", overflow: "hidden", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)" }}>
-                <AsciiHeroCanvas theme={stageTheme} cellSize={22} />
+                <AsciiHeroCanvas theme={stageTheme} cellSize={26} />
                 <div style={{ position: "relative", zIndex: 2, padding: "20px", fontFamily: "var(--font-mono)", fontSize: "13px" }}>
-                    Move pointer over this frame to inspect reactive monochrome ASCII density.
+                    Move pointer over this frame to inspect reactive monochrome geometric motion.
                 </div>
             </div>
         }

@@ -59,6 +59,13 @@
   --header-height: 64px;
   --max-width: 1200px;
 
+  /* Kinetic monochrome motion tokens */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 520ms;
+
   /* Light theme defaults */
   --bg-canvas: #ffffff;
   --bg-subtle: #fafafa;
@@ -120,7 +127,7 @@
   --invert-if-dark: none;
   --wu-showcase-bg: #0b0b0c;
   --wu-showcase-fg: #ffffff;
-  --wu-showcase-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.86) 100%);
+  --wu-showcase-scrim: linear-gradient(180deg, transparent 56%, rgba(0, 0, 0, 0.72) 100%);
   --wu-showcase-pill-bg: rgba(255, 255, 255, 0.14);
 
   /* Compatibility aliases across up ecosystem and personal themes */
@@ -177,7 +184,7 @@
     --invert-if-dark: invert(1);
     --wu-showcase-bg: #ffffff;
     --wu-showcase-fg: #101216;
-    --wu-showcase-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.92) 100%);
+    --wu-showcase-scrim: linear-gradient(180deg, transparent 56%, rgba(255, 255, 255, 0.88) 100%);
     --wu-showcase-pill-bg: rgba(16, 18, 22, 0.1);
     --color-border-weak: rgba(255, 255, 255, 0.12);
   }
@@ -220,7 +227,7 @@ html[data-theme="light"],
   --invert-if-dark: none;
   --wu-showcase-bg: #0b0b0c;
   --wu-showcase-fg: #ffffff;
-  --wu-showcase-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.86) 100%);
+  --wu-showcase-scrim: linear-gradient(180deg, transparent 56%, rgba(0, 0, 0, 0.72) 100%);
   --wu-showcase-pill-bg: rgba(255, 255, 255, 0.14);
   --color-border-weak: rgba(16, 18, 22, 0.08);
 }
@@ -262,7 +269,7 @@ html[data-theme="dark"],
   --invert-if-dark: invert(1);
   --wu-showcase-bg: #ffffff;
   --wu-showcase-fg: #101216;
-  --wu-showcase-scrim: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.92) 100%);
+  --wu-showcase-scrim: linear-gradient(180deg, transparent 56%, rgba(255, 255, 255, 0.88) 100%);
   --wu-showcase-pill-bg: rgba(16, 18, 22, 0.1);
   --color-border-weak: rgba(255, 255, 255, 0.12);
 }

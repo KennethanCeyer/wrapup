@@ -1,10 +1,10 @@
-// Opposite-theme counter-scrolling interactive ShowcaseMarquee with drag and button controls.
+// Opposite-theme counter-scrolling interactive ShowcaseMarquee with visual-first minimal cards.
 import { useRef, useState } from 'react'
 
 const STEP_PX = 404
 const MAX_OFFSET = STEP_PX * 3
 
-func ShowcaseCard({ proj, theme, suppressClickRef }) {
+func ShowcaseCard({ proj, theme, suppressClickRef, showSummary }) {
     const imgSrc = theme === "dark" ? proj.thumbLight : proj.thumbDark
 
     const handleClick = (e) => {
@@ -35,17 +35,16 @@ func ShowcaseCard({ proj, theme, suppressClickRef }) {
         </div>
         <div className="showcase-spotlight-scrim" aria-hidden="true" />
         <div className="showcase-spotlight-content">
-            <div className="showcase-spotlight-tags">
-                {(proj.platforms || []).map((pl) => <span key={pl} className="showcase-pill">{pl}</span>)}
-                {proj.category && <span className="showcase-pill is-cat">{proj.category}</span>}
-            </div>
             <div className="showcase-spotlight-title-row">
-                <h3 className="showcase-spotlight-title">{proj.name}</h3>
+                <div className="showcase-spotlight-heading">
+                    <h3 className="showcase-spotlight-title">{proj.name}</h3>
+                    {proj.category && <span className="showcase-spotlight-cat">{proj.category}</span>}
+                </div>
                 <span className="showcase-spotlight-arrow" aria-hidden="true">
                     <i className="ri-arrow-right-up-line" />
                 </span>
             </div>
-            {proj.summary && <p className="showcase-spotlight-desc">{proj.summary}</p>}
+            {showSummary && proj.summary && <p className="showcase-spotlight-desc">{proj.summary}</p>}
         </div>
     </a>
 }
@@ -58,6 +57,7 @@ export func ShowcaseMarquee({
     title,
     lead,
     hint,
+    showSummary,
     className
 }) {
     const [paused, setPaused] = useState(false)
@@ -185,10 +185,10 @@ export func ShowcaseMarquee({
                 <div className="showcase-marquee-offset" style={{ transform: "translate3d(" + offsetTop + "px, 0, 0)" }}>
                     <div className="showcase-marquee-track">
                         <div className="showcase-marquee-group">
-                            {rowTop.map((proj) => <ShowcaseCard key={"t1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                            {rowTop.map((proj) => <ShowcaseCard key={"t1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} showSummary={showSummary} />)}
                         </div>
                         <div className="showcase-marquee-group" aria-hidden="true">
-                            {rowTop.map((proj) => <ShowcaseCard key={"t2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                            {rowTop.map((proj) => <ShowcaseCard key={"t2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} showSummary={showSummary} />)}
                         </div>
                     </div>
                 </div>
@@ -198,10 +198,10 @@ export func ShowcaseMarquee({
                 <div className="showcase-marquee-offset" style={{ transform: "translate3d(" + offsetBottom + "px, 0, 0)" }}>
                     <div className="showcase-marquee-track">
                         <div className="showcase-marquee-group">
-                            {rowBottom.map((proj) => <ShowcaseCard key={"b1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                            {rowBottom.map((proj) => <ShowcaseCard key={"b1-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} showSummary={showSummary} />)}
                         </div>
                         <div className="showcase-marquee-group" aria-hidden="true">
-                            {rowBottom.map((proj) => <ShowcaseCard key={"b2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} />)}
+                            {rowBottom.map((proj) => <ShowcaseCard key={"b2-" + proj.name} proj={proj} theme={theme} suppressClickRef={suppressClickRef} showSummary={showSummary} />)}
                         </div>
                     </div>
                 </div>
@@ -211,7 +211,7 @@ export func ShowcaseMarquee({
         {hint !== false && <div className="container">
             <p className="showcase-hint">
                 <i className="ri-drag-move-2-line" aria-hidden="true" />
-                <span>{hint || "Hover to inspect, drag or use arrows to slide. Click any item to open."}</span>
+                <span>{hint || "Drag or hover to pause."}</span>
             </p>
         </div>}
     </section>

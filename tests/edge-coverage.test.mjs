@@ -191,26 +191,34 @@ test("deep interaction coverage for SiteHeader, DocsLayout, CodeBlock, ImageLigh
   assert.equal(mr.container.querySelector(".footnote-modal-overlay"), null);
   await mr.unmount();
 
-  // 6. AsciiHeroCanvas: real non-zero bounding box draws glyphs in light & dark + reduced motion
+  // 6. AsciiHeroCanvas: real non-zero bounding box draws geometric dots & pointer links in light & dark + reduced motion
   const origGetContext = window.HTMLCanvasElement.prototype.getContext;
   const origRect = window.HTMLCanvasElement.prototype.getBoundingClientRect;
-  let fillCalls = 0;
+  let dotCalls = 0;
+  let linkCalls = 0;
   window.HTMLCanvasElement.prototype.getBoundingClientRect = () => ({ width: 96, height: 72, left: 0, top: 0 });
   window.HTMLCanvasElement.prototype.getContext = () => ({
     setTransform() {},
     clearRect() {},
-    fillText() { fillCalls += 1; },
-    font: "",
-    textAlign: "",
-    textBaseline: "",
+    beginPath() {},
+    arc() { dotCalls += 1; },
+    fill() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() { linkCalls += 1; },
     fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
   });
   let rafCb = null;
   window.requestAnimationFrame = (fn) => { rafCb = fn; return 7; };
   window.cancelAnimationFrame = () => {};
-  const ac = await mountComponent(React.createElement(AsciiHeroCanvas, { theme: "light", glyphs: ".:+#", cellSize: 24 }));
-  assert.ok(fillCalls > 0);
+  const ac = await mountComponent(React.createElement(AsciiHeroCanvas, { theme: "light", cellSize: 24 }));
+  assert.ok(dotCalls > 0);
+  await fireEvent(window, "pointermove", { clientX: 36, clientY: 36 });
   if (rafCb) rafCb(100);
+  if (rafCb) rafCb(200);
+  assert.ok(linkCalls > 0);
   await ac.unmount();
 
   window.matchMedia = () => ({ matches: true });
@@ -251,10 +259,13 @@ test("deep interaction coverage for SiteHeader, DocsLayout, CodeBlock, ImageLigh
   await ar.unmount();
 
   const sm = await mountComponent(React.createElement(ShowcaseMarquee, {
-    projects: [{ name: "solo", thumbLight: "/l", thumbDark: "/d", href: "https://a.test" }],
+    projects: [{ name: "solo", category: "UI", summary: "Concise caption", thumbLight: "/l", thumbDark: "/d", href: "https://a.test" }],
     theme: "light",
+    showSummary: true,
     hint: false,
   }));
+  assert.ok(sm.container.querySelector(".showcase-spotlight-desc"));
+  assert.equal(sm.container.querySelector(".showcase-spotlight-tags"), null);
   const stg = sm.container.querySelector(".showcase-marquee-stage");
   await fireEvent(stg, "pointerdown", { button: 2, clientX: 100 });
   await fireEvent(stg, "pointermove", { clientX: 50 });

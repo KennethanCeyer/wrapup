@@ -472,7 +472,7 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "showcase-marquee",
                 heading: "ShowcaseMarquee",
-                body: "ShowcaseMarquee displays ecosystem projects across 2 counter-scrolling rows with Previous, Pause/Play, and Next controls plus pointer drag-to-scrub. Cards apply opposite-theme contrast automatically: Light mode renders dark cards with `thumbDark` previews, and Dark mode renders light cards with `thumbLight` previews.",
+                body: "ShowcaseMarquee displays ecosystem projects across 2 counter-scrolling rows with Previous, Pause/Play, and Next controls plus pointer drag-to-scrub. Cards stay strictly visual-first with minimal title captions so preview artwork remains unobstructed, and apply opposite-theme contrast automatically: Light mode renders dark cards with `thumbDark` previews, and Dark mode renders light cards with `thumbLight` previews.",
                 bullets: [
                     "Drag gestures exceeding 6px suppress accidental anchor clicks on release.",
                     "Single-item lists render cleanly as 1 row without duplicating an empty second row.",
@@ -481,8 +481,8 @@ export const WRAPUP_DOC_CHAPTERS = [
             },
             {
                 id: "canvas-roles-media",
-                heading: "AsciiHeroCanvas, AnimatedRoles, ThemeAsset, ImageLightbox, and TermrecPlayer",
-                body: "AsciiHeroCanvas draws a subtle monochrome pointer-reactive ASCII field at up to 2x device pixel ratio and halts continuous animation automatically when `prefers-reduced-motion: reduce` is active. AnimatedRoles cycles role headlines with staggered character entrances. ThemeAsset switches Light and Dark images purely via CSS `html[data-theme]` rules so zero JavaScript flicker occurs on hydration. ImageLightbox opens zoomed previews with Escape and backdrop dismissal, and TermrecPlayer synchronizes `@kennethanceyer/termrec-player` instances with live `data-theme` mutations via `MutationObserver`."
+                heading: "AsciiHeroCanvas (AmbientHeroCanvas), AnimatedRoles, ThemeAsset, ImageLightbox, and TermrecPlayer",
+                body: "AsciiHeroCanvas (also exported as AmbientHeroCanvas) draws a text-free monochrome geometric dot-wave and pointer-reactive constellation field at up to 2x device pixel ratio with a calm center vignette, halting continuous animation automatically when `prefers-reduced-motion: reduce` is active. AnimatedRoles cycles role headlines with staggered character entrances. ThemeAsset switches Light and Dark images purely via CSS `html[data-theme]` rules so zero JavaScript flicker occurs on hydration. ImageLightbox opens zoomed previews with Escape and backdrop dismissal, and TermrecPlayer synchronizes `@kennethanceyer/termrec-player` instances with live `data-theme` mutations via `MutationObserver`."
             }
         ]
     },

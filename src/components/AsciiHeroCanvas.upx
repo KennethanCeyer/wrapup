@@ -1,10 +1,9 @@
-// Interactive monochrome ASCII pointer grid canvas with reduced-motion support.
+// Interactive text-free monochrome geometric dot-wave and pointer-constellation hero canvas.
 import { useEffect, useRef } from 'react'
 
-export func AsciiHeroCanvas({ theme, glyphs, cellSize, className }) {
+export func AsciiHeroCanvas({ theme, cellSize, className }) {
     const canvasRef = useRef(null)
-    const glyphSet = glyphs || ".:+-=*#"
-    const cell = typeof cellSize === "number" && cellSize > 4 ? cellSize : 24
+    const cell = typeof cellSize === "number" && cellSize >= 12 ? cellSize : 28
 
     useEffect(() => {
         if typeof window === "undefined" { return }
@@ -14,8 +13,10 @@ export func AsciiHeroCanvas({ theme, glyphs, cellSize, className }) {
         const ctx = canvas.getContext ? canvas.getContext("2d") : null
         if !ctx { return }
 
-        let mouseX = -9999
-        let mouseY = -9999
+        let targetX = -9999
+        let targetY = -9999
+        let smoothX = -9999
+        let smoothY = -9999
         let rafId = 0
 
         const resize = () => {
@@ -32,29 +33,105 @@ export func AsciiHeroCanvas({ theme, glyphs, cellSize, className }) {
             const h = rect.height
             ctx.clearRect(0, 0, w, h)
 
+            if targetX > -9000 {
+                if smoothX < -9000 {
+                    smoothX = targetX
+                    smoothY = targetY
+                } else {
+                    smoothX = smoothX + (targetX - smoothX) * 0.14
+                    smoothY = smoothY + (targetY - smoothY) * 0.14
+                }
+            } else {
+                smoothX = -9999
+                smoothY = -9999
+            }
+
             const isDark = theme === "dark"
             const rgb = isDark ? "255,255,255" : "16,18,22"
-            ctx.font = "11px 'Roboto Mono', monospace"
-            ctx.textAlign = "center"
-            ctx.textBaseline = "middle"
+            const cols = Math.ceil(w / cell) + 1
+            const rows = Math.ceil(h / cell) + 1
+            const phase = reduced ? 0 : t * 0.001
+            const cx = w * 0.5
+            const cy = h * 0.45
+            const maxRad = Math.max(1, Math.hypot(cx, cy))
+            const radius = 185
 
-            const cols = Math.ceil(w / cell)
-            const rows = Math.ceil(h / cell)
+            const gridX = new Array(rows * cols)
+            const gridY = new Array(rows * cols)
+            const gridEnergy = new Array(rows * cols)
+
             for (let r = 0; r < rows; r = r + 1) {
-                const py = r * cell + cell * 0.5
+                const baseY = r * cell + cell * 0.5
                 for (let c = 0; c < cols; c = c + 1) {
-                    const px = c * cell + cell * 0.5
-                    const dx = px - mouseX
-                    const dy = py - mouseY
-                    const dist = Math.sqrt(dx * dx + dy * dy)
-                    const wave = reduced ? 0 : Math.sin(c * 0.32 + t * 0.0009) * Math.cos(r * 0.28 - t * 0.0007)
-                    const energy = dist < 170 ? (1 - dist / 170) : 0
-                    const intensity = Math.max(0.08, Math.min(0.65, 0.14 + wave * 0.06 + energy * 0.45))
-                    const gIdx = Math.min(glyphSet.length - 1, Math.max(0, Math.floor(intensity * glyphSet.length)))
-                    ctx.fillStyle = "rgba(" + rgb + "," + intensity.toFixed(2) + ")"
-                    ctx.fillText(glyphSet[gIdx], px, py)
+                    const baseX = c * cell + cell * 0.5
+                    const driftX = reduced ? 0 : Math.sin(r * 0.42 + phase * 0.85) * 2.4
+                    const driftY = reduced ? 0 : Math.cos(c * 0.38 - phase * 0.7) * 2.4
+                    const px = baseX + driftX
+                    const py = baseY + driftY
+
+                    const dx = px - smoothX
+                    const dy = py - smoothY
+                    const dist = Math.hypot(dx, dy)
+                    const energy = dist < radius ? Math.pow(1 - dist / radius, 1.7) : 0
+
+                    const idx = r * cols + c
+                    gridX[idx] = px
+                    gridY[idx] = py
+                    gridEnergy[idx] = energy
+
+                    const wave = reduced ? 0 : Math.sin(c * 0.34 + phase * 0.9) * Math.cos(r * 0.31 - phase * 0.65)
+                    const centerDist = Math.hypot(px - cx, py - cy) / maxRad
+                    const calmMask = 0.42 + Math.min(0.58, centerDist * 0.78)
+                    const baseAlpha = isDark ? 0.11 : 0.09
+                    const alpha = Math.max(0.03, Math.min(0.52, (baseAlpha + wave * 0.045) * calmMask + energy * 0.42))
+                    const dotR = 1.05 + Math.max(0, wave) * 0.45 + energy * 1.25
+
+                    ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")"
+                    if ctx.beginPath && ctx.arc && ctx.fill {
+                        ctx.beginPath()
+                        ctx.arc(px, py, dotR, 0, Math.PI * 2)
+                        ctx.fill()
+                    }
                 }
             }
+
+            // Delicate hairline constellation links near active pointer zone
+            if ctx.beginPath && ctx.moveTo && ctx.lineTo && ctx.stroke {
+                ctx.lineWidth = 0.75
+                for (let r = 0; r < rows; r = r + 1) {
+                    for (let c = 0; c < cols; c = c + 1) {
+                        const idx = r * cols + c
+                        const e0 = gridEnergy[idx]
+                        if e0 <= 0.08 { continue }
+                        const x0 = gridX[idx]
+                        const y0 = gridY[idx]
+
+                        if c + 1 < cols {
+                            const eR = gridEnergy[idx + 1]
+                            if eR > 0.08 {
+                                const linkAlpha = Math.min(0.24, (e0 + eR) * 0.14)
+                                ctx.strokeStyle = "rgba(" + rgb + "," + linkAlpha.toFixed(3) + ")"
+                                ctx.beginPath()
+                                ctx.moveTo(x0, y0)
+                                ctx.lineTo(gridX[idx + 1], gridY[idx + 1])
+                                ctx.stroke()
+                            }
+                        }
+                        if r + 1 < rows {
+                            const eB = gridEnergy[idx + cols]
+                            if eB > 0.08 {
+                                const linkAlpha = Math.min(0.24, (e0 + eB) * 0.14)
+                                ctx.strokeStyle = "rgba(" + rgb + "," + linkAlpha.toFixed(3) + ")"
+                                ctx.beginPath()
+                                ctx.moveTo(x0, y0)
+                                ctx.lineTo(gridX[idx + cols], gridY[idx + cols])
+                                ctx.stroke()
+                            }
+                        }
+                    }
+                }
+            }
+
             if !reduced && window.requestAnimationFrame {
                 rafId = window.requestAnimationFrame(draw)
             }
@@ -62,12 +139,12 @@ export func AsciiHeroCanvas({ theme, glyphs, cellSize, className }) {
 
         const onMove = (e) => {
             const rect = canvas.getBoundingClientRect()
-            mouseX = e.clientX - rect.left
-            mouseY = e.clientY - rect.top
+            targetX = e.clientX - rect.left
+            targetY = e.clientY - rect.top
         }
         const onLeave = () => {
-            mouseX = -9999
-            mouseY = -9999
+            targetX = -9999
+            targetY = -9999
         }
 
         resize()
@@ -82,8 +159,10 @@ export func AsciiHeroCanvas({ theme, glyphs, cellSize, className }) {
             window.removeEventListener("pointermove", onMove)
             window.removeEventListener("pointerleave", onLeave)
         }
-    }, [theme, glyphSet, cell])
+    }, [theme, cell])
 
     const cls = className ? ("hero-canvas " + className) : "hero-canvas"
     return <canvas ref={canvasRef} className={cls} aria-hidden="true" />
 }
+
+export const AmbientHeroCanvas = AsciiHeroCanvas
