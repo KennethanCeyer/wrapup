@@ -109,7 +109,7 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "typography-grid",
                 heading: "Typography and 4px Spatial Rhythm",
-                body: "Headings and Latin numerals pair Gilroy or Plus Jakarta Sans with Pretendard for Korean and CJK copy, while code, shortcuts, metrics, and metadata render in Roboto Mono with tabular numerals (.tnum).",
+                body: "Headings and Latin numerals pair Gilroy or Gilroy with Pretendard for Korean and CJK copy, while code, shortcuts, metrics, and metadata render in Roboto Mono with tabular numerals (.tnum).",
                 bullets: [
                     "Every spacing token follows the 4px base grid: --space-1 (4px), --space-2 (8px), --space-3 (12px), --space-4 (16px), --space-5 (20px), --space-6 (24px), --space-8 (32px).",
                     "Mobile form inputs lock font-size at 16px inside the max-width: 768px media query to prevent iOS Safari focus auto-zoom.",

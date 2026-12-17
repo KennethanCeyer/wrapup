@@ -1,11 +1,11 @@
 /* wrapup Design System Tokens
  * Flat, monochrome minimalist UI chrome with adaptive Light (#ffffff) and Dark (#000000) themes,
  * paired with a high-contrast semantic syntax palette for source code snippets.
- * Zero drop shadows. 4px spatial rhythm. Gilroy / Plus Jakarta Sans + Pretendard + Roboto Mono.
+ * Zero drop shadows. 4px spatial rhythm. Gilroy + Pretendard + Roboto Mono.
  */
 
 :root {
-  --font-sans: "Gilroy", "Plus Jakarta Sans", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-sans: "Gilroy", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --space-1: 4px;
