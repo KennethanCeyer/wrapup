@@ -926,7 +926,7 @@ textarea {
   border-top: 1px solid var(--border-subtle);
   background-color: var(--bg-canvas);
   color: var(--text-secondary);
-  padding: var(--space-8) var(--space-5);
+  padding: var(--space-5) var(--space-5);
 }
 
 .footer-container {
@@ -934,7 +934,7 @@ textarea {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .footer-inner {
@@ -942,8 +942,8 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  font-size: 13.5px;
+  gap: var(--space-3) var(--space-4);
+  font-size: 13px;
 }
 
 .footer-links,
@@ -962,159 +962,78 @@ textarea {
 .wu-footer-eco {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
+  gap: 5px;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
-.wu-footer-eco-head {
-  display: flex;
-  flex-wrap: wrap;
+.wu-footer-eco-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
+  row-gap: 4px;
 }
 
-.wu-footer-eco-label {
+.wu-footer-eco-group-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
+  white-space: nowrap;
+  user-select: none;
 }
 
-.wu-footer-eco-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 6px;
+.wu-footer-eco-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  min-width: 0;
 }
 
-.wu-footer-eco-tile {
+.wu-footer-eco-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
-  height: 30px;
-  padding: 0 9px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-subtle);
+  gap: 5px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background-color: transparent;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 
-.wu-footer-eco-tile i {
-  font-size: 13px;
+.wu-footer-eco-link i {
+  font-size: 12.5px;
   color: var(--text-tertiary);
   flex-shrink: 0;
-  transition: color 0.15s ease;
+  transition: color 0.14s ease;
 }
 
-.wu-footer-eco-tile span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wu-footer-eco-tile:hover {
+.wu-footer-eco-link:hover {
   color: var(--text-primary);
-  border-color: var(--border-strong);
-  background-color: var(--bg-elevated);
-}
-
-.wu-footer-eco-tile:hover i,
-.wu-footer-eco-tile.is-current i {
-  color: var(--text-primary);
-}
-
-.wu-footer-eco-tile.is-current {
-  color: var(--text-primary);
-  border-color: var(--text-primary);
-  background-color: var(--bg-elevated);
-  font-weight: 600;
-}
-
-/* Stacked up.* ecosystem group: overlapped deck at rest, fans out cleanly on hover/focus/click */
-.wu-footer-eco-up-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-}
-
-.wu-footer-eco-stack-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
   background-color: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.wu-footer-eco-stack-badge:hover,
-.wu-footer-eco-up-group:hover .wu-footer-eco-stack-badge,
-.wu-footer-eco-up-group:focus-within .wu-footer-eco-stack-badge,
-.wu-footer-eco-up-group.is-expanded .wu-footer-eco-stack-badge {
+.wu-footer-eco-link:hover i,
+.wu-footer-eco-link.is-current i {
+  color: var(--text-primary);
+}
+
+.wu-footer-eco-link.is-current {
   color: var(--text-primary);
   border-color: var(--border-strong);
-  background-color: var(--bg-elevated);
-}
-
-.wu-footer-eco-stack-count {
-  font-size: 10px;
-  color: var(--text-tertiary);
-}
-
-.wu-footer-eco-stack {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 6px;
-}
-
-.wu-footer-eco-up-tile {
-  position: relative;
-  height: 28px;
-  padding: 0 8px;
-  background-color: var(--bg-canvas);
-  border-color: var(--border-strong);
-  transition:
-    margin-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.18s ease;
-}
-
-.wu-footer-eco-up-tile + .wu-footer-eco-up-tile {
-  margin-left: -34px;
-}
-
-.wu-footer-eco-up-group:hover .wu-footer-eco-up-tile + .wu-footer-eco-up-tile,
-.wu-footer-eco-up-group:focus-within .wu-footer-eco-up-tile + .wu-footer-eco-up-tile,
-.wu-footer-eco-up-group.is-expanded .wu-footer-eco-up-tile + .wu-footer-eco-up-tile {
-  margin-left: 6px;
-}
-
-.wu-footer-eco-up-tile:hover {
-  z-index: 30 !important;
-  transform: translateY(-1px);
+  background-color: var(--bg-subtle);
+  font-weight: 600;
 }
 
 .footer-eco {
@@ -3588,11 +3507,16 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   .docs-mega-syntax-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .wu-footer-eco-grid {
-    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  .wu-footer-eco {
+    gap: 8px;
   }
-  .wu-footer-eco-up-tile + .wu-footer-eco-up-tile {
-    margin-left: -26px;
+  .wu-footer-eco-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3px;
+  }
+  .wu-footer-eco-link {
+    padding: 0 6px;
+    font-size: 11px;
   }
   .docs-mega-inner {
     padding: var(--space-4);

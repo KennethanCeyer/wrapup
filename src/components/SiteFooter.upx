@@ -1,10 +1,10 @@
-// Unified SiteFooter with navigation links, social icons, icon-grid ecosystem bar with stacked up.* fan-out group, and Powered by @wrapup notice.
-import { useState } from 'react'
+// Unified SiteFooter with navigation links, social icons, compact architectural ecosystem directory, and Powered by @wrapup notice.
 import { PoweredByWrapup } from './PoweredByWrapup.upx'
-import { resolveEcosystemSites, splitEcosystemSites } from '../utils/ecosystem.upx'
+import { resolveEcosystemSites, groupEcosystemSites } from '../utils/ecosystem.upx'
 
 export func SiteFooter({
     brandName,
+    brand,
     metaText,
     copyright,
     links,
@@ -18,34 +18,32 @@ export func SiteFooter({
     showAttributionArrow,
     className
 }) {
-    const [upExpanded, setUpExpanded] = useState(false)
-
     const go = (e, href) => {
-        if navigate && href && href.startsWith("/") {
+        if typeof navigate === "function" && href && href.startsWith("/") {
             e.preventDefault()
             navigate(href)
         }
     }
 
+    const resolvedBrand = brandName || (typeof brand === "string" ? brand : (brand && brand.name ? brand.name : ""))
     const footerCls = className ? ("site-footer no-print " + className) : "site-footer no-print"
     const hasLinks = links && links.length > 0
     const hasSocials = socialLinks && socialLinks.length > 0
+    const hasTopRow = Boolean(resolvedBrand || metaText || (!resolvedBrand && !metaText && copyright) || hasLinks || hasSocials)
 
     const rawEcosystem = ecosystemSites || ecosystem
     const resolvedEco = resolveEcosystemSites(rawEcosystem, ecosystemCurrent)
-    const groupedEco = splitEcosystemSites(resolvedEco)
-    const hasEcosystem = resolvedEco.length > 0
-    const hasCoreEco = groupedEco.core.length > 0
-    const hasUpPackages = groupedEco.upPackages.length > 0
+    const ecoGroups = groupEcosystemSites(resolvedEco, ecosystemLabel)
+    const hasEcosystem = ecoGroups.length > 0
 
     return <footer className={footerCls}>
         <div className="footer-container">
-            <div className="footer-inner">
+            {hasTopRow && <div className="footer-inner">
                 <div className="footer-copy">
-                    {brandName && <strong>{brandName}</strong>}
-                    {brandName && metaText && " | "}
+                    {resolvedBrand && <strong>{resolvedBrand}</strong>}
+                    {resolvedBrand && metaText && " | "}
                     {metaText}
-                    {!brandName && !metaText && copyright}
+                    {!resolvedBrand && !metaText && copyright}
                 </div>
                 {hasLinks && <div className="footer-links">
                     {links.map((item) => {
@@ -71,62 +69,34 @@ export func SiteFooter({
                         <i className={link.icon} aria-hidden="true" />
                     </a>)}
                 </div>}
-            </div>
-
-            {hasEcosystem && <div className="wu-footer-eco" aria-label={ecosystemLabel || "Ecosystem"}>
-                <div className="wu-footer-eco-head">
-                    <span className="wu-footer-eco-label">{ecosystemLabel || "Ecosystem"}</span>
-                    {hasUpPackages && <div
-                        className={upExpanded ? "wu-footer-eco-up-group is-expanded" : "wu-footer-eco-up-group"}
-                        aria-label="up.* packages"
-                    >
-                        <button
-                            type="button"
-                            className="wu-footer-eco-stack-badge"
-                            aria-expanded={upExpanded}
-                            title="Hover or click to expand up.* packages"
-                            onClick={() => setUpExpanded((prev) => !prev)}
-                        >
-                            <i className="ri-stack-line" aria-hidden="true" />
-                            <span>up.*</span>
-                            <span className="wu-footer-eco-stack-count tnum">{groupedEco.upPackages.length}</span>
-                        </button>
-                        <div className="wu-footer-eco-stack">
-                            {groupedEco.upPackages.map((site, idx) => <a
-                                key={site.label}
-                                href={site.href}
-                                className={site.current ? "wu-footer-eco-tile wu-footer-eco-up-tile is-current" : "wu-footer-eco-tile wu-footer-eco-up-tile"}
-                                style={{ zIndex: site.current ? 20 : (groupedEco.upPackages.length - idx) }}
-                                target={site.current ? undefined : "_blank"}
-                                rel={site.current ? undefined : "noopener noreferrer"}
-                                title={site.label}
-                                onClick={site.current ? (e) => go(e, "/") : undefined}
-                            >
-                                <i className={site.icon || "ri-box-3-line"} aria-hidden="true" />
-                                <span>{site.label}</span>
-                            </a>)}
-                        </div>
-                    </div>}
-                </div>
-
-                {hasCoreEco && <div className="wu-footer-eco-grid">
-                    {groupedEco.core.map((site) => <a
-                        key={site.label}
-                        href={site.href}
-                        className={site.current ? "wu-footer-eco-tile is-current" : "wu-footer-eco-tile"}
-                        target={site.current ? undefined : "_blank"}
-                        rel={site.current ? undefined : "noopener noreferrer"}
-                        title={site.label}
-                        onClick={site.current ? (e) => go(e, "/") : undefined}
-                    >
-                        <i className={site.icon || "ri-global-line"} aria-hidden="true" />
-                        <span>{site.label}</span>
-                    </a>)}
-                </div>}
             </div>}
 
+            {hasEcosystem && <nav className="wu-footer-eco" aria-label={ecosystemLabel || "Ecosystem"}>
+                {ecoGroups.map((grp) => <div
+                    key={grp.id}
+                    className={"wu-footer-eco-row wu-footer-eco-row-" + grp.id}
+                >
+                    <span className="wu-footer-eco-group-label">{grp.label}</span>
+                    <div className="wu-footer-eco-links">
+                        {grp.items.map((site) => <a
+                            key={site.label}
+                            href={site.href}
+                            className={site.current ? "wu-footer-eco-link is-current" : "wu-footer-eco-link"}
+                            aria-current={site.current ? "page" : undefined}
+                            target={site.current ? undefined : "_blank"}
+                            rel={site.current ? undefined : "noopener noreferrer"}
+                            title={site.label}
+                            onClick={site.current ? (e) => go(e, "/") : undefined}
+                        >
+                            <i className={site.icon || "ri-global-line"} aria-hidden="true" />
+                            <span>{site.label}</span>
+                        </a>)}
+                    </div>
+                </div>)}
+            </nav>}
+
             <div className="footer-bottom-meta">
-                {copyright && (brandName || metaText) ? <span className="footer-copy">{copyright}</span> : <span />}
+                {copyright && (resolvedBrand || metaText) ? <span className="footer-copy">{copyright}</span> : <span className="footer-meta-spacer" />}
                 <PoweredByWrapup
                     variant={attributionVariant || "inline"}
                     showArrow={showAttributionArrow}

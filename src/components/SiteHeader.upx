@@ -38,7 +38,9 @@ export func SiteHeader({
     const headerRef = useRef(null)
 
     const baseDocs = docsBasePath || "/docs"
-    const brandInfo = brand || { name: "wrapup", href: "/" }
+    const brandInfo = typeof brand === "string"
+        ? { name: brand, href: "/" }
+        : (brand || { name: "wrapup", href: "/" })
     const shouldAutoHide = autoHide !== false
 
     const resolvedDocsColumns = docsColumns && docsColumns.length > 0
@@ -118,11 +120,13 @@ export func SiteHeader({
     }
 
     const go = (e, path) => {
-        if e && e.preventDefault { e.preventDefault() }
         clearCloseTimer()
         setDocsOpen(false)
         setMobileOpen(false)
-        if navigate { navigate(path) }
+        if typeof navigate === "function" {
+            if e && e.preventDefault { e.preventDefault() }
+            navigate(path)
+        }
     }
 
     const curRoute = route || "/"

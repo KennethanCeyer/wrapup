@@ -286,7 +286,7 @@ test("PoweredByWrapup renders all variants and AttributionGallery switches tabs"
   teardownDom();
 });
 
-test("SiteFooter renders links, socials, icon-grid ecosystem bar with stacked up.* fan-out group, copyright, and Powered by @wrapup", async () => {
+test("SiteFooter renders links, socials, compact grouped ecosystem directory, copyright, and Powered by @wrapup", async () => {
   setupDom();
   let nav = "";
   const view = await mountComponent(React.createElement(SiteFooter, {
@@ -309,20 +309,15 @@ test("SiteFooter renders links, socials, icon-grid ecosystem bar with stacked up
 
   assert.ok(view.container.textContent.includes("Powered by"));
   assert.ok(view.container.textContent.includes("@wrapup"));
-  assert.ok(view.container.querySelector(".wu-footer-eco-grid"));
-  assert.ok(view.container.querySelector(".wu-footer-eco-up-group"));
-  assert.ok(view.container.querySelectorAll(".wu-footer-eco-up-tile").length >= 8);
+  assert.ok(view.container.querySelector(".wu-footer-eco"));
+  assert.ok(view.container.querySelector(".wu-footer-eco-row-core"));
+  assert.ok(view.container.querySelector(".wu-footer-eco-row-tools"));
+  assert.ok(view.container.querySelector(".wu-footer-eco-row-libs"));
+  assert.ok(view.container.querySelectorAll(".wu-footer-eco-link").length >= 25);
   assert.ok(view.container.textContent.includes("upstudio"));
   assert.ok(view.container.textContent.includes("uplight"));
   assert.ok(view.container.textContent.includes("up.game"));
   assert.ok(view.container.textContent.includes("custom-tool"));
-
-  // Toggle stacked up.* expansion for touch devices
-  const stackBtn = view.container.querySelector(".wu-footer-eco-stack-badge");
-  await fireClick(stackBtn);
-  assert.ok(view.container.querySelector(".wu-footer-eco-up-group.is-expanded"));
-  await fireClick(stackBtn);
-  assert.equal(view.container.querySelector(".wu-footer-eco-up-group.is-expanded"), null);
 
   await fireClick(view.container.querySelector('.footer-links a[href="/docs"]'));
   assert.equal(nav, "/docs");
@@ -330,26 +325,28 @@ test("SiteFooter renders links, socials, icon-grid ecosystem bar with stacked up
   assert.equal(nav, "/");
   await view.unmount();
 
-  // Current on an up.* site via ecosystemCurrent
+  // Current on an up.* site via ecosystemCurrent + string brand fallback
   const vUp = await mountComponent(React.createElement(SiteFooter, {
-    brandName: "up.ml",
+    brand: "up.ml",
     ecosystemCurrent: "up.ml",
     navigate: (p) => { nav = p; },
   }));
-  const curUpTile = vUp.container.querySelector(".wu-footer-eco-up-tile.is-current");
-  assert.ok(curUpTile);
-  assert.ok(curUpTile.textContent.includes("up.ml"));
-  await fireClick(curUpTile);
+  const curUpLink = vUp.container.querySelector(".wu-footer-eco-row-libs .wu-footer-eco-link.is-current");
+  assert.ok(curUpLink);
+  assert.ok(curUpLink.textContent.includes("up.ml"));
+  assert.equal(curUpLink.getAttribute("aria-current"), "page");
+  await fireClick(curUpLink);
   assert.equal(nav, "/");
   await vUp.unmount();
 
-  // Non-up custom ecosystem list stays unmerged
+  // Non-up custom ecosystem list renders a single clean row
   const vCustom = await mountComponent(React.createElement(SiteFooter, {
-    brandName: "acme",
+    brand: { name: "acme" },
     ecosystemSites: [{ label: "acme-cli", href: "https://acme.dev", current: true }],
   }));
-  assert.equal(vCustom.container.querySelectorAll(".wu-footer-eco-tile").length, 1);
-  assert.equal(vCustom.container.querySelector(".wu-footer-eco-up-group"), null);
+  assert.equal(vCustom.container.querySelectorAll(".wu-footer-eco-link").length, 1);
+  assert.ok(vCustom.container.querySelector(".wu-footer-eco-row-custom"));
+  assert.equal(vCustom.container.querySelector(".wu-footer-eco-row-libs"), null);
   await vCustom.unmount();
 
   // Minimal copyright-only footer
@@ -357,6 +354,15 @@ test("SiteFooter renders links, socials, icon-grid ecosystem bar with stacked up
   assert.ok(v2.container.textContent.includes("Minimal copy"));
   assert.ok(v2.container.querySelector(".wu-powered-by"));
   await v2.unmount();
+
+  // SiteHeader defensive fallback for string brand and missing navigate
+  const vHdr = await mountComponent(React.createElement(SiteHeader, {
+    brand: "upnote",
+    navItems: [{ label: "Docs", href: "/docs" }],
+  }));
+  assert.ok(vHdr.container.querySelector(".brand-link").textContent.includes("upnote"));
+  await fireClick(vHdr.container.querySelector(".nav-link"));
+  await vHdr.unmount();
   teardownDom();
 });
 

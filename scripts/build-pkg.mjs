@@ -182,12 +182,19 @@ export interface EcosystemSite {
   label: string;
   href: string;
   icon?: string;
+  group?: "core" | "tools" | "libs" | "custom" | string;
   current?: boolean;
+}
+export interface EcosystemGroup {
+  id: string;
+  label: string;
+  items: EcosystemSite[];
 }
 export declare const UP_ECOSYSTEM_SITES: EcosystemSite[];
 export declare function getEcosystemSites(currentLabel?: string): EcosystemSite[];
 export declare function resolveEcosystemSites(sites?: EcosystemSite[], currentLabel?: string): EcosystemSite[];
 export declare function splitEcosystemSites(sites?: EcosystemSite[]): { core: EcosystemSite[]; upPackages: EcosystemSite[] };
+export declare function groupEcosystemSites(sites?: EcosystemSite[], defaultLabel?: string): EcosystemGroup[];
 export declare const DEFAULT_THEME_STORAGE_KEY: string;
 export declare function resolveInitialTheme(storageKey?: string): "light" | "dark";
 export declare function applyTheme(theme: string, storageKey?: string): "light" | "dark";

@@ -26,6 +26,7 @@ import {
   getEcosystemSites,
   resolveEcosystemSites,
   splitEcosystemSites,
+  groupEcosystemSites,
 } from "../dist/index.js";
 
 const DOCS = [
@@ -397,4 +398,18 @@ test("ecosystem helpers return full canonical catalog and split core vs up.* pac
   assert.deepEqual(resolveEcosystemSites([], ""), []);
   assert.equal(resolveEcosystemSites([], "up").length, UP_ECOSYSTEM_SITES.length);
   assert.deepEqual(splitEcosystemSites(null), { core: [], upPackages: [] });
+
+  const grouped = groupEcosystemSites(all, "Ecosystem");
+  assert.equal(grouped.length, 3);
+  assert.equal(grouped[0].id, "core");
+  assert.equal(grouped[1].id, "tools");
+  assert.equal(grouped[2].id, "libs");
+  assert.equal(grouped[0].items.length, 8);
+  assert.equal(grouped[1].items.length, 8);
+  assert.equal(grouped[2].items.length, 8);
+  assert.deepEqual(groupEcosystemSites(null), []);
+  const customGrouped = groupEcosystemSites([{ label: "custom", href: "https://example.com" }], "Links");
+  assert.equal(customGrouped.length, 1);
+  assert.equal(customGrouped[0].id, "custom");
+  assert.equal(customGrouped[0].label, "Links");
 });

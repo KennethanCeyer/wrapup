@@ -1,30 +1,30 @@
 // Canonical up ecosystem registry and grouping helpers for SiteFooter.
 
 export const UP_ECOSYSTEM_SITES = [
-    { id: "up", label: "up", href: "https://uplang.dev", icon: "ri-code-s-slash-line" },
-    { id: "upx", label: "upx", href: "https://upx.uplang.dev", icon: "ri-cpu-line" },
-    { id: "uptrans", label: "uptrans", href: "https://uptrans.uplang.dev", icon: "ri-shuffle-line" },
-    { id: "upkg", label: "upkg", href: "https://upkg.uplang.dev", icon: "ri-box-3-line" },
-    { id: "uplift", label: "uplift", href: "https://uplift.uplang.dev", icon: "ri-server-line" },
-    { id: "upkit", label: "upkit", href: "https://upkit.uplang.dev", icon: "ri-layout-masonry-line" },
-    { id: "upstudio", label: "upstudio", href: "https://upstudio.uplang.dev", icon: "ri-code-box-line" },
-    { id: "upterm", label: "upterm", href: "https://upterm.uplang.dev", icon: "ri-terminal-box-line" },
-    { id: "upnote", label: "upnote", href: "https://note.uplang.dev", icon: "ri-book-open-line" },
-    { id: "uplight", label: "uplight", href: "https://uplight.uplang.dev", icon: "ri-palette-line" },
-    { id: "wrapup", label: "wrapup", href: "https://wrapup.uplang.dev", icon: "ri-window-line" },
-    { id: "upped", label: "upped", href: "https://upped.uplang.dev", icon: "ri-brain-line" },
-    { id: "upcom", label: "upcom", href: "https://upcom.uplang.dev", icon: "ri-links-line" },
-    { id: "termrec", label: "termrec", href: "https://termrec.uplang.dev", icon: "ri-record-circle-line" },
-    { id: "coffee-bun", label: "coffee-bun", href: "https://coffee-bun.uplang.dev", icon: "ri-cup-line" },
-    { id: "milo", label: "milo", href: "https://milo.uplang.dev", icon: "ri-robot-2-line" },
-    { id: "up.num", label: "up.num", href: "https://num.uplang.dev", icon: "ri-grid-line" },
-    { id: "up.data", label: "up.data", href: "https://data.uplang.dev", icon: "ri-table-line" },
-    { id: "up.plot", label: "up.plot", href: "https://plot.uplang.dev", icon: "ri-line-chart-line" },
-    { id: "up.ml", label: "up.ml", href: "https://ml.uplang.dev", icon: "ri-sparkling-line" },
-    { id: "up.image", label: "up.image", href: "https://image.uplang.dev", icon: "ri-image-line" },
-    { id: "up.audio", label: "up.audio", href: "https://audio.uplang.dev", icon: "ri-equalizer-line" },
-    { id: "up.graphics", label: "up.graphics", href: "https://github.com/KennethanCeyer/up.graphics", icon: "ri-shape-line" },
-    { id: "up.game", label: "up.game", href: "https://github.com/KennethanCeyer/up.game", icon: "ri-gamepad-line" }
+    { id: "up", label: "up", href: "https://uplang.dev", icon: "ri-code-s-slash-line", group: "core" },
+    { id: "upx", label: "upx", href: "https://upx.uplang.dev", icon: "ri-cpu-line", group: "core" },
+    { id: "uptrans", label: "uptrans", href: "https://uptrans.uplang.dev", icon: "ri-shuffle-line", group: "core" },
+    { id: "upkg", label: "upkg", href: "https://upkg.uplang.dev", icon: "ri-box-3-line", group: "core" },
+    { id: "uplift", label: "uplift", href: "https://uplift.uplang.dev", icon: "ri-server-line", group: "core" },
+    { id: "upped", label: "upped", href: "https://upped.uplang.dev", icon: "ri-brain-line", group: "core" },
+    { id: "upcom", label: "upcom", href: "https://upcom.uplang.dev", icon: "ri-links-line", group: "core" },
+    { id: "milo", label: "milo", href: "https://milo.uplang.dev", icon: "ri-robot-2-line", group: "core" },
+    { id: "upstudio", label: "upstudio", href: "https://upstudio.uplang.dev", icon: "ri-code-box-line", group: "tools" },
+    { id: "upterm", label: "upterm", href: "https://upterm.uplang.dev", icon: "ri-terminal-box-line", group: "tools" },
+    { id: "upnote", label: "upnote", href: "https://note.uplang.dev", icon: "ri-book-open-line", group: "tools" },
+    { id: "upkit", label: "upkit", href: "https://upkit.uplang.dev", icon: "ri-layout-masonry-line", group: "tools" },
+    { id: "uplight", label: "uplight", href: "https://uplight.uplang.dev", icon: "ri-palette-line", group: "tools" },
+    { id: "wrapup", label: "wrapup", href: "https://wrapup.uplang.dev", icon: "ri-window-line", group: "tools" },
+    { id: "termrec", label: "termrec", href: "https://termrec.uplang.dev", icon: "ri-record-circle-line", group: "tools" },
+    { id: "coffee-bun", label: "coffee-bun", href: "https://coffee-bun.uplang.dev", icon: "ri-cup-line", group: "tools" },
+    { id: "up.num", label: "up.num", href: "https://num.uplang.dev", icon: "ri-grid-line", group: "libs" },
+    { id: "up.data", label: "up.data", href: "https://data.uplang.dev", icon: "ri-table-line", group: "libs" },
+    { id: "up.plot", label: "up.plot", href: "https://plot.uplang.dev", icon: "ri-line-chart-line", group: "libs" },
+    { id: "up.ml", label: "up.ml", href: "https://ml.uplang.dev", icon: "ri-sparkling-line", group: "libs" },
+    { id: "up.image", label: "up.image", href: "https://image.uplang.dev", icon: "ri-image-line", group: "libs" },
+    { id: "up.audio", label: "up.audio", href: "https://audio.uplang.dev", icon: "ri-equalizer-line", group: "libs" },
+    { id: "up.graphics", label: "up.graphics", href: "https://github.com/KennethanCeyer/up.graphics", icon: "ri-shape-line", group: "libs" },
+    { id: "up.game", label: "up.game", href: "https://github.com/KennethanCeyer/up.game", icon: "ri-gamepad-line", group: "libs" }
 ]
 
 func findCanonicalSite(label) {
@@ -44,6 +44,7 @@ export func getEcosystemSites(currentLabel) {
         label: s.label,
         href: s.href,
         icon: s.icon,
+        group: s.group,
         current: cur !== "" && s.label.toLowerCase() === cur
     }))
 }
@@ -80,6 +81,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
                 label: item.label,
                 href: item.href,
                 icon: item.icon || (canon ? canon.icon : "ri-global-line"),
+                group: item.group || "custom",
                 current: Boolean(item.current) || (cur !== "" && key === cur)
             }
         })
@@ -97,6 +99,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
             label: canon.label,
             href: (custom && custom.href) ? custom.href : canon.href,
             icon: (custom && custom.icon) ? custom.icon : canon.icon,
+            group: (custom && custom.group) ? custom.group : canon.group,
             current: Boolean(custom && custom.current) || (cur !== "" && key === cur)
         })
     }
@@ -112,6 +115,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
                 label: item.label,
                 href: item.href,
                 icon: item.icon || "ri-global-line",
+                group: item.group || "tools",
                 current: Boolean(item.current) || (cur !== "" && key === cur)
             })
         }
@@ -134,4 +138,46 @@ export func splitEcosystemSites(sites) {
         }
     }
     return { core: core, upPackages: upPackages }
+}
+
+export func groupEcosystemSites(sites, defaultLabel) {
+    const list = Array.isArray(sites) ? sites : []
+    if list.length === 0 { return [] }
+
+    const core = []
+    const tools = []
+    const libs = []
+    const custom = []
+    let hasStructured = false
+
+    for (let i = 0; i < list.length; i = i + 1) {
+        const item = list[i]
+        if !item || !item.label { continue }
+        const lbl = String(item.label).toLowerCase()
+        const grp = item.group || (lbl.startsWith("up.") ? "libs" : "custom")
+        if grp === "core" {
+            hasStructured = true
+            core.push(item)
+        } else if grp === "tools" {
+            hasStructured = true
+            tools.push(item)
+        } else if grp === "libs" {
+            hasStructured = true
+            libs.push(item)
+        } else {
+            custom.push(item)
+        }
+    }
+
+    if !hasStructured {
+        return [{ id: "custom", label: defaultLabel || "Ecosystem", items: custom }]
+    }
+
+    const groups = []
+    if core.length > 0 { groups.push({ id: "core", label: "Core", items: core }) }
+    if tools.length > 0 || custom.length > 0 {
+        groups.push({ id: "tools", label: "Tools", items: tools.concat(custom) })
+    }
+    if libs.length > 0 { groups.push({ id: "libs", label: "up.*", items: libs }) }
+    return groups
 }
