@@ -1,5 +1,5 @@
 // Syntax-highlighted CodeBlock with Copy button, optional async execution, and inline output pane.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton.upx'
 import { highlightCode } from '../utils/syntax.upx'
 
@@ -19,6 +19,7 @@ export func CodeBlock({
 
     const source = String(code == null ? "" : code)
     const resolvedLang = lang || "up"
+    const highlighted = useMemo(() => highlightCode(source, resolvedLang), [source, resolvedLang])
 
     useEffect(() => {
         runSeqRef.current = runSeqRef.current + 1
@@ -63,6 +64,7 @@ export func CodeBlock({
                     className="code-action-btn code-run-btn"
                     onClick={handleRun}
                     disabled={running}
+                    aria-busy={running}
                 >
                     <i className={running ? "ri-loader-4-line" : "ri-play-fill"} aria-hidden="true" />
                     <span>{running ? "Running..." : "Run"}</span>
@@ -79,9 +81,9 @@ export func CodeBlock({
             </div>
         </div>
         <pre className="code-pre">
-            <code>{highlightCode(source, resolvedLang)}</code>
+            <code>{highlighted}</code>
         </pre>
-        {runResult != null && <div className="code-output" role="region" aria-label="Execution output">
+        {runResult != null && <div className="code-output" role="region" aria-label="Execution output" aria-live="polite">
             <div className="code-output-bar">
                 <div className="code-output-meta">
                     <i className={runResult.ok ? "ri-terminal-line" : "ri-error-warning-line"} aria-hidden="true" />

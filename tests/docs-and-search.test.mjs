@@ -176,7 +176,14 @@ test("SearchModal handles open, query, keyboard navigation, clear, empty state, 
   const input = view.container.querySelector(".search-input");
   const modal = view.container.querySelector(".search-modal");
 
-  // Navigate with ArrowDown / ArrowUp / Enter
+  // Navigate with ArrowDown / ArrowUp / Home / End / Enter and check aria-activedescendant
+  assert.ok(input.getAttribute("aria-controls"));
+  assert.ok(input.getAttribute("aria-activedescendant"));
+  await fireKeyDown(modal, "End");
+  const endDesc = input.getAttribute("aria-activedescendant");
+  await fireKeyDown(modal, "Home");
+  const homeDesc = input.getAttribute("aria-activedescendant");
+  assert.notEqual(endDesc, homeDesc);
   await fireKeyDown(modal, "ArrowDown");
   await fireKeyDown(modal, "ArrowUp");
   await fireKeyDown(modal, "Enter");
@@ -374,6 +381,8 @@ test("HeadingAnchor renders h1-h4 with # links, copies section URL, and scrolls 
     activeSlug: "start",
   }));
   assert.equal(dView.container.querySelector(".docs-toc-link.is-active").textContent, "Verify Build");
+  assert.equal(dView.container.querySelector(".docs-toc-link.is-active").getAttribute("aria-current"), "location");
+  assert.equal(dView.container.querySelector(".docs-nav-btn.is-active").getAttribute("aria-current"), "page");
   await waitMs(60);
   await dView.unmount();
 

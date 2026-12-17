@@ -126,6 +126,7 @@ export declare function MarkdownRenderer(props: Record<string, any>): ReactNode;
 export declare function ImageLightbox(props: Record<string, any>): ReactNode;
 export declare function ThemeAsset(props: Record<string, any>): ReactNode;
 export declare function AsciiHeroCanvas(props: Record<string, any>): ReactNode;
+export declare function AmbientHeroCanvas(props: Record<string, any>): ReactNode;
 export declare function AnimatedRoles(props: Record<string, any>): ReactNode;
 export declare function ShowcaseMarquee(props: Record<string, any>): ReactNode;
 export declare function TermrecPlayer(props: Record<string, any>): ReactNode;
@@ -217,6 +218,84 @@ export declare const DEFAULT_ERROR_MESSAGES: Record<string, string>;
 export declare function formatErrorMessage(raw: unknown, options?: { messages?: Partial<Record<string, string>>; maxInlineLength?: number }): { summary: string; detail: string | null; code: number | string | null };
 `;
 
+const VERIFY_DTS = `export interface EntityViolation {
+  file: string;
+  kind: "html-double-escaped" | "js-double-escaped" | "js-text-node-entity" | "js-leaked-entity";
+  entity: string;
+  line: number;
+  snippet: string;
+}
+
+export interface VerifyEntitiesOptions {
+  throwOnError?: boolean;
+  ignorePatterns?: Array<string | RegExp>;
+  checkHtml?: boolean;
+  checkJs?: boolean;
+}
+
+export interface VerifyEntitiesResult {
+  ok: boolean;
+  distDir: string;
+  scannedFiles: number;
+  htmlFiles: number;
+  jsFiles: number;
+  violations: EntityViolation[];
+}
+
+export declare const TYPOGRAPHY_HTML_ENTITIES: string[];
+export declare const COMMON_HTML_ENTITIES: string[];
+export declare function findDoubleEscapedHtmlEntities(
+  html: string,
+  options?: { file?: string; ignorePatterns?: Array<string | RegExp> }
+): EntityViolation[];
+export declare function findLeakedJsEntities(
+  jsSource: string,
+  options?: { file?: string; ignorePatterns?: Array<string | RegExp> }
+): EntityViolation[];
+export declare function formatEntityViolations(violations: EntityViolation[]): string;
+export declare function verifyNoLiteralEntities(
+  distDir: string,
+  options?: VerifyEntitiesOptions
+): VerifyEntitiesResult;
+`;
+
+function compactCss(source) {
+  let out = "";
+  let inSingle = false;
+  let inDouble = false;
+  let i = 0;
+  const len = source.length;
+  while (i < len) {
+    const ch = source[i];
+    if (!inSingle && !inDouble && ch === "/" && source[i + 1] === "*") {
+      i += 2;
+      while (i < len && !(source[i] === "*" && source[i + 1] === "/")) i += 1;
+      i += 2;
+      continue;
+    }
+    if (ch === "\\" && (inSingle || inDouble)) {
+      out += ch + (source[i + 1] || "");
+      i += 2;
+      continue;
+    }
+    if (ch === "'" && !inDouble) inSingle = !inSingle;
+    else if (ch === '"' && !inSingle) inDouble = !inDouble;
+    out += ch;
+    i += 1;
+  }
+  return out
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join("\n")
+    .replace(/\n\{\n/g, " {\n")
+    .replace(/;\n\}/g, ";}")
+    .replace(/\n\}/g, "}")
+    .replace(/\{\n/g, "{")
+    .replace(/;\n(?![^{]*\{)/g, ";")
+    .concat("\n");
+}
+
 function main() {
   const uptrans = findUptrans();
   fs.rmSync(distDir, { recursive: true, force: true });
@@ -233,14 +312,21 @@ function main() {
     throw new Error(`Missing @kennethanceyer/uplight CSS at ${uplightCssPath}. Run npm install first.`);
   }
   const uplightCss = fs.readFileSync(uplightCssPath, "utf8");
-  const tokensCss = `${uplightCss}\n${fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8")}`;
-  const wrapupCss = fs.readFileSync(path.join(srcDir, "styles", "wrapup.css"), "utf8");
+  const rawTokensCss = `${uplightCss}\n${fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8")}`;
+  const rawWrapupCss = fs.readFileSync(path.join(srcDir, "styles", "wrapup.css"), "utf8");
+  const tokensCss = compactCss(rawTokensCss);
+  const stylesCss = compactCss(`${rawTokensCss}\n${rawWrapupCss}`);
 
   fs.writeFileSync(path.join(distDir, "tokens.css"), tokensCss, "utf8");
-  fs.writeFileSync(path.join(distDir, "styles.css"), `${tokensCss}\n${wrapupCss}`, "utf8");
+  fs.writeFileSync(path.join(distDir, "styles.css"), stylesCss, "utf8");
   fs.writeFileSync(path.join(distDir, "index.d.ts"), INDEX_DTS, "utf8");
 
-  console.log("[wrapup] built dist/ ESM modules, tokens.css (with @kennethanceyer/uplight), styles.css, and index.d.ts");
+  fs.copyFileSync(path.join(rootDir, "scripts", "lib", "verify-entities.mjs"), path.join(distDir, "verify.js"));
+  fs.writeFileSync(path.join(distDir, "verify.d.ts"), VERIFY_DTS, "utf8");
+
+  console.log(
+    `[wrapup] built dist/ ESM modules, tokens.css (${tokensCss.length} B), styles.css (${stylesCss.length} B), verify.js, and .d.ts`
+  );
 }
 
 main();

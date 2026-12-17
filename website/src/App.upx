@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
     SiteHeader,
     SiteFooter,
@@ -20,21 +20,53 @@ import { AttributionPage } from './pages/AttributionPage.upx'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS, findWrapupDocChapter } from './data/docs.upx'
 import { STORYBOARD_ITEMS, findStoryboardItem } from './data/storyboard.upx'
 
-const ECOSYSTEM_SITES = [
-    { label: "up", href: "https://uplang.dev" },
-    { label: "upx", href: "https://upx.uplang.dev" },
-    { label: "uptrans", href: "https://uptrans.uplang.dev" },
-    { label: "upkg", href: "https://upkg.uplang.dev" },
-    { label: "uplift", href: "https://uplift.uplang.dev" },
-    { label: "upkit", href: "https://upkit.uplang.dev" },
-    { label: "upterm", href: "https://upterm.uplang.dev" },
-    { label: "upped", href: "https://upped.uplang.dev" },
-    { label: "upcom", href: "https://upcom.uplang.dev" },
-    { label: "termrec", href: "https://termrec.uplang.dev" },
-    { label: "coffee-bun", href: "https://coffee-bun.uplang.dev" },
-    { label: "wrapup", href: "https://wrapup.uplang.dev", current: true },
-    { label: "milo", href: "https://milo.uplang.dev" }
+const NAV_ITEMS = [
+    { label: "Storyboard", href: "/storyboard", matchPrefix: true },
+    { label: "Docs", href: "/docs", isDocs: true },
+    { label: "Reference", href: "/reference" },
+    { label: "Attribution", href: "/attribution" },
+    { label: "up", href: "https://uplang.dev", external: true }
 ]
+
+const EXTRA_DOCS_LINKS = [
+    { slug: "sb-link", title: "Interactive Storyboard", subtitle: "Live component workspace", href: "/storyboard" },
+    { slug: "attr-link", title: "Attribution Policy", subtitle: "Copy Powered by @wrapup tags", href: "/attribution" }
+]
+
+const FOOTER_LINKS = [
+    { label: "Storyboard", href: "/storyboard" },
+    { label: "Docs", href: "/docs" },
+    { label: "Reference", href: "/reference" },
+    { label: "Attribution", href: "/attribution" },
+    { label: "Sponsor", href: "https://github.com/sponsors/KennethanCeyer", external: true },
+    { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
+]
+
+let cachedSearchItems = null
+
+func getSearchItems() {
+    if cachedSearchItems != null { return cachedSearchItems }
+    const sbPages = STORYBOARD_ITEMS.map((it) => ({
+        id: "sb-" + it.id,
+        kind: "page",
+        icon: "ri-layout-grid-line",
+        title: it.name,
+        crumb: "Storyboard / " + it.group,
+        excerpt: it.summary,
+        keywords: it.props.map((pr) => pr.name).join(" "),
+        path: "/storyboard/" + it.id
+    }))
+    cachedSearchItems = buildDocsSearchIndex({
+        pages: [
+            { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 37 components and 10 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
+            { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
+            { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }
+        ].concat(sbPages),
+        chapters: WRAPUP_DOC_CHAPTERS,
+        docsBasePath: "/docs"
+    })
+    return cachedSearchItems
+}
 
 func WrapupMark() {
     return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
@@ -90,27 +122,7 @@ export func App({ initialPath }) {
     const [theme, setTheme] = useState("light")
     const [searchOpen, setSearchOpen] = useState(false)
 
-    const searchItems = useMemo(() => {
-        const sbPages = STORYBOARD_ITEMS.map((it) => ({
-            id: "sb-" + it.id,
-            kind: "page",
-            icon: "ri-layout-grid-line",
-            title: it.name,
-            crumb: "Storyboard / " + it.group,
-            excerpt: it.summary,
-            keywords: it.props.map((pr) => pr.name).join(" "),
-            path: "/storyboard/" + it.id
-        }))
-        return buildDocsSearchIndex({
-            pages: [
-                { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 37 components and 10 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
-                { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
-                { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }
-            ].concat(sbPages),
-            chapters: WRAPUP_DOC_CHAPTERS,
-            docsBasePath: "/docs"
-        })
-    }, [])
+    const searchItems = searchOpen ? getSearchItems() : []
 
     useEffect(() => {
         if typeof window === "undefined" { return }
@@ -188,20 +200,11 @@ export func App({ initialPath }) {
     return <div className="app-shell">
         <SiteHeader
             brand={{ name: "wrapup", badge: "v0.2", href: "/", logoNode: <WrapupMark /> }}
-            navItems={[
-                { label: "Storyboard", href: "/storyboard", matchPrefix: true },
-                { label: "Docs", href: "/docs", isDocs: true },
-                { label: "Reference", href: "/reference" },
-                { label: "Attribution", href: "/attribution" },
-                { label: "up", href: "https://uplang.dev", external: true }
-            ]}
+            navItems={NAV_ITEMS}
             docsChapters={WRAPUP_DOC_CHAPTERS}
             docsGroups={WRAPUP_DOC_GROUPS}
             defaultDocSlug="getting-started"
-            extraDocsLinks={[
-                { slug: "sb-link", title: "Interactive Storyboard", subtitle: "Live component workspace", href: "/storyboard" },
-                { slug: "attr-link", title: "Attribution Policy", subtitle: "Copy Powered by @wrapup tags", href: "/attribution" }
-            ]}
+            extraDocsLinks={EXTRA_DOCS_LINKS}
             route={route}
             navigate={navigate}
             theme={theme}
@@ -214,14 +217,7 @@ export func App({ initialPath }) {
         <SiteFooter
             brandName="wrapup"
             metaText="Apache-2.0. Built in .upx with uptrans."
-            links={[
-                { label: "Storyboard", href: "/storyboard" },
-                { label: "Docs", href: "/docs" },
-                { label: "Reference", href: "/reference" },
-                { label: "Attribution", href: "/attribution" },
-                { label: "Sponsor", href: "https://github.com/sponsors/KennethanCeyer", external: true },
-                { label: "GitHub", href: "https://github.com/KennethanCeyer/wrapup", external: true }
-            ]}
+            links={FOOTER_LINKS}
             ecosystemCurrent="wrapup"
             navigate={navigate}
         />

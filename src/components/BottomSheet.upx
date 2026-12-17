@@ -26,7 +26,16 @@ export func BottomSheet({
             }
         }
         window.addEventListener("keydown", onKey)
-        return () => window.removeEventListener("keydown", onKey)
+        const prevOverflow = typeof document !== "undefined" && document.body ? document.body.style.overflow : ""
+        if typeof document !== "undefined" && document.body {
+            document.body.style.overflow = "hidden"
+        }
+        return () => {
+            window.removeEventListener("keydown", onKey)
+            if typeof document !== "undefined" && document.body {
+                document.body.style.overflow = prevOverflow
+            }
+        }
     }, [open, onClose])
 
     if !open { return null }

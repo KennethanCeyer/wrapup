@@ -384,12 +384,12 @@ test("ScrollToTop shows past threshold and scrolls to top on click", async () =>
   teardownDom();
 });
 
-test("Tabs handles clicks and ArrowRight, ArrowLeft, Home, End keyboard navigation", async () => {
+test("Tabs handles clicks, disabled tabs, focus roving, and ArrowRight, ArrowLeft, Home, End keyboard navigation", async () => {
   setupDom();
   let active = "a";
   const tabs = [
     { id: "a", label: "Alpha", icon: "ri-code-line" },
-    { id: "b", label: "Beta" },
+    { id: "b", label: "Beta", disabled: true },
     { id: "c", label: "Gamma" },
   ];
 
@@ -404,16 +404,40 @@ test("Tabs handles clicks and ArrowRight, ArrowLeft, Home, End keyboard navigati
     className: "t-custom",
   }));
   const btns = view.container.querySelectorAll('[role="tab"]');
-  await fireKeyDown(btns[0], "ArrowRight");
-  assert.equal(active, "b");
-  await fireKeyDown(btns[0], "ArrowLeft");
-  assert.equal(active, "c");
-  await fireKeyDown(btns[1], "Home");
+  assert.equal(btns[1].disabled, true);
+
+  // Clicking disabled tab does not fire onChange
+  await fireClick(btns[1]);
   assert.equal(active, "a");
+
+  // ArrowRight skips disabled "b" and selects + focuses "c"
+  await fireKeyDown(btns[0], "ArrowRight");
+  assert.equal(active, "c");
+  assert.equal(document.activeElement, btns[2]);
+
+  // ArrowLeft from "c" skips disabled "b" and lands on "a"
+  await fireKeyDown(btns[2], "ArrowLeft");
+  assert.equal(active, "a");
+
+  // End jumps to last enabled ("c") and Home jumps to first enabled ("a")
   await fireKeyDown(btns[0], "End");
   assert.equal(active, "c");
-  await fireClick(btns[1]);
-  assert.equal(active, "b");
+  await fireKeyDown(btns[2], "Home");
+  assert.equal(active, "a");
+
+  await fireClick(btns[2]);
+  assert.equal(active, "c");
   await view.unmount();
+
+  // All-disabled tabs safely no-op on keyboard navigation
+  let allDisabledCalled = false;
+  const vAllDisabled = await mountComponent(React.createElement(Tabs, {
+    tabs: [{ id: "x", label: "X", disabled: true }, { id: "y", label: "Y", disabled: true }],
+    activeId: "x",
+    onChange: () => { allDisabledCalled = true; },
+  }));
+  await fireKeyDown(vAllDisabled.container.querySelector('[role="tab"]'), "ArrowRight");
+  assert.equal(allDisabledCalled, false);
+  await vAllDisabled.unmount();
   teardownDom();
 });

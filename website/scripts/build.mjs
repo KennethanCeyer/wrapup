@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { verifyNoLiteralEntities } from "wrapup/verify";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(rootDir, "dist");
@@ -196,8 +197,85 @@ async function main() {
     "utf8"
   );
 
+  minifyBuiltCss(distDir);
   verifyBuiltAssets(distDir, routes);
-  console.log(`[wrapup-web] pre-rendered ${routes.length} SSR routes + sitemap.xml into dist/ (assets verified)`);
+  const entityCheck = verifyNoLiteralEntities(distDir);
+  console.log(
+    `[wrapup-web] pre-rendered ${routes.length} SSR routes + sitemap.xml into dist/ (assets + ${entityCheck.scannedFiles} files entity-verified)`
+  );
+}
+
+function minifyCssString(source) {
+  let out = "";
+  let inSingle = false;
+  let inDouble = false;
+  let pendingSpace = false;
+  let i = 0;
+  const len = source.length;
+  while (i < len) {
+    const ch = source[i];
+    if (!inSingle && !inDouble && ch === "/" && source[i + 1] === "*") {
+      i += 2;
+      while (i < len && !(source[i] === "*" && source[i + 1] === "/")) i += 1;
+      i += 2;
+      continue;
+    }
+    if (inSingle || inDouble) {
+      if (ch === "\\") {
+        out += ch + (source[i + 1] || "");
+        i += 2;
+        continue;
+      }
+      if (ch === "'" && inSingle) inSingle = false;
+      else if (ch === '"' && inDouble) inDouble = false;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      if (pendingSpace && out.length > 0 && !"{};,:(".includes(out[out.length - 1])) {
+        out += " ";
+      }
+      pendingSpace = false;
+      if (ch === "'") inSingle = true;
+      else inDouble = true;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "\f") {
+      pendingSpace = true;
+      i += 1;
+      continue;
+    }
+    if (ch === "{" || ch === "}" || ch === ";" || ch === ",") {
+      if (ch === "}" && out.endsWith(";")) {
+        out = out.slice(0, -1);
+      }
+      pendingSpace = false;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (pendingSpace && out.length > 0 && !"{};,:".includes(out[out.length - 1])) {
+      out += " ";
+    }
+    pendingSpace = false;
+    out += ch;
+    i += 1;
+  }
+  return out.trim();
+}
+
+function minifyBuiltCss(outDir) {
+  for (const file of walkFiles(outDir)) {
+    if (!file.endsWith(".css")) continue;
+    const raw = fs.readFileSync(file, "utf8");
+    const min = minifyCssString(raw);
+    if (min.length < raw.length) {
+      fs.writeFileSync(file, min, "utf8");
+    }
+  }
 }
 
 function walkFiles(dir, out = []) {

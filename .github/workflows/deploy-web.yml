@@ -72,6 +72,7 @@ jobs:
           rm -rf node_modules/wrapup package-lock.json
           npm install --no-package-lock
           npm run build
+          node ../scripts/verify-entities.mjs dist
           test -f dist/index.html
           test -f dist/storyboard/index.html
           test -f dist/storyboard/bottom-sheet/index.html

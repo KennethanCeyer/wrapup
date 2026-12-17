@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { React, setupDom, mountComponent, fireClick } from "./test-env.mjs";
 import { CodeBlock } from "../dist/index.js";
+import { verifyNoLiteralEntities } from "../dist/verify.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -234,6 +235,21 @@ test("Built website dist assets and sitemap routes are complete (when website/di
       assert.ok(fs.existsSync(target), `Missing local asset ${m[1]} referenced by ${route}`);
     }
   }
+
+  const websiteEntityCheck = verifyNoLiteralEntities(websiteDist);
+  assert.equal(websiteEntityCheck.ok, true);
+  assert.ok(websiteEntityCheck.htmlFiles >= 42);
+  assert.ok(websiteEntityCheck.jsFiles >= 1);
+});
+
+test("Built wrapup package dist/ contains zero leaked HTML entities", () => {
+  const pkgCheck = verifyNoLiteralEntities(path.join(rootDir, "dist"), {
+    checkHtml: false,
+    ignorePatterns: ["verify.js"],
+  });
+  // Exclude dist/verify.js itself (which contains entity name definitions)
+  const nonVerifyViolations = pkgCheck.violations.filter((v) => v.file !== "verify.js");
+  assert.equal(nonVerifyViolations.length, 0, JSON.stringify(nonVerifyViolations));
 });
 
 test("Documentation and website copy contain zero leaked internal tooling commentary", () => {

@@ -124,6 +124,7 @@ jobs:
           rm -f package-lock.json
           npm install --no-package-lock
           npm run build
+          node ../scripts/verify-entities.mjs dist
           test -f dist/index.html
           test -f dist/storyboard/index.html
           test -f dist/attribution/index.html
@@ -140,6 +141,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "website npm install failed (exit $LASTEXITCODE)" }
           npm run build
           if ($LASTEXITCODE -ne 0) { throw "website build failed (exit $LASTEXITCODE)" }
+          node ../scripts/verify-entities.mjs dist
+          if ($LASTEXITCODE -ne 0) { throw "entity verification failed (exit $LASTEXITCODE)" }
           foreach ($f in @("dist/index.html", "dist/storyboard/index.html", "dist/attribution/index.html", "dist/sitemap.xml")) {
             if (-not (Test-Path $f)) { throw "Missing generated website file: $f" }
           }

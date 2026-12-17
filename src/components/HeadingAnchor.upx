@@ -2,13 +2,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { scrollToElementById } from '../utils/router.upx'
 
+const RE_SLUG_STRIP = new RegExp("[^a-z0-9\\s._-]", "g")
+const RE_SLUG_WS = new RegExp("[\\s_]+", "g")
+const RE_SLUG_DASH = new RegExp("-+", "g")
+const RE_SLUG_TRIM = new RegExp("^-|-$", "g")
+
 export func slugifyHeading(text) {
     const raw = String(text || "").trim().toLowerCase()
     const cleaned = raw
-        .replace(new RegExp("[^a-z0-9\\s._-]", "g"), "")
-        .replace(new RegExp("[\\s_]+", "g"), "-")
-        .replace(new RegExp("-+", "g"), "-")
-        .replace(new RegExp("^-|-$", "g"), "")
+        .replace(RE_SLUG_STRIP, "")
+        .replace(RE_SLUG_WS, "-")
+        .replace(RE_SLUG_DASH, "-")
+        .replace(RE_SLUG_TRIM, "")
     return cleaned || "section"
 }
 

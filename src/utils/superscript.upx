@@ -1,19 +1,23 @@
 // Superscript text formatting and JSX rendering helpers for (^note) and ^(note).
 
+const RE_SUP_PAREN = new RegExp("\\s*\\(\\^([^)]+)\\)", "g")
+const RE_SUP_CARET = new RegExp("\\s*\\^\\(([^)]+)\\)", "g")
+const RE_SUP_RENDER = new RegExp("(?:\\s*)\\(\\^([^)]+)\\)|\\^\\(([^)]+)\\)", "g")
+
 export func formatPlainSuperscriptText(text) {
     if !text { return "" }
     const s = String(text)
-    const step1 = s.replace(new RegExp("\\s*\\(\\^([^)]+)\\)", "g"), " ($1)")
-    return step1.replace(new RegExp("\\s*\\^\\(([^)]+)\\)", "g"), " ($1)")
+    const step1 = s.replace(RE_SUP_PAREN, " ($1)")
+    return step1.replace(RE_SUP_CARET, " ($1)")
 }
 
 export func renderSuperscriptText(text) {
     if !text { return null }
     const s = String(text)
-    const re = new RegExp("(?:\\s*)\\(\\^([^)]+)\\)|\\^\\(([^)]+)\\)", "g")
+    RE_SUP_RENDER.lastIndex = 0
     const parts = []
     let lastIdx = 0
-    let m = re.exec(s)
+    let m = RE_SUP_RENDER.exec(s)
     let k = 0
 
     while m != null {
@@ -24,7 +28,7 @@ export func renderSuperscriptText(text) {
         parts.push(<sup key={"sup-" + k} className="wu-inline-sup inline-sup">{supText}</sup>)
         k = k + 1
         lastIdx = m.index + m[0].length
-        m = re.exec(s)
+        m = RE_SUP_RENDER.exec(s)
     }
 
     if lastIdx < s.length {

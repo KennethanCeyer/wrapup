@@ -1,9 +1,11 @@
 // Canonical SiteHeader with unified up-style full-width DocsMegaPanel expansion.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DocsMegaPanel, buildDocsMegaColumns } from './DocsMegaPanel.upx'
 import { LanguageSwitcher } from './LanguageSwitcher.upx'
 import { ThemeSwitcher } from './ThemeSwitcher.upx'
 import { isRouteActive } from '../utils/router.upx'
+
+const RE_APPLE_PLATFORM = new RegExp("Mac|iPhone|iPad|iPod", "i")
 
 export func SiteHeader({
     brand,
@@ -43,15 +45,17 @@ export func SiteHeader({
         : (brand || { name: "wrapup", href: "/" })
     const shouldAutoHide = autoHide !== false
 
-    const resolvedDocsColumns = docsColumns && docsColumns.length > 0
-        ? docsColumns
-        : buildDocsMegaColumns(docsChapters, docsGroups, baseDocs, extraDocsLinks)
+    const resolvedDocsColumns = useMemo(() => (
+        docsColumns && docsColumns.length > 0
+            ? docsColumns
+            : buildDocsMegaColumns(docsChapters, docsGroups, baseDocs, extraDocsLinks)
+    ), [docsColumns, docsChapters, docsGroups, baseDocs, extraDocsLinks])
     const hasDocsMega = resolvedDocsColumns.length > 0
 
     useEffect(() => {
         if typeof window === "undefined" { return }
         const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || ""
-        if new RegExp("Mac|iPhone|iPad|iPod", "i").test(plat) {
+        if RE_APPLE_PLATFORM.test(plat) {
             setIsMac(true)
         }
         const onScroll = () => {
@@ -82,6 +86,15 @@ export func SiteHeader({
         setDocsOpen(false)
         setMobileOpen(false)
     }, [route])
+
+    useEffect(() => {
+        if !mobileOpen || typeof document === "undefined" || !document.body { return }
+        const prevOverflow = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+        return () => {
+            document.body.style.overflow = prevOverflow
+        }
+    }, [mobileOpen])
 
     useEffect(() => {
         return () => {

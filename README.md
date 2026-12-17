@@ -110,6 +110,7 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 | Media & Motion | `ImageLightbox`, `ThemeAsset`, `AsciiHeroCanvas`, `AnimatedRoles`, `ShowcaseMarquee`, `TermrecPlayer`, `resolveTermrecTheme` |
 | App & Mobile UI | `BottomSheet`, `SegmentedControl`, `StatusBadge`, `StepSlider`, `StepLevelBars`, `AlertCard`, `LiveActivityFold`, `LiveRunIndicator`, `BottomNav`, `EmptyState`, `Toast`, `ActionButton`, `FileChip` |
 | Runtime Utilities | `renderInline`, `generatePattern`, `hashPatternSeed`, `formatPlainSuperscriptText`, `renderSuperscriptText`, `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue`, `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery`, `highlightLine`, `highlightCode`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet`, `formatDuration`, `DEFAULT_ERROR_MESSAGES`, `formatErrorMessage` |
+| Build Verification (`wrapup/verify`) | `verifyNoLiteralEntities`, `findDoubleEscapedHtmlEntities`, `findLeakedJsEntities`, `formatEntityViolations`, CLI `wrapup-verify-entities <distDir>` |
 
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 

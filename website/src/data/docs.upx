@@ -127,6 +127,14 @@ export const WRAPUP_DOC_CHAPTERS = [
                 code: "up version --verbose\nup lint src/ website/src/\nnpm run build\nnpm run test:coverage"
             },
             {
+                id: "entity-guard",
+                heading: "Build-Time HTML Entity Guard",
+                body: "Import `verifyNoLiteralEntities` from `wrapup/verify` or invoke the `wrapup-verify-entities` CLI after building any static site to fail CI whenever double-escaped entities appear in pre-rendered HTML or raw named entities leak into rendered JS text nodes.",
+                codeTitle: "website/scripts/build.mjs",
+                codeLang: "js",
+                code: "import { verifyNoLiteralEntities } from 'wrapup/verify'\n\n// Fail the build if any HTML or JS bundle leaks literal HTML entities\nverifyNoLiteralEntities(distDir)"
+            },
+            {
                 id: "coverage-targets",
                 heading: "Enforced Thresholds",
                 body: "Minimum c8 coverage gates enforced in CI on every commit.",

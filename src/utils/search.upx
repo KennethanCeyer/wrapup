@@ -1,8 +1,11 @@
 // Weighted full-text search index builder and scorer for documentation portals.
 
+const RE_MULTI_WS = new RegExp("\\s+", "g")
+const RE_SPLIT_WS = new RegExp("\\s+")
+
 export func cleanSearchText(s) {
     if !s { return "" }
-    return String(s).split("`").join("").split("**").join("").replace(new RegExp("\\s+", "g"), " ").trim()
+    return String(s).split("`").join("").split("**").join("").replace(RE_MULTI_WS, " ").trim()
 }
 
 export func makeSearchSnippet(text, query) {
@@ -29,15 +32,19 @@ export func buildDocsSearchIndex(options) {
 
     for (let i = 0; i < pages.length; i = i + 1) {
         const pg = pages[i]
+        const title = pg.title || ""
+        const crumb = pg.crumb || "Page"
         items.push({
             id: pg.id || ("page-" + i),
             kind: pg.kind || "page",
             icon: pg.icon || "ri-file-text-line",
-            title: pg.title || "",
-            crumb: pg.crumb || "Page",
+            title: title,
+            crumb: crumb,
+            _titleLow: String(title).toLowerCase(),
+            _crumbLow: String(crumb).toLowerCase(),
             excerpt: cleanSearchText(pg.excerpt || pg.description || ""),
             searchText: cleanSearchText(
-                (pg.title || "") + " " + (pg.excerpt || pg.description || "") + " " + (pg.keywords || "")
+                title + " " + (pg.excerpt || pg.description || "") + " " + (pg.keywords || "")
             ).toLowerCase(),
             path: pg.path || "/",
             hash: pg.hash || ""
@@ -47,12 +54,16 @@ export func buildDocsSearchIndex(options) {
     for (let i = 0; i < chapters.length; i = i + 1) {
         const ch = chapters[i]
         const chPath = docsBasePath + "/" + ch.slug
+        const chTitle = ch.title || ch.slug
+        const chCrumb = "Docs / " + (ch.group || "Guide")
         items.push({
             id: "ch-" + ch.slug,
             kind: "chapter",
             icon: ch.icon || "ri-book-open-line",
-            title: ch.title || ch.slug,
-            crumb: "Docs / " + (ch.group || "Guide"),
+            title: chTitle,
+            crumb: chCrumb,
+            _titleLow: String(chTitle).toLowerCase(),
+            _crumbLow: String(chCrumb).toLowerCase(),
             excerpt: cleanSearchText(ch.description || ch.subtitle || ""),
             searchText: cleanSearchText(
                 (ch.title || "") + " " + (ch.subtitle || "") + " " + (ch.group || "") + " " + (ch.description || "")
@@ -82,12 +93,15 @@ export func buildDocsSearchIndex(options) {
                 }
             }
             const excerptSource = sec.body || (sec.paragraphs && sec.paragraphs[0]) || (sec.bullets && sec.bullets[0]) || sec.note || ch.description || ""
+            const secTitle = sec.heading || sec.id
             items.push({
                 id: "sec-" + ch.slug + "-" + sec.id,
                 kind: "section",
                 icon: "ri-hashtag",
-                title: sec.heading || sec.id,
-                crumb: ch.title || ch.slug,
+                title: secTitle,
+                crumb: chTitle,
+                _titleLow: String(secTitle).toLowerCase(),
+                _crumbLow: String(chTitle).toLowerCase(),
                 excerpt: cleanSearchText(excerptSource),
                 fullText: cleanSearchText(blob),
                 searchText: cleanSearchText((ch.title || "") + " " + blob).toLowerCase(),
@@ -99,12 +113,16 @@ export func buildDocsSearchIndex(options) {
 
     for (let p = 0; p < presets.length; p = p + 1) {
         const preset = presets[p]
+        const presetTitle = preset.label || preset.title || ("Preset " + (p + 1))
+        const presetCrumb = preset.crumb || "Playground Preset"
         items.push({
             id: "preset-" + (preset.id || p),
             kind: "preset",
             icon: preset.icon || "ri-play-circle-line",
-            title: preset.label || preset.title || ("Preset " + (p + 1)),
-            crumb: preset.crumb || "Playground Preset",
+            title: presetTitle,
+            crumb: presetCrumb,
+            _titleLow: String(presetTitle).toLowerCase(),
+            _crumbLow: String(presetCrumb).toLowerCase(),
             excerpt: cleanSearchText(preset.description || preset.code || "").slice(0, 100),
             searchText: cleanSearchText("preset " + (preset.label || "") + " " + (preset.code || "")).toLowerCase(),
             code: preset.code || "",
@@ -117,8 +135,8 @@ export func buildDocsSearchIndex(options) {
 }
 
 export func scoreSearchEntry(item, q, tokens) {
-    const titleLow = String(item.title || "").toLowerCase()
-    const crumbLow = String(item.crumb || "").toLowerCase()
+    const titleLow = item._titleLow != null ? item._titleLow : String(item.title || "").toLowerCase()
+    const crumbLow = item._crumbLow != null ? item._crumbLow : String(item.crumb || "").toLowerCase()
     const hay = String(item.searchText || "")
 
     for (let i = 0; i < tokens.length; i = i + 1) {
@@ -157,7 +175,7 @@ export func runSearchQuery(items, rawQuery, limit) {
         return featured
     }
 
-    const tokens = q.split(new RegExp("\\s+")).filter((t) => t.length > 0)
+    const tokens = q.split(RE_SPLIT_WS).filter((t) => t.length > 0)
     const scored = []
     for (let i = 0; i < list.length; i = i + 1) {
         const it = list[i]

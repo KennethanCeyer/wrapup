@@ -1,5 +1,5 @@
 // Instant keyboard-accessible Cmd/Ctrl+K SearchModal for documentation and commands.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { makeSearchSnippet, runSearchQuery } from '../utils/search.upx'
 
 export func SearchModal({
@@ -16,9 +16,10 @@ export func SearchModal({
     const [activeIdx, setActiveIdx] = useState(0)
     const inputRef = useRef(null)
     const listRef = useRef(null)
+    const idPrefix = useId()
 
     const allItems = items || []
-    const results = useMemo(() => runSearchQuery(allItems, query, 14), [query, allItems])
+    const results = useMemo(() => (open ? runSearchQuery(allItems, query, 14) : []), [open, query, allItems])
 
     useEffect(() => {
         setActiveIdx(0)
@@ -88,6 +89,16 @@ export func SearchModal({
             }
             return
         }
+        if e.key === "Home" {
+            e.preventDefault()
+            if results.length > 0 { setActiveIdx(0) }
+            return
+        }
+        if e.key === "End" {
+            e.preventDefault()
+            if results.length > 0 { setActiveIdx(results.length - 1) }
+            return
+        }
         if e.key === "Enter" {
             e.preventDefault()
             if results[activeIdx] {
@@ -97,6 +108,8 @@ export func SearchModal({
     }
 
     const qTrim = query.trim().toLowerCase()
+    const listboxId = idPrefix + "-listbox"
+    const activeOptionId = results[activeIdx] ? (idPrefix + "-opt-" + activeIdx) : undefined
 
     return <div
         className="search-backdrop"
@@ -118,6 +131,8 @@ export func SearchModal({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     aria-label={placeholder || "Search documentation"}
+                    aria-controls={listboxId}
+                    aria-activedescendant={activeOptionId}
                 />
                 {query !== "" && <button
                     type="button"
@@ -135,7 +150,7 @@ export func SearchModal({
                 </button>
             </div>
 
-            <div className="search-results" ref={listRef} role="listbox" aria-label="Search results">
+            <div className="search-results" id={listboxId} ref={listRef} role="listbox" aria-label="Search results">
                 {results.length === 0 ? <div className="search-empty">
                     <i className="ri-file-search-line" aria-hidden="true" />
                     <p>No matches for <code>{query}</code>.{emptyHint ? (" " + emptyHint) : ""}</p>
@@ -150,6 +165,7 @@ export func SearchModal({
                             : makeSearchSnippet(item.excerpt, qTrim)
                         return <button
                             key={item.id || idx}
+                            id={idPrefix + "-opt-" + idx}
                             type="button"
                             role="option"
                             aria-selected={isAct}

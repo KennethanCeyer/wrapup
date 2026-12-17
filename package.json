@@ -12,14 +12,23 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./verify": {
+      "types": "./dist/verify.d.ts",
+      "import": "./dist/verify.js",
+      "default": "./dist/verify.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./components/*": "./dist/components/*.js",
     "./utils/*": "./dist/utils/*.js"
   },
+  "bin": {
+    "wrapup-verify-entities": "./scripts/verify-entities.mjs"
+  },
   "files": [
     "dist",
     "src",
+    "scripts/verify-entities.mjs",
     "README.md",
     "LICENSE",
     "ATTRIBUTION.md",
@@ -76,6 +85,7 @@
     "build": "node scripts/build-pkg.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:coverage": "c8 --check-coverage --lines 95 --functions 95 --statements 95 --branches 85 --include=dist/** --exclude=dist/index.js node --test tests/*.test.mjs",
+    "verify:entities": "node scripts/verify-entities.mjs website/dist",
     "pack:release": "node scripts/pack-release.mjs",
     "website:build": "npm --prefix website run build",
     "website:dev": "npm --prefix website run dev"
