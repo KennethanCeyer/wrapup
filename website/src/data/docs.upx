@@ -72,6 +72,95 @@ export const WRAPUP_DOC_CHAPTERS = [
         ]
     },
     {
+        slug: "project-structure",
+        group: "Getting Started",
+        title: "Project Structure & CSS",
+        subtitle: "Recommended folders, CSS cascade order & scoping rules",
+        description: "Organize a wrapup + uptrans project cleanly, add custom CSS without breaking shared navigation or SSR, and write mobile-safe layouts.",
+        sections: [
+            {
+                id: "directory-layout",
+                heading: "Recommended Directory Layout",
+                body: "Keep static assets in `public/`, CSS imports isolated to `src/main.upx`, and pure `.upx` UI modules under `src/` so browser bundling and Node.js SSR share one codebase.",
+                widget: "project-structure"
+            },
+            {
+                id: "adding-custom-styles",
+                heading: "Adding Custom Styles Safely",
+                body: "Load `wrapup/styles.css` first in `src/main.upx`, then import your site stylesheet (`./styles/global.css`). Prefix site-specific classes (e.g. `.site-*` or `.app-*`) and consume wrapup semantic tokens instead of hardcoding colors.",
+                codeTitle: "src/styles/global.css",
+                codeLang: "css",
+                code: "/* Prefix custom site layouts and reuse wrapup tokens */\n.site-section {\n  padding: var(--space-10) 0;\n  border-bottom: 1px solid var(--border-subtle);\n}\n\n.site-card-grid {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: var(--space-4);\n}\n\n.site-card {\n  padding: var(--space-5);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  background-color: var(--bg-subtle);\n  color: var(--text-primary);\n}\n\n@media (max-width: 768px) {\n  .site-card-grid {\n    grid-template-columns: minmax(0, 1fr);\n  }\n}"
+            },
+            {
+                id: "scoping-rules",
+                heading: "Styling Do & Avoid Rules",
+                body: "Follow four rules to prevent visual drift and mobile regressions when extending wrapup:",
+                bullets: [
+                    "**Never import `.css` inside `App.upx` or `pages/`**: Keep every stylesheet import in `src/main.upx` so `uptrans emit-js` SSR runs directly in Node.js.",
+                    "**Do not redefine wrapup shell classes**: Avoid overriding `.nav-link`, `.docs-mega-panel`, `.mobile-drawer-link`, or `.docs-table` in site CSS so upstream wrapup fixes propagate cleanly.",
+                    "**Always use `minmax(0, 1fr)` in CSS Grids**: Bare `1fr` lets wide code blocks or images push columns past 320px/375px mobile viewports.",
+                    "**Use `className` hooks for targeted tweaks**: Pass custom classes via component `className` props or wrap inside a `.site-*` container rather than using `!important`."
+                ]
+            },
+            {
+                id: "headless-styling",
+                heading: "Headless Token-Only Mode",
+                body: "Building a bespoke layout without wrapup component CSS? Import `wrapup/tokens.css` alone to inherit the exact typography scale, 4px spacing tokens, Light/Dark monochrome surfaces, and UpLight syntax variables.",
+                codeTitle: "Headless token usage",
+                codeLang: "upx",
+                code: "import 'wrapup/tokens.css'\nimport './styles/custom-app.css'"
+            }
+        ]
+    },
+    {
+        slug: "theming",
+        group: "Getting Started",
+        title: "Theming & Customization",
+        subtitle: "Override tokens, custom themes, fonts & zero-FOUC setup",
+        description: "Customize wrapup colors, border radii, accents, typography, and scoped dark/light themes cleanly via CSS custom properties.",
+        sections: [
+            {
+                id: "live-theme-customizer",
+                heading: "Live Token Override Playground",
+                body: "Every wrapup component reads from CSS custom properties on `html[data-theme=\"light\"]` and `html[data-theme=\"dark\"]`. Test a preset below and copy the generated override block into `src/styles/global.css`.",
+                widget: "theme-customizer"
+            },
+            {
+                id: "theme-runtime",
+                heading: "Runtime Theme Switching & FOUC Prevention",
+                body: "Combine a tiny blocking script in `index.html` with `resolveInitialTheme`, `applyTheme`, and `toggleThemeValue` so the user's saved or OS preference applies before React hydrates.",
+                codeTitle: "index.html (<head> FOUC guard)",
+                codeLang: "html",
+                code: "<script>\n  (function () {\n    try {\n      var saved = localStorage.getItem(\"mysite-theme\");\n      var theme = saved === \"dark\" || saved === \"light\"\n        ? saved\n        : (window.matchMedia && window.matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"dark\" : \"light\");\n      document.documentElement.setAttribute(\"data-theme\", theme);\n    } catch (e) {}\n  })();\n</script>"
+            },
+            {
+                id: "scoped-and-font-overrides",
+                heading: "Scoped Sub-Themes & Custom Fonts",
+                body: "You can force a single hero section or preview frame to Dark or Light mode with `data-theme`, or swap typefaces globally via `--font-sans` and `--font-mono`.",
+                codeTitle: "Scoped theme & font overrides",
+                codeLang: "css",
+                code: "/* Override font stacks globally */\n:root {\n  --font-sans: \"Inter\", \"Pretendard Variable\", system-ui, sans-serif;\n  --font-mono: \"JetBrains Mono\", \"Roboto Mono\", monospace;\n  --max-width: 1280px;\n}\n\n/* Scope a custom accent to one section */\n.site-promo-band {\n  --accent: #1864cf;\n  --accent-contrast: #ffffff;\n}"
+            },
+            {
+                id: "customizable-tokens-table",
+                heading: "Key Customizable Tokens",
+                body: "The most frequently customized variables across Light and Dark modes.",
+                table: {
+                    headers: ["Token", "Purpose", "Default (Light / Dark)"],
+                    rows: [
+                        ["--bg-canvas / --bg-subtle", "Page canvas & card surfaces", "#ffffff / #000000"],
+                        ["--text-primary / --text-secondary", "Headings & body copy", "#101216 / #ffffff"],
+                        ["--border-subtle / --border-strong", "1px hairlines & hover borders", "#eaeaea / #262626"],
+                        ["--accent / --accent-contrast", "Primary buttons & active pills", "#101216 / #ffffff"],
+                        ["--radius-sm / --radius-md", "Controls & card corner radius", "8px / 12px"],
+                        ["--max-width / --header-height", "Container width & sticky header", "1200px / 64px"]
+                    ]
+                }
+            }
+        ]
+    },
+    {
         slug: "migration-guide",
         group: "Getting Started",
         title: "Migration Guide",
@@ -270,6 +359,37 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Standalone token import",
                 codeLang: "upx",
                 code: "import 'wrapup/tokens.css'"
+            }
+        ]
+    },
+    {
+        slug: "icons",
+        group: "Design System",
+        title: "Icons",
+        subtitle: "Remix Icons v4.6.0, optical sizing & accessibility",
+        description: "Iconography standards for wrapup: crisp Remix Icons (-line default, -fill active), zero Unicode emojis, optical sizes, and one-click Icon Catalog.",
+        sections: [
+            {
+                id: "icon-scale-and-rules",
+                heading: "Optical Scale & Line/Fill Rules",
+                body: "wrapup pairs flat monochrome chrome exclusively with Remix Icons (`ri-*`) and zero Unicode emojis. Use `-line` glyphs by default and reserve `-fill` for selected or active states.",
+                widget: "icon-guidelines"
+            },
+            {
+                id: "icon-setup",
+                heading: "Loading Remix Icons",
+                body: "Include Remix Icons v4.6.0 once in `index.html`. Every wrapup component automatically inherits icon font alignment.",
+                codeTitle: "index.html",
+                codeLang: "html",
+                code: "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css\" crossorigin=\"anonymous\" />"
+            },
+            {
+                id: "icon-usage-in-upx",
+                heading: "Usage & Accessibility in .upx",
+                body: "Always mark decorative icons with `aria-hidden=\"true\"` and give icon-only buttons a descriptive `aria-label`.",
+                codeTitle: "Accessible icon buttons in .upx",
+                codeLang: "upx",
+                code: "// Decorative icon next to text\n<button type=\"button\" className=\"wu-btn-secondary\">\n    <i className=\"ri-search-line\" aria-hidden=\"true\" />\n    <span>Search Docs</span>\n</button>\n\n// Icon-only control\n<button type=\"button\" aria-label=\"Close dialog\" onClick={onClose}>\n    <i className=\"ri-close-line\" aria-hidden=\"true\" />\n</button>"
             }
         ]
     },
@@ -483,7 +603,12 @@ const WRAPUP_DOC_ALIASES = {
     "documentation-system": "docs-layout",
     "foundations": "design-principles",
     "principles": "design-principles",
-    "spacing": "design-tokens"
+    "spacing": "design-tokens",
+    "styling": "project-structure",
+    "custom-styling": "project-structure",
+    "directory-structure": "project-structure",
+    "customization": "theming",
+    "iconography": "icons"
 }
 
 export func findWrapupDocChapter(slug) {

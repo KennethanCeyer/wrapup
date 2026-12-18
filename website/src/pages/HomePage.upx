@@ -324,6 +324,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/typography")}>Typography</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/color-palette")}>Color & Syntax</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/design-tokens")}>Spacing, Grid & Radii</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/icons")}>Icon Catalog →</button>
                     </div>
                     <div className="wu-index-col">
                         <p className="wu-index-head">Navigation & Docs</p>
@@ -343,9 +344,10 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                     <div className="wu-index-col">
                         <p className="wu-index-head">Guides & Specs</p>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/getting-started")}>Quick Start</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/reference")}>API Reference</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/project-structure")}>Project Structure & CSS</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/theming")}>Theming & Customization</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/migration-guide")}>Migration Guide</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/testing-and-coverage")}>Testing & Coverage</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/reference")}>API Reference</button>
                     </div>
                 </div>
             </div>

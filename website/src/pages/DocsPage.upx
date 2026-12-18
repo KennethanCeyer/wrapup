@@ -10,13 +10,17 @@ export func DocsPage({ slug, navigate, theme }) {
         docsBasePath="/docs"
         navigate={navigate}
         theme={theme}
-        renderWidget={(widgetId) => <DesignSystemWidget widgetId={widgetId} theme={theme} />}
+        renderWidget={(widgetId) => <DesignSystemWidget widgetId={widgetId} theme={theme} navigate={navigate} />}
         editUrl="https://github.com/KennethanCeyer/wrapup/edit/main/website/src/data/docs.upx"
         issueUrl="https://github.com/KennethanCeyer/wrapup/issues/new"
         sidebarFooter={<div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)" }}>
             <button type="button" className="docs-nav-btn" onClick={() => navigate("/storyboard")}>
                 <i className="ri-layout-grid-line" style={{ marginRight: "8px" }} aria-hidden="true" />
                 <span>Interactive Storyboard</span>
+            </button>
+            <button type="button" className="docs-nav-btn" onClick={() => navigate("/icons")}>
+                <i className="ri-sparkling-line" style={{ marginRight: "8px" }} aria-hidden="true" />
+                <span>Icon Catalog</span>
             </button>
             <button type="button" className="docs-nav-btn" onClick={() => navigate("/reference")}>
                 <i className="ri-code-s-slash-line" style={{ marginRight: "8px" }} aria-hidden="true" />

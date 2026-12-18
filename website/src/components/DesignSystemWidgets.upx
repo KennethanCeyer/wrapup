@@ -511,7 +511,346 @@ export func LayoutWireframeWidget() {
     </div>
 }
 
-export func DesignSystemWidget({ widgetId, theme }) {
+export func IconGuidelinesWidget({ navigate }) {
+    const sizes = [
+        { px: 14, token: "Inline / Badges", context: "StatusBadge, FileChip, compact metadata", icon: "ri-checkbox-circle-line" },
+        { px: 16, token: "Default Controls", context: "Buttons, nav links, Docs sidebar, SearchInput", icon: "ri-search-line" },
+        { px: 20, token: "Header & Toolbars", context: "ThemeSwitcher, mobile menu trigger, section icons", icon: "ri-layout-grid-line" },
+        { px: 24, token: "Empty & Hero States", context: "EmptyState, feature cards, modal lead icons", icon: "ri-terminal-box-line" }
+    ]
+
+    return <div className="ds-stack-gap">
+        <div className="ds-panel">
+            <div className="ds-panel-bar">
+                <span className="ds-panel-label">Optical Size Scale (Remix Icons v4.6.0)</span>
+                {navigate && <button
+                    type="button"
+                    className="ds-copy-chip"
+                    onClick={() => navigate("/icons")}
+                >
+                    <span>Open Full Catalog →</span>
+                </button>}
+            </div>
+            <div className="ds-icon-scale-list">
+                {sizes.map((s) => <div key={s.px} className="ds-icon-scale-row">
+                    <div className="ds-icon-box">
+                        <i className={s.icon} style={{ fontSize: s.px + "px" }} aria-hidden="true" />
+                    </div>
+                    <span className="ds-icon-px tnum">{s.px}px</span>
+                    <div className="ds-icon-desc">
+                        <div className="ds-icon-role">{s.token}</div>
+                        <div className="ds-icon-ctx">{s.context}</div>
+                    </div>
+                </div>)}
+            </div>
+        </div>
+
+        <div className="ds-compare-grid">
+            <div className="ds-compare-card">
+                <div className="ds-compare-head">
+                    <span className="ds-compare-badge is-do">
+                        <i className="ri-check-line" aria-hidden="true" />
+                        <span>Default (-line) & Active (-fill)</span>
+                    </span>
+                </div>
+                <div className="ds-icon-pair-row">
+                    <div className="ds-icon-state-pill">
+                        <i className="ri-folder-3-line" aria-hidden="true" />
+                        <span>Idle: -line</span>
+                    </div>
+                    <div className="ds-icon-state-pill is-active">
+                        <i className="ri-folder-3-fill" aria-hidden="true" />
+                        <span>Selected: -fill</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="ds-compare-card">
+                <div className="ds-compare-head">
+                    <span className="ds-compare-badge is-do">
+                        <i className="ri-shield-check-line" aria-hidden="true" />
+                        <span>Accessibility Contract</span>
+                    </span>
+                </div>
+                <div className="ds-icon-a11y-code">
+                    <code>{"<i className=\"ri-search-line\" aria-hidden=\"true\" />"}</code>
+                    <span>Icon-only buttons must always set <code>aria-label</code>.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+const PROJECT_TREE_ITEMS = [
+    {
+        id: "index-html",
+        depth: 0,
+        kind: "file",
+        label: "index.html",
+        role: "Document Shell & FOUC Guard",
+        summary: "Loads Pretendard Variable, Roboto Mono, Remix Icons v4.6.0, and runs the tiny inline theme script before first paint so dark mode never flashes white.",
+        rule: "Keep the inline theme script in <head> using your site storage key (e.g. mysite-theme)."
+    },
+    {
+        id: "public",
+        depth: 0,
+        kind: "folder",
+        label: "public/",
+        role: "Static Assets & Self-Hosted Webfonts",
+        summary: "Stores /fonts/Gilroy-*.woff, /favicon.svg?v=2, /og-image.png, and static demos copied verbatim into dist/.",
+        rule: "Never reference /public/... in CSS; files in public/ are served from /."
+    },
+    {
+        id: "main-upx",
+        depth: 1,
+        kind: "file",
+        label: "src/main.upx",
+        role: "Browser Entry & CSS Cascade Root",
+        summary: "The ONLY file that imports CSS stylesheets. Imports wrapup/styles.css first and ./styles/global.css second, then hydrates React 19.",
+        rule: "Import wrapup/styles.css BEFORE ./styles/global.css so your site styles win cleanly in cascade order."
+    },
+    {
+        id: "app-upx",
+        depth: 1,
+        kind: "file",
+        label: "src/App.upx",
+        role: "Pure-JS Root Router (SSR Safe)",
+        summary: "Mounts SiteHeader, page routes, SiteFooter, ScrollToTop, and SearchModal. Exports getRouteMeta(route) for SEO injection.",
+        rule: "Never import .css files in App.upx or pages/ so Node.js SSR can execute src/ssr.upx with zero loaders."
+    },
+    {
+        id: "ssr-upx",
+        depth: 1,
+        kind: "file",
+        label: "src/ssr.upx",
+        role: "Static Pre-Render Entry",
+        summary: "Exports getPrerenderRoutes() and renderRoute(path) using react-dom/server renderToString.",
+        rule: "Compiled with uptrans emit-js into .ssr/ during website builds."
+    },
+    {
+        id: "styles-global",
+        depth: 1,
+        kind: "file",
+        label: "src/styles/global.css",
+        role: "Site-Scoped Custom Styles & Theme Overrides",
+        summary: "Defines @font-face for Gilroy, optional :root / html[data-theme] token overrides, and layout classes prefixed with your site namespace (e.g. .app-*, .site-*).",
+        rule: "Do not override wrapup shell primitives (.nav-link, .docs-mega-panel, .docs-table) — extend via tokens or new site classes."
+    },
+    {
+        id: "pages-dir",
+        depth: 1,
+        kind: "folder",
+        label: "src/pages/",
+        role: "Route Views (HomePage, DocsPage, ...)",
+        summary: "Thin page components that compose wrapup primitives with domain sections and pass navigate/theme down.",
+        rule: "Use minmax(0, 1fr) in every CSS Grid and guard browser APIs with typeof window !== \"undefined\"."
+    },
+    {
+        id: "components-dir",
+        depth: 1,
+        kind: "folder",
+        label: "src/components/",
+        role: "Site-Specific Widgets & Thin Wrappers",
+        summary: "Custom visualizations, interactive specimens, or thin SiteHeader/SiteFooter wrappers binding your site nav items.",
+        rule: "Build custom components with var(--bg-subtle), var(--border-subtle), and var(--radius-sm) so Light/Dark works automatically."
+    },
+    {
+        id: "data-dir",
+        depth: 1,
+        kind: "folder",
+        label: "src/data/",
+        role: "Structured Docs & Content Modules",
+        summary: "Holds docs.upx chapters, navigation arrays, and metadata consumed by DocsLayout, DocsMegaPanel, and buildDocsSearchIndex.",
+        rule: "Keep data modules pure JS objects so both client bundle and SSR share one source of truth."
+    }
+]
+
+export func ProjectStructureWidget() {
+    const [selectedId, setSelectedId] = useState("main-upx")
+    const active = PROJECT_TREE_ITEMS.find((it) => it.id === selectedId) || PROJECT_TREE_ITEMS[0]
+
+    return <div className="ds-stack-gap">
+        <div className="ds-panel">
+            <div className="ds-panel-bar">
+                <span className="ds-panel-label">Interactive Directory Architecture (Click any node)</span>
+                <span className="ds-panel-label tnum">uptrans + React 19 + SSR</span>
+            </div>
+            <div className="ds-tree-grid">
+                <div className="ds-tree-list" role="listbox" aria-label="Recommended project files">
+                    {PROJECT_TREE_ITEMS.map((item) => {
+                        const isSel = item.id === active.id
+                        return <button
+                            key={item.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isSel ? "true" : "false"}
+                            className={isSel ? "ds-tree-node is-active" : "ds-tree-node"}
+                            style={{ paddingLeft: (12 + item.depth * 18) + "px" }}
+                            onClick={() => setSelectedId(item.id)}
+                        >
+                            <i className={item.kind === "folder" ? (isSel ? "ri-folder-3-fill" : "ri-folder-3-line") : "ri-file-code-line"} aria-hidden="true" />
+                            <span>{item.label}</span>
+                        </button>
+                    })}
+                </div>
+                <div className="ds-tree-detail">
+                    <div className="ds-tree-detail-head">
+                        <code className="ds-tree-path">{active.label}</code>
+                        <span className="ds-tree-role">{active.role}</span>
+                    </div>
+                    <p className="ds-tree-summary">{active.summary}</p>
+                    <div className="ds-tree-rule">
+                        <i className="ri-information-line" aria-hidden="true" />
+                        <span>{active.rule}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div className="ds-cascade-strip">
+            <div className="ds-cascade-step">
+                <span className="ds-cascade-num tnum">01</span>
+                <div className="ds-cascade-body">
+                    <code>wrapup/styles.css</code>
+                    <span>Base tokens, reset, Light/Dark variables, and 37 component rules</span>
+                </div>
+            </div>
+            <div className="ds-cascade-arrow" aria-hidden="true">
+                <i className="ri-arrow-right-line" />
+            </div>
+            <div className="ds-cascade-step">
+                <span className="ds-cascade-num tnum">02</span>
+                <div className="ds-cascade-body">
+                    <code>./styles/global.css</code>
+                    <span>Site @font-face, optional token overrides, and .site-* layouts</span>
+                </div>
+            </div>
+            <div className="ds-cascade-arrow" aria-hidden="true">
+                <i className="ri-arrow-right-line" />
+            </div>
+            <div className="ds-cascade-step">
+                <span className="ds-cascade-num tnum">03</span>
+                <div className="ds-cascade-body">
+                    <code>html[data-theme]</code>
+                    <span>Runtime Light/Dark switch updates every token with zero JS rerender</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+const THEME_PRESETS = [
+    {
+        id: "default",
+        label: "Monochrome",
+        light: { bg: "#ffffff", subtle: "#fafafa", border: "#eaeaea", ink: "#101216", muted: "#52525b", accent: "#101216", contrast: "#ffffff", radiusSm: "8px", radiusMd: "12px" },
+        dark: { bg: "#000000", subtle: "#111111", border: "#262626", ink: "#ffffff", muted: "#a1a1aa", accent: "#ffffff", contrast: "#000000", radiusSm: "8px", radiusMd: "12px" }
+    },
+    {
+        id: "warm-paper",
+        label: "Warm Paper",
+        light: { bg: "#faf8f5", subtle: "#f3efe8", border: "#e3ddd3", ink: "#1c1917", muted: "#57534e", accent: "#1c1917", contrast: "#faf8f5", radiusSm: "6px", radiusMd: "10px" },
+        dark: { bg: "#11100e", subtle: "#1a1815", border: "#2e2a25", ink: "#f5f2eb", muted: "#a8a29e", accent: "#f5f2eb", contrast: "#11100e", radiusSm: "6px", radiusMd: "10px" }
+    },
+    {
+        id: "slate-ink",
+        label: "Cool Graphite",
+        light: { bg: "#f8fafc", subtle: "#f1f5f9", border: "#dbe2ea", ink: "#0f172a", muted: "#475569", accent: "#0f172a", contrast: "#ffffff", radiusSm: "8px", radiusMd: "12px" },
+        dark: { bg: "#070b12", subtle: "#0f1623", border: "#1f2b3d", ink: "#f1f5f9", muted: "#94a3b8", accent: "#e2e8f0", contrast: "#070b12", radiusSm: "8px", radiusMd: "12px" }
+    },
+    {
+        id: "swiss-sharp",
+        label: "Swiss Sharp",
+        light: { bg: "#ffffff", subtle: "#f7f7f7", border: "#d4d4d8", ink: "#000000", muted: "#52525b", accent: "#000000", contrast: "#ffffff", radiusSm: "0px", radiusMd: "0px" },
+        dark: { bg: "#000000", subtle: "#0d0d0d", border: "#333333", ink: "#ffffff", muted: "#a1a1aa", accent: "#ffffff", contrast: "#000000", radiusSm: "0px", radiusMd: "0px" }
+    },
+    {
+        id: "cobalt-accent",
+        label: "Cobalt Accent",
+        light: { bg: "#ffffff", subtle: "#fafafa", border: "#eaeaea", ink: "#101216", muted: "#52525b", accent: "#1864cf", contrast: "#ffffff", radiusSm: "8px", radiusMd: "12px" },
+        dark: { bg: "#000000", subtle: "#111111", border: "#262626", ink: "#ffffff", muted: "#a1a1aa", accent: "#6eb8ff", contrast: "#041226", radiusSm: "8px", radiusMd: "12px" }
+    }
+]
+
+func buildThemeOverrideCss(preset) {
+    return "/* src/styles/global.css — loaded AFTER wrapup/styles.css */\nhtml[data-theme=\"light\"] {\n  --bg-canvas: " + preset.light.bg + ";\n  --bg-subtle: " + preset.light.subtle + ";\n  --border-subtle: " + preset.light.border + ";\n  --text-primary: " + preset.light.ink + ";\n  --text-secondary: " + preset.light.muted + ";\n  --accent: " + preset.light.accent + ";\n  --accent-contrast: " + preset.light.contrast + ";\n  --radius-sm: " + preset.light.radiusSm + ";\n  --radius-md: " + preset.light.radiusMd + ";\n}\n\nhtml[data-theme=\"dark\"] {\n  --bg-canvas: " + preset.dark.bg + ";\n  --bg-subtle: " + preset.dark.subtle + ";\n  --border-subtle: " + preset.dark.border + ";\n  --text-primary: " + preset.dark.ink + ";\n  --text-secondary: " + preset.dark.muted + ";\n  --accent: " + preset.dark.accent + ";\n  --accent-contrast: " + preset.dark.contrast + ";\n  --radius-sm: " + preset.dark.radiusSm + ";\n  --radius-md: " + preset.dark.radiusMd + ";\n}"
+}
+
+export func ThemeCustomizerWidget({ theme }) {
+    const [presetId, setPresetId] = useState("warm-paper")
+    const [mode, setMode] = useState("auto")
+    const [copied, setCopied] = useState(false)
+
+    const preset = THEME_PRESETS.find((p) => p.id === presetId) || THEME_PRESETS[0]
+    const isDark = mode === "dark" || (mode === "auto" && theme === "dark")
+    const tok = isDark ? preset.dark : preset.light
+    const cssOut = buildThemeOverrideCss(preset)
+
+    const onCopyCss = () => {
+        copyText(cssOut, () => {
+            setCopied(true)
+            setTimeout(() => { setCopied(false) }, 1400)
+        })
+    }
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <div className="ds-preset-row" role="group" aria-label="Theme preset">
+                {THEME_PRESETS.map((p) => <button
+                    key={p.id}
+                    type="button"
+                    className={presetId === p.id ? "ds-copy-chip is-active" : "ds-copy-chip"}
+                    onClick={() => setPresetId(p.id)}
+                >{p.label}</button>)}
+            </div>
+            <div className="ds-seg" role="group" aria-label="Preview light or dark mode">
+                <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
+                <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
+                <button type="button" className={mode === "dark" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("dark")}>Dark</button>
+            </div>
+        </div>
+
+        <div className="ds-theme-grid">
+            <div className="ds-theme-stage" style={{ backgroundColor: tok.bg, color: tok.ink }}>
+                <div className="ds-theme-card" style={{ backgroundColor: tok.subtle, borderColor: tok.border, borderRadius: tok.radiusMd }}>
+                    <div className="ds-theme-card-top">
+                        <span className="ds-theme-card-title" style={{ color: tok.ink }}>
+                            <i className="ri-palette-line" aria-hidden="true" />
+                            <span>{preset.label} Preview</span>
+                        </span>
+                        <span className="ds-theme-badge tnum" style={{ borderColor: tok.border, color: tok.muted, borderRadius: tok.radiusSm }}>
+                            {isDark ? "Dark" : "Light"}
+                        </span>
+                    </div>
+                    <p className="ds-theme-card-text" style={{ color: tok.muted }}>
+                        Override CSS custom properties on <code>html[data-theme]</code> to re-skin all 37 components without touching component markup.
+                    </p>
+                    <div className="ds-theme-card-actions">
+                        <span className="ds-theme-btn-primary" style={{ backgroundColor: tok.accent, color: tok.contrast, borderRadius: tok.radiusSm }}>
+                            Primary Action
+                        </span>
+                        <span className="ds-theme-btn-secondary" style={{ borderColor: tok.border, color: tok.ink, borderRadius: tok.radiusSm }}>
+                            Secondary
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="ds-theme-code-col">
+                <div className="ds-theme-code-head">
+                    <span className="ds-panel-label">Generated Token Override</span>
+                    <button type="button" className="ds-copy-chip" onClick={onCopyCss}>
+                        <i className={copied ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
+                        <span>{copied ? "Copied CSS" : "Copy CSS"}</span>
+                    </button>
+                </div>
+                <pre className="ds-theme-pre"><code>{cssOut}</code></pre>
+            </div>
+        </div>
+    </div>
+}
+
+export func DesignSystemWidget({ widgetId, theme, navigate }) {
     if widgetId === "principles-visual" {
         return <PrinciplesVisualWidget theme={theme} />
     }
@@ -541,6 +880,15 @@ export func DesignSystemWidget({ widgetId, theme }) {
     }
     if widgetId === "layout-wireframe" {
         return <LayoutWireframeWidget />
+    }
+    if widgetId === "icon-guidelines" {
+        return <IconGuidelinesWidget navigate={navigate} />
+    }
+    if widgetId === "project-structure" {
+        return <ProjectStructureWidget />
+    }
+    if widgetId === "theme-customizer" {
+        return <ThemeCustomizerWidget theme={theme} />
     }
     return null
 }

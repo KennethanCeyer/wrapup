@@ -189,10 +189,30 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
   const locs = [...sitemap.matchAll(/<loc>https:\/\/wrapup\.uplang\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
   assert.ok(locs.length >= 42, `expected >= 42 pre-rendered routes in sitemap.xml, found ${locs.length}`);
+  assert.ok(locs.includes("/icons"), "sitemap must include /icons");
+  assert.ok(locs.includes("/docs/icons"), "sitemap must include /docs/icons");
+  assert.ok(locs.includes("/docs/project-structure"), "sitemap must include /docs/project-structure");
+  assert.ok(locs.includes("/docs/theming"), "sitemap must include /docs/theming");
   assert.ok(locs.includes("/docs/design-principles"), "sitemap must include /docs/design-principles");
   assert.ok(locs.includes("/docs/typography"), "sitemap must include /docs/typography");
   assert.ok(locs.includes("/docs/color-palette"), "sitemap must include /docs/color-palette");
   assert.ok(locs.includes("/docs/design-tokens"), "sitemap must include /docs/design-tokens");
+
+  const iconsHtml = fs.readFileSync(path.join(websiteDist, "icons", "index.html"), "utf8");
+  assert.match(iconsHtml, /Icon Catalog/);
+  assert.match(iconsHtml, /ic-grid/);
+
+  const projectStructureHtml = fs.readFileSync(path.join(websiteDist, "docs", "project-structure", "index.html"), "utf8");
+  assert.match(projectStructureHtml, /Project Structure/);
+  assert.match(projectStructureHtml, /ds-tree-grid/);
+
+  const themingHtml = fs.readFileSync(path.join(websiteDist, "docs", "theming", "index.html"), "utf8");
+  assert.match(themingHtml, /Theming/);
+  assert.match(themingHtml, /ds-theme-grid/);
+
+  const iconsDocHtml = fs.readFileSync(path.join(websiteDist, "docs", "icons", "index.html"), "utf8");
+  assert.match(iconsDocHtml, /Optical Size Scale/);
+  assert.match(iconsDocHtml, /ds-icon-scale-list/);
 
   const homeHtml = fs.readFileSync(path.join(websiteDist, "index.html"), "utf8");
   assert.match(homeHtml, /wu-hero-stage/);
@@ -259,7 +279,9 @@ test("Documentation and website copy contain zero leaked internal tooling commen
     path.join(rootDir, "docs", "COMPONENTS.md"),
     path.join(rootDir, "docs", "DOCS_PANEL_SPEC.md"),
     path.join(rootDir, "website", "src", "data", "docs.upx"),
+    path.join(rootDir, "website", "src", "data", "icons.upx"),
     path.join(rootDir, "website", "src", "data", "storyboard.upx"),
+    path.join(rootDir, "website", "src", "pages", "IconsPage.upx"),
   ];
   const forbidden = [/audit_ui\.mjs/i, /design-style static audit/i, /\bTODO:/, /\bFIXME:/, /[\uAC00-\uD7AF\u3130-\u318F\u1100-\u11FF]/];
 

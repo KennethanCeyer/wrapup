@@ -4,7 +4,7 @@ import { WRAPUP_DOC_CHAPTERS } from './data/docs.upx'
 import { STORYBOARD_ITEMS } from './data/storyboard.upx'
 
 export func getPrerenderRoutes() {
-    const paths = ["/", "/storyboard", "/docs", "/reference", "/attribution"]
+    const paths = ["/", "/storyboard", "/icons", "/docs", "/reference", "/attribution"]
     for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
         paths.push("/docs/" + WRAPUP_DOC_CHAPTERS[i].slug)
     }

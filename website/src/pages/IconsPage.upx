@@ -1,0 +1,221 @@
+import { useState, useMemo } from 'react'
+import {
+    SearchInput,
+    SegmentedControl,
+    CopyButton,
+    EmptyState,
+    Toast
+} from 'wrapup'
+import {
+    ICON_CATEGORIES,
+    ICON_CATALOG,
+    resolveIconClass,
+    formatIconSnippet
+} from '../data/icons.upx'
+
+const REMIX_CDN_LINK = "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css\" crossorigin=\"anonymous\" />"
+
+func copyToClipboard(text, onDone) {
+    if typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText {
+        navigator.clipboard.writeText(text).then(() => {
+            if onDone { onDone() }
+        }).catch(() => {
+            if onDone { onDone() }
+        })
+        return
+    }
+    if onDone { onDone() }
+}
+
+export func IconsPage({ navigate }) {
+    const [query, setQuery] = useState("")
+    const [category, setCategory] = useState("All")
+    const [variant, setVariant] = useState("line")
+    const [size, setSize] = useState("20")
+    const [copyFormat, setCopyFormat] = useState("upx")
+    const [copiedName, setCopiedName] = useState("")
+    const [toastMsg, setToastMsg] = useState("")
+
+    const filtered = useMemo(() => {
+        const q = (query || "").trim().toLowerCase()
+        return ICON_CATALOG.filter((ic) => {
+            if category !== "All" && ic.category !== category {
+                return false
+            }
+            if !q { return true }
+            const hay = (ic.name + " " + ic.category + " " + ic.keywords).toLowerCase()
+            return hay.includes(q)
+        })
+    }, [query, category])
+
+    const handleCopy = (icon) => {
+        const cls = resolveIconClass(icon, variant)
+        const snippet = formatIconSnippet(cls, copyFormat)
+        copyToClipboard(snippet, () => {
+            setCopiedName(icon.name)
+            setToastMsg("Copied " + snippet)
+            setTimeout(() => {
+                setCopiedName((prev) => (prev === icon.name ? "" : prev))
+            }, 1400)
+        })
+    }
+
+    const iconPx = Number(size) || 20
+
+    return <div className="wu-container wu-page-wrap">
+        <div className="ic-page-head">
+            <div>
+                <p className="section-eyebrow">Remix Icons v4.6.0</p>
+                <h1 className="docs-title">Icon Catalog</h1>
+                <p className="docs-lead" style={{ marginBottom: 0 }}>
+                    {ICON_CATALOG.length} curated monochrome icons ready for copy-paste in UPX, CSS class, or HTML format. Click any tile to copy immediately.
+                </p>
+            </div>
+            <div className="ic-head-actions">
+                <button
+                    type="button"
+                    className="wu-btn-secondary"
+                    onClick={() => navigate("/docs/icons")}
+                >
+                    <i className="ri-book-open-line" aria-hidden="true" />
+                    <span>Usage Guidelines</span>
+                </button>
+            </div>
+        </div>
+
+        <div className="ic-toolbar">
+            <div className="ic-search-wrap">
+                <SearchInput
+                    value={query}
+                    onChange={setQuery}
+                    placeholder="Filter icons by name or keyword (e.g. copy, theme, arrow, terminal)..."
+                    ariaLabel="Filter icons"
+                />
+            </div>
+
+            <div className="ic-controls-row">
+                <div className="ic-ctrl-item">
+                    <span className="ic-ctrl-label">Style</span>
+                    <SegmentedControl
+                        ariaLabel="Icon stroke variant"
+                        inline={true}
+                        value={variant}
+                        onChange={setVariant}
+                        options={[
+                            { value: "line", label: "Line" },
+                            { value: "fill", label: "Fill" }
+                        ]}
+                    />
+                </div>
+
+                <div className="ic-ctrl-item">
+                    <span className="ic-ctrl-label">Size</span>
+                    <SegmentedControl
+                        ariaLabel="Preview icon size"
+                        inline={true}
+                        value={size}
+                        onChange={setSize}
+                        options={[
+                            { value: "14", label: "14" },
+                            { value: "16", label: "16" },
+                            { value: "20", label: "20" },
+                            { value: "24", label: "24" }
+                        ]}
+                    />
+                </div>
+
+                <div className="ic-ctrl-item">
+                    <span className="ic-ctrl-label">Copy as</span>
+                    <SegmentedControl
+                        ariaLabel="Copy snippet format"
+                        inline={true}
+                        value={copyFormat}
+                        onChange={setCopyFormat}
+                        options={[
+                            { value: "upx", label: "UPX" },
+                            { value: "class", label: "Class" },
+                            { value: "html", label: "HTML" }
+                        ]}
+                    />
+                </div>
+            </div>
+
+            <div className="ic-cat-strip" role="tablist" aria-label="Icon categories">
+                {ICON_CATEGORIES.map((cat) => <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={category === cat ? "true" : "false"}
+                    className={category === cat ? "ic-cat-pill is-active" : "ic-cat-pill"}
+                    onClick={() => setCategory(cat)}
+                >{cat}</button>)}
+            </div>
+        </div>
+
+        <div className="ic-status-bar">
+            <span className="ic-count tnum">Showing {filtered.length} of {ICON_CATALOG.length} icons</span>
+            <span className="ic-format-preview">
+                <code>{formatIconSnippet(variant === "fill" ? "ri-search-fill" : "ri-search-line", copyFormat)}</code>
+            </span>
+        </div>
+
+        {filtered.length === 0
+            ? <EmptyState
+                icon="ri-search-line"
+                title="No matching icons"
+                description={"No icons matched \"" + query + "\" in " + category + ". Try a broader keyword or switch to All categories."}
+                actionLabel="Reset filters"
+                onAction={() => { setQuery(""); setCategory("All") }}
+            />
+            : <div className="ic-grid">
+                {filtered.map((ic) => {
+                    const cls = resolveIconClass(ic, variant)
+                    const isCopied = copiedName === ic.name
+                    return <button
+                        key={ic.name}
+                        type="button"
+                        className={isCopied ? "ic-tile is-copied" : "ic-tile"}
+                        onClick={() => handleCopy(ic)}
+                        title={"Copy " + formatIconSnippet(cls, copyFormat)}
+                    >
+                        <span className="ic-glyph" style={{ fontSize: iconPx + "px" }}>
+                            <i className={cls} aria-hidden="true" />
+                        </span>
+                        <span className="ic-name">{isCopied ? "Copied" : ic.name}</span>
+                        <span className="ic-cls">{cls}</span>
+                    </button>
+                })}
+            </div>}
+
+        <div className="ic-cdn-box">
+            <div className="ic-cdn-head">
+                <div>
+                    <h2 className="ic-cdn-title">Load Remix Icons in index.html</h2>
+                    <p className="ic-cdn-sub">Include the stylesheet once in your document head. Decorative icons always carry <code>aria-hidden="true"</code>; icon-only buttons carry <code>aria-label</code>.</p>
+                </div>
+                <a
+                    href="https://remixicon.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="wu-bento-link"
+                >
+                    <span>Browse all 3,000+</span>
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                </a>
+            </div>
+            <div className="wu-install-strip">
+                <i className="ri-code-s-slash-line" aria-hidden="true" />
+                <code className="wu-install-cmd">{REMIX_CDN_LINK}</code>
+                <CopyButton text={REMIX_CDN_LINK} label="Copy Remix Icon stylesheet tag" />
+            </div>
+        </div>
+
+        <Toast
+            open={Boolean(toastMsg)}
+            message={toastMsg}
+            icon="ri-check-line"
+            duration={1800}
+            onClose={() => setToastMsg("")}
+        />
+    </div>
+}

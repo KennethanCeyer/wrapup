@@ -14,6 +14,7 @@ import {
 } from 'wrapup'
 import { HomePage } from './pages/HomePage.upx'
 import { StoryboardPage } from './pages/StoryboardPage.upx'
+import { IconsPage } from './pages/IconsPage.upx'
 import { DocsPage } from './pages/DocsPage.upx'
 import { ReferencePage } from './pages/ReferencePage.upx'
 import { AttributionPage } from './pages/AttributionPage.upx'
@@ -22,6 +23,7 @@ import { STORYBOARD_ITEMS, findStoryboardItem } from './data/storyboard.upx'
 
 const NAV_ITEMS = [
     { label: "Storyboard", href: "/storyboard", matchPrefix: true },
+    { label: "Icons", href: "/icons" },
     { label: "Docs", href: "/docs", isDocs: true },
     { label: "Reference", href: "/reference" },
     { label: "Attribution", href: "/attribution" },
@@ -30,11 +32,13 @@ const NAV_ITEMS = [
 
 const EXTRA_DOCS_LINKS = [
     { slug: "sb-link", title: "Interactive Storyboard", subtitle: "Live component workspace", href: "/storyboard" },
+    { slug: "icons-link", title: "Icon Catalog", subtitle: "Search & copy Remix Icons", href: "/icons" },
     { slug: "attr-link", title: "Attribution Policy", subtitle: "Copy Powered by @wrapup tags", href: "/attribution" }
 ]
 
 const FOOTER_LINKS = [
     { label: "Storyboard", href: "/storyboard" },
+    { label: "Icons", href: "/icons" },
     { label: "Docs", href: "/docs" },
     { label: "Reference", href: "/reference" },
     { label: "Attribution", href: "/attribution" },
@@ -59,6 +63,7 @@ func getSearchItems() {
     cachedSearchItems = buildDocsSearchIndex({
         pages: [
             { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 37 components and 10 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
+            { id: "pg-icons", title: "Icon Catalog (Remix Icons)", excerpt: "Search, resize, and copy 131 curated Remix Icons in UPX, class, or HTML format.", keywords: "icons remixicon ri glyph svg copy", path: "/icons", icon: "ri-sparkling-line" },
             { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
             { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }
         ].concat(sbPages),
@@ -93,6 +98,12 @@ export func getRouteMeta(route) {
         return {
             title: ch.title + " | wrapup Docs",
             description: ch.description
+        }
+    }
+    if p === "/icons" {
+        return {
+            title: "Icon Catalog | wrapup",
+            description: "Search, filter, resize, and one-click copy curated Remix Icons (v4.6.0) in UPX, CSS class, or HTML format."
         }
     }
     if p === "/reference" {
@@ -191,6 +202,8 @@ export func App({ initialPath }) {
     } else if route === "/docs" || route.startsWith("/docs/") {
         const slug = route === "/docs" ? "getting-started" : route.slice(6)
         page = <DocsPage slug={slug} navigate={navigate} theme={theme} />
+    } else if route === "/icons" {
+        page = <IconsPage navigate={navigate} />
     } else if route === "/reference" {
         page = <ReferencePage navigate={navigate} />
     } else if route === "/attribution" {

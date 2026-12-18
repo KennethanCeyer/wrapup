@@ -1,0 +1,180 @@
+// Curated Remix Icons (v4.6.0) catalog used across wrapup and .upx web portals.
+
+export const ICON_CATEGORIES = [
+    "All",
+    "Navigation",
+    "Actions",
+    "Docs & UI",
+    "Files & Code",
+    "Status & Feedback",
+    "Media & Playback",
+    "System & Devices",
+    "Ecosystem & Brand"
+]
+
+export const ICON_CATALOG = [
+    // Navigation
+    { name: "arrow-left", category: "Navigation", keywords: "back previous direction" },
+    { name: "arrow-right", category: "Navigation", keywords: "next forward direction" },
+    { name: "arrow-up", category: "Navigation", keywords: "top scroll direction" },
+    { name: "arrow-down", category: "Navigation", keywords: "bottom scroll direction" },
+    { name: "arrow-right-up", category: "Navigation", keywords: "external link jump launch" },
+    { name: "arrow-left-s", category: "Navigation", keywords: "chevron back collapse" },
+    { name: "arrow-right-s", category: "Navigation", keywords: "chevron next expand" },
+    { name: "arrow-up-s", category: "Navigation", keywords: "chevron collapse up" },
+    { name: "arrow-down-s", category: "Navigation", keywords: "chevron dropdown open" },
+    { name: "corner-down-left", category: "Navigation", keywords: "enter return submit key" },
+    { name: "external-link", category: "Navigation", keywords: "outbound open new tab" },
+    { name: "menu", category: "Navigation", keywords: "hamburger drawer mobile nav" },
+    { name: "menu-2", category: "Navigation", keywords: "sidebar drawer chapters" },
+    { name: "more", category: "Navigation", keywords: "ellipsis options overflow horizontal" },
+    { name: "more-2", category: "Navigation", keywords: "ellipsis options overflow vertical" },
+    { name: "compass-3", category: "Navigation", keywords: "explore discover guide" },
+    { name: "route", category: "Navigation", keywords: "path router navigation" },
+    { name: "home-4", category: "Navigation", keywords: "index start landing" },
+
+    // Actions
+    { name: "search", category: "Actions", keywords: "find query lookup filter cmdk" },
+    { name: "add", category: "Actions", keywords: "plus create new insert" },
+    { name: "subtract", category: "Actions", keywords: "minus remove collapse" },
+    { name: "close", category: "Actions", keywords: "dismiss cancel clear x" },
+    { name: "check", category: "Actions", keywords: "done confirm copied success" },
+    { name: "check-double", category: "Actions", keywords: "verified read all done" },
+    { name: "file-copy", category: "Actions", keywords: "copy duplicate snippet clipboard" },
+    { name: "clipboard", category: "Actions", keywords: "paste copy buffer" },
+    { name: "edit", category: "Actions", keywords: "write pencil modify compose" },
+    { name: "delete-bin", category: "Actions", keywords: "trash remove discard" },
+    { name: "download-2", category: "Actions", keywords: "export save install" },
+    { name: "upload-2", category: "Actions", keywords: "import publish push" },
+    { name: "share", category: "Actions", keywords: "send link social" },
+    { name: "refresh", category: "Actions", keywords: "reload sync retry" },
+    { name: "filter-3", category: "Actions", keywords: "sort narrow refine" },
+    { name: "equalizer", category: "Actions", keywords: "sliders tune controls audio" },
+    { name: "zoom-in", category: "Actions", keywords: "magnify lightbox expand" },
+    { name: "zoom-out", category: "Actions", keywords: "shrink scale fit" },
+    { name: "drag-move-2", category: "Actions", keywords: "reorder handle grab" },
+    { name: "shuffle", category: "Actions", keywords: "random mix reorder" },
+
+    // Docs & UI
+    { name: "book-open", category: "Docs & UI", keywords: "documentation guide manual read" },
+    { name: "book-2", category: "Docs & UI", keywords: "reference handbook chapter" },
+    { name: "bookmark", category: "Docs & UI", keywords: "save favorite pin" },
+    { name: "layout-grid", category: "Docs & UI", keywords: "storyboard components bento" },
+    { name: "layout", category: "Docs & UI", keywords: "shell page wireframe" },
+    { name: "layout-top-2", category: "Docs & UI", keywords: "header navbar topbar" },
+    { name: "layout-bottom", category: "Docs & UI", keywords: "footer bottomsheet bar" },
+    { name: "layout-masonry", category: "Docs & UI", keywords: "cards columns grid" },
+    { name: "window", category: "Docs & UI", keywords: "modal dialog app frame" },
+    { name: "sidebar-fold", category: "Docs & UI", keywords: "panel drawer collapse" },
+    { name: "grid", category: "Docs & UI", keywords: "tokens spacing alignment" },
+    { name: "table", category: "Docs & UI", keywords: "data rows props matrix" },
+    { name: "list-check", category: "Docs & UI", keywords: "checklist tasks todo", single: true },
+    { name: "list-settings", category: "Docs & UI", keywords: "toc outline properties" },
+    { name: "links", category: "Docs & UI", keywords: "anchor url permalink" },
+    { name: "hashtag", category: "Docs & UI", keywords: "heading anchor id section", single: true },
+    { name: "palette", category: "Docs & UI", keywords: "color theme design tokens" },
+    { name: "contrast-2", category: "Docs & UI", keywords: "monochrome light dark theme" },
+
+    // Files & Code
+    { name: "code-s-slash", category: "Files & Code", keywords: "api reference source snippet" },
+    { name: "code-box", category: "Files & Code", keywords: "codeblock syntax editor" },
+    { name: "terminal", category: "Files & Code", keywords: "cli shell command prompt" },
+    { name: "terminal-box", category: "Files & Code", keywords: "console output termrec" },
+    { name: "braces", category: "Files & Code", keywords: "json object config tokens" },
+    { name: "command", category: "Files & Code", keywords: "shortcut cmd keyboard meta" },
+    { name: "file-code", category: "Files & Code", keywords: "upx source script module" },
+    { name: "file-text", category: "Files & Code", keywords: "markdown readme doc" },
+    { name: "file-search", category: "Files & Code", keywords: "inspect grep index" },
+    { name: "folder-3", category: "Files & Code", keywords: "directory structure project" },
+    { name: "folder-add", category: "Files & Code", keywords: "new directory scaffold" },
+    { name: "git-branch", category: "Files & Code", keywords: "version fork release" },
+    { name: "git-commit", category: "Files & Code", keywords: "history revision diff" },
+    { name: "git-pull-request", category: "Files & Code", keywords: "pr merge review ci" },
+    { name: "bug", category: "Files & Code", keywords: "issue debug error report" },
+    { name: "test-tube", category: "Files & Code", keywords: "test coverage vitest spec" },
+    { name: "database-2", category: "Files & Code", keywords: "storage data sqlite" },
+    { name: "box-3", category: "Files & Code", keywords: "package bundle module upkg" },
+
+    // Status & Feedback
+    { name: "information", category: "Status & Feedback", keywords: "info callout notice hint" },
+    { name: "error-warning", category: "Status & Feedback", keywords: "danger alert failure" },
+    { name: "alert", category: "Status & Feedback", keywords: "warning caution triangle" },
+    { name: "checkbox-circle", category: "Status & Feedback", keywords: "success passed complete" },
+    { name: "close-circle", category: "Status & Feedback", keywords: "failed error rejected" },
+    { name: "question", category: "Status & Feedback", keywords: "help faq support" },
+    { name: "shield-check", category: "Status & Feedback", keywords: "security verified safe" },
+    { name: "lock", category: "Status & Feedback", keywords: "private auth secure" },
+    { name: "lock-unlock", category: "Status & Feedback", keywords: "open public access" },
+    { name: "loader-4", category: "Status & Feedback", keywords: "spinner loading running" },
+    { name: "time", category: "Status & Feedback", keywords: "clock elapsed duration" },
+    { name: "lightbulb", category: "Status & Feedback", keywords: "tip idea recommendation" },
+    { name: "sparkling", category: "Status & Feedback", keywords: "ai highlight magic" },
+    { name: "heart", category: "Status & Feedback", keywords: "sponsor support favorite" },
+
+    // Media & Playback
+    { name: "play", category: "Media & Playback", keywords: "run execute start" },
+    { name: "play-circle", category: "Media & Playback", keywords: "demo preview video" },
+    { name: "pause", category: "Media & Playback", keywords: "hold suspend player" },
+    { name: "stop-circle", category: "Media & Playback", keywords: "halt cancel terminate" },
+    { name: "record-circle", category: "Media & Playback", keywords: "capture cast termrec" },
+    { name: "volume-up", category: "Media & Playback", keywords: "audio sound speaker" },
+    { name: "volume-mute", category: "Media & Playback", keywords: "silent off audio" },
+    { name: "image", category: "Media & Playback", keywords: "photo asset picture" },
+    { name: "film", category: "Media & Playback", keywords: "video animation motion" },
+    { name: "camera", category: "Media & Playback", keywords: "screenshot capture" },
+    { name: "mic", category: "Media & Playback", keywords: "voice input record" },
+    { name: "fullscreen", category: "Media & Playback", keywords: "maximize expand viewport" },
+    { name: "eye", category: "Media & Playback", keywords: "view preview visible" },
+    { name: "eye-off", category: "Media & Playback", keywords: "hide mask private" },
+
+    // System & Devices
+    { name: "sun", category: "System & Devices", keywords: "light theme day mode" },
+    { name: "moon", category: "System & Devices", keywords: "dark theme night mode" },
+    { name: "settings-3", category: "System & Devices", keywords: "preferences config gear" },
+    { name: "global", category: "System & Devices", keywords: "web language locale i18n" },
+    { name: "translate-2", category: "System & Devices", keywords: "locale language switcher", single: true },
+    { name: "computer", category: "System & Devices", keywords: "desktop viewport screen" },
+    { name: "smartphone", category: "System & Devices", keywords: "mobile pwa responsive" },
+    { name: "tablet", category: "System & Devices", keywords: "ipad medium viewport" },
+    { name: "cpu", category: "System & Devices", keywords: "hardware compute compiler" },
+    { name: "server", category: "System & Devices", keywords: "daemon host backend" },
+    { name: "cloud", category: "System & Devices", keywords: "deploy gcs cdn" },
+    { name: "wifi", category: "System & Devices", keywords: "network online connection" },
+    { name: "notification-3", category: "System & Devices", keywords: "bell alert toast" },
+    { name: "chat-3", category: "System & Devices", keywords: "message thread discussion" },
+
+    // Ecosystem & Brand
+    { name: "github", category: "Ecosystem & Brand", keywords: "git repo open source" },
+    { name: "npmjs", category: "Ecosystem & Brand", keywords: "package registry node" },
+    { name: "twitter-x", category: "Ecosystem & Brand", keywords: "social x post" },
+    { name: "discord", category: "Ecosystem & Brand", keywords: "community chat" },
+    { name: "youtube", category: "Ecosystem & Brand", keywords: "video channel" },
+    { name: "apple", category: "Ecosystem & Brand", keywords: "macos ios darwin" },
+    { name: "windows", category: "Ecosystem & Brand", keywords: "win32 pc desktop" },
+    { name: "ubuntu", category: "Ecosystem & Brand", keywords: "linux os server" },
+    { name: "markdown", category: "Ecosystem & Brand", keywords: "md docs prose" },
+    { name: "copyright", category: "Ecosystem & Brand", keywords: "license attribution apache" },
+    { name: "robot-2", category: "Ecosystem & Brand", keywords: "agent automation milo" },
+    { name: "brain", category: "Ecosystem & Brand", keywords: "ml ai model" },
+    { name: "line-chart", category: "Ecosystem & Brand", keywords: "plot graph metrics" },
+    { name: "sticky-note", category: "Ecosystem & Brand", keywords: "note memo upnote" },
+    { name: "cup", category: "Ecosystem & Brand", keywords: "coffee bun sponsor" }
+]
+
+export func resolveIconClass(icon, variant) {
+    if icon.single {
+        return "ri-" + icon.name
+    }
+    const suffix = variant === "fill" ? "-fill" : "-line"
+    return "ri-" + icon.name + suffix
+}
+
+export func formatIconSnippet(className, format) {
+    if format === "class" {
+        return className
+    }
+    if format === "html" {
+        return "<i class=\"" + className + "\" aria-hidden=\"true\"></i>"
+    }
+    return "<i className=\"" + className + "\" aria-hidden=\"true\" />"
+}
