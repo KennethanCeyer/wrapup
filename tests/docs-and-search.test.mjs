@@ -391,7 +391,7 @@ test("HeadingAnchor renders h1-h4 with # links, copies section URL, and scrolls 
 });
 
 test("ecosystem helpers return full canonical catalog and split core vs up.* packages", () => {
-  assert.ok(UP_ECOSYSTEM_SITES.length >= 24);
+  assert.equal(UP_ECOSYSTEM_SITES.length, 22);
   const all = getEcosystemSites("up.plot");
   assert.equal(all.filter((s) => s.current).length, 1);
   assert.equal(all.find((s) => s.current).label, "up.plot");
@@ -401,8 +401,10 @@ test("ecosystem helpers return full canonical catalog and split core vs up.* pac
   assert.ok(split.core.some((s) => s.label === "uplight"));
   assert.ok(split.core.some((s) => s.label === "upnote"));
   assert.ok(split.upPackages.every((s) => s.label.startsWith("up.")));
-  assert.ok(split.upPackages.some((s) => s.label === "up.game"));
-  assert.ok(split.upPackages.some((s) => s.label === "up.graphics"));
+  assert.ok(split.upPackages.some((s) => s.label === "up.audio"));
+  assert.ok(split.upPackages.some((s) => s.label === "up.image"));
+  assert.ok(!split.upPackages.some((s) => s.label === "up.game"));
+  assert.ok(!split.upPackages.some((s) => s.label === "up.graphics"));
 
   assert.deepEqual(resolveEcosystemSites([], ""), []);
   assert.equal(resolveEcosystemSites([], "up").length, UP_ECOSYSTEM_SITES.length);
@@ -415,7 +417,7 @@ test("ecosystem helpers return full canonical catalog and split core vs up.* pac
   assert.equal(grouped[2].id, "libs");
   assert.equal(grouped[0].items.length, 8);
   assert.equal(grouped[1].items.length, 8);
-  assert.equal(grouped[2].items.length, 8);
+  assert.equal(grouped[2].items.length, 6);
   assert.deepEqual(groupEcosystemSites(null), []);
   const customGrouped = groupEcosystemSites([{ label: "custom", href: "https://example.com" }], "Links");
   assert.equal(customGrouped.length, 1);

@@ -22,9 +22,7 @@ export const UP_ECOSYSTEM_SITES = [
     { id: "up.plot", label: "up.plot", href: "https://plot.uplang.dev", icon: "ri-line-chart-line", group: "libs" },
     { id: "up.ml", label: "up.ml", href: "https://ml.uplang.dev", icon: "ri-sparkling-line", group: "libs" },
     { id: "up.image", label: "up.image", href: "https://image.uplang.dev", icon: "ri-image-line", group: "libs" },
-    { id: "up.audio", label: "up.audio", href: "https://audio.uplang.dev", icon: "ri-equalizer-line", group: "libs" },
-    { id: "up.graphics", label: "up.graphics", href: "https://github.com/KennethanCeyer/up.graphics", icon: "ri-shape-line", group: "libs" },
-    { id: "up.game", label: "up.game", href: "https://github.com/KennethanCeyer/up.game", icon: "ri-gamepad-line", group: "libs" }
+    { id: "up.audio", label: "up.audio", href: "https://audio.uplang.dev", icon: "ri-equalizer-line", group: "libs" }
 ]
 
 func findCanonicalSite(label) {
