@@ -39,7 +39,7 @@ export func PrinciplesVisualWidget({ theme }) {
     return <div className="ds-stack-gap">
         <div className="ds-panel">
             <div className="ds-panel-bar">
-                <span className="ds-panel-label">Surface Elevation Stack · Zero Drop Shadows</span>
+                <span className="ds-panel-label">Surface Elevation Stack, Zero Drop Shadows</span>
                 <div className="ds-seg" role="group" aria-label="Surface preview mode">
                     <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
                     <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
@@ -49,20 +49,20 @@ export func PrinciplesVisualWidget({ theme }) {
 
             <div className="ds-elev-stage" style={{ backgroundColor: cCanvas, color: cInk }}>
                 <div className="ds-elev-tag-row">
-                    <span className="ds-elev-token tnum" style={{ color: cMuted }}>01 · --bg-canvas ({cCanvas})</span>
+                    <span className="ds-elev-token tnum" style={{ color: cMuted }}>01, --bg-canvas ({cCanvas})</span>
                 </div>
                 <div className="ds-elev-layer" style={{ backgroundColor: cSubtle, borderColor: cBorder }}>
                     <div className="ds-elev-tag-row">
-                        <span className="ds-elev-token tnum" style={{ color: cMuted }}>02 · --bg-subtle ({cSubtle})</span>
+                        <span className="ds-elev-token tnum" style={{ color: cMuted }}>02, --bg-subtle ({cSubtle})</span>
                         <span className="ds-elev-desc" style={{ color: cFaint }}>Cards & panels</span>
                     </div>
                     <div className="ds-elev-layer" style={{ backgroundColor: cElevated, borderColor: cBorder }}>
                         <div className="ds-elev-tag-row">
-                            <span className="ds-elev-token tnum" style={{ color: cMuted }}>03 · --bg-elevated ({cElevated})</span>
+                            <span className="ds-elev-token tnum" style={{ color: cMuted }}>03, --bg-elevated ({cElevated})</span>
                             <span className="ds-elev-desc" style={{ color: cFaint }}>Hover & active rows</span>
                         </div>
                         <div className="ds-elev-layer is-leaf" style={{ backgroundColor: cActive, borderColor: cStrong }}>
-                            <span className="ds-elev-token tnum" style={{ color: cInk }}>04 · --bg-active ({cActive})</span>
+                            <span className="ds-elev-token tnum" style={{ color: cInk }}>04, --bg-active ({cActive})</span>
                             <span className="ds-elev-desc" style={{ color: cMuted }}>Pressed control</span>
                         </div>
                     </div>
@@ -85,7 +85,7 @@ export func PrinciplesVisualWidget({ theme }) {
                 <div className="ds-compare-head">
                     <span className="ds-compare-badge is-do">
                         <i className="ri-check-line" aria-hidden="true" />
-                        <span>Do · Flat Hairline Hierarchy</span>
+                        <span>Do, Flat Hairline Hierarchy</span>
                     </span>
                 </div>
                 <div className="ds-mini-ui is-good">
@@ -96,7 +96,7 @@ export func PrinciplesVisualWidget({ theme }) {
                         </span>
                         <span className="ds-mini-pill">Passed</span>
                     </div>
-                    <div className="ds-mini-ui-sub">48 modules · 99.9% coverage · 1px border</div>
+                    <div className="ds-mini-ui-sub">48 modules, 99.9% coverage, 1px border</div>
                     <div className="ds-mini-ui-actions">
                         <span className="ds-mini-cta">Deploy</span>
                         <span className="ds-mini-ghost">Logs</span>
@@ -108,7 +108,7 @@ export func PrinciplesVisualWidget({ theme }) {
                 <div className="ds-compare-head">
                     <span className="ds-compare-badge is-dont">
                         <i className="ri-close-line" aria-hidden="true" />
-                        <span>Avoid · Decorative Noise</span>
+                        <span>Avoid, Decorative Noise</span>
                     </span>
                 </div>
                 <div className="ds-mini-ui is-bad">
@@ -160,7 +160,7 @@ export func FontFamiliesWidget() {
                 <div className="ds-font-sample" style={{ fontFamily: f.fontFamilyCss }}>{f.sample}</div>
                 <div className="ds-font-meta tnum">
                     <span>{f.weights}</span>
-                    <span className="ds-dot-sep" aria-hidden="true">·</span>
+                    <span className="ds-dot-sep" aria-hidden="true">/</span>
                     <span>{f.script}</span>
                 </div>
             </div>
@@ -202,7 +202,7 @@ export func TypeScaleWidget() {
                         <span className="ds-scale-token tnum">{isCopied ? "Copied" : it.token}</span>
                     </div>
                     <div className="ds-scale-spec tnum">
-                        {it.resolved} · w{it.weight} · lh {it.lineHeight}
+                        {it.resolved}, w{it.weight}, lh {it.lineHeight}
                     </div>
                 </div>
                 <div className="ds-scale-preview" style={sampleStyle}>
@@ -343,7 +343,7 @@ export func SyntaxPaletteWidget({ theme }) {
 
     return <div className="ds-panel">
         <div className="ds-panel-bar">
-            <span className="ds-panel-label">UpLight Semantic Syntax · @kennethanceyer/uplight</span>
+            <span className="ds-panel-label">UpLight Semantic Syntax, @kennethanceyer/uplight</span>
             <div className="ds-seg" role="group" aria-label="UpLight syntax preview theme">
                 <button type="button" className={mode === "auto" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("auto")}>Auto</button>
                 <button type="button" className={mode === "light" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setMode("light")}>Light</button>
@@ -418,7 +418,7 @@ export func AnsiPaletteWidget({ theme }) {
                     title={"Copy var(" + c.token + ")"}
                 >
                     <span className="ds-ansi-bar" style={{ backgroundColor: hex }} />
-                    <span className="ds-ansi-code tnum">{copiedIdx === c.idx ? "Copied" : (c.idx + " · " + hex)}</span>
+                    <span className="ds-ansi-code tnum">{copiedIdx === c.idx ? "Copied" : (c.idx + ", " + hex)}</span>
                 </button>
             })}
         </div>
@@ -487,7 +487,7 @@ export func RadiiVisualWidget() {
 export func LayoutWireframeWidget() {
     return <div className="ds-wire-shell">
         <div className="ds-wire-header">
-            <span className="ds-wire-label tnum">SiteHeader · --header-height: 64px (sticky)</span>
+            <span className="ds-wire-label tnum">SiteHeader, --header-height: 64px (sticky)</span>
             <span className="ds-wire-label tnum">max-width: 1200px</span>
         </div>
         <div className="ds-wire-body">
@@ -497,7 +497,7 @@ export func LayoutWireframeWidget() {
             </div>
             <div className="ds-wire-col is-main">
                 <span className="ds-wire-col-title">Article Canvas</span>
-                <span className="ds-wire-col-dim tnum">minmax(0, 1fr) · 64–72ch measure</span>
+                <span className="ds-wire-col-dim tnum">minmax(0, 1fr), 64–72ch measure</span>
             </div>
             <div className="ds-wire-col is-toc">
                 <span className="ds-wire-col-title">ToC</span>
@@ -505,8 +505,8 @@ export func LayoutWireframeWidget() {
             </div>
         </div>
         <div className="ds-wire-footer">
-            <span className="ds-wire-label tnum">Mobile safe-area · env(safe-area-inset-top / bottom)</span>
-            <span className="ds-wire-label tnum">Gutter · --gutter-x: 16px</span>
+            <span className="ds-wire-label tnum">Mobile safe-area, env(safe-area-inset-top / bottom)</span>
+            <span className="ds-wire-label tnum">Gutter, --gutter-x: 16px</span>
         </div>
     </div>
 }

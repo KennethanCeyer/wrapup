@@ -79,7 +79,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                         {stageTab === "preview"
                             ? <div className="wu-stage-body">
                                 <div className="wu-stage-row-between">
-                                    <StatusBadge tone="completed" label="uptrans · Ready" dot={true} />
+                                    <StatusBadge tone="completed" label="uptrans Ready" dot={true} />
                                     <FileChip name="App.upx" />
                                 </div>
 

@@ -80,7 +80,7 @@ export const WRAPUP_DOC_CHAPTERS = [
         sections: [
             {
                 id: "step-by-step",
-                heading: "4-Step Migration",
+                heading: "4 Step Migration",
                 body: "Keep site-specific data and custom visualizers untouched while delegating shared chrome to wrapup.",
                 steps: [
                     {
@@ -160,7 +160,7 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "elevation-and-rules",
                 heading: "Flat Elevation & Visual Discipline",
-                body: "Hierarchy comes from four calibrated monochrome surface steps, 1px hairline borders, and disciplined ink contrast — never drop shadows, gradients, or decorative emoji.",
+                body: "Hierarchy comes from four calibrated monochrome surface steps, 1px hairline borders, and clear ink contrast without drop shadows, gradients, or decorative emoji.",
                 widget: "principles-visual"
             },
             {
@@ -186,7 +186,7 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "font-families",
                 heading: "Font Families",
-                body: "Gilroy renders Latin display and UI via unicode-range scoping, Pretendard Variable handles multilingual prose seamlessly, and Roboto Mono anchors code, eyebrows, and tabular metrics.",
+                body: "Gilroy renders Latin display and UI via unicode-range scoping, Pretendard Variable handles Korean and CJK prose, and Roboto Mono anchors code, eyebrows, and tabular metrics.",
                 widget: "font-families"
             },
             {
