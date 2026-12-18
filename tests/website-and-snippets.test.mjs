@@ -201,6 +201,9 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   const iconsHtml = fs.readFileSync(path.join(websiteDist, "icons", "index.html"), "utf8");
   assert.match(iconsHtml, /Icon Catalog/);
   assert.match(iconsHtml, /ic-grid/);
+  assert.match(iconsHtml, /ic-oss-callout/);
+  assert.match(iconsHtml, /https:\/\/remixicon\.com/);
+  assert.match(iconsHtml, /https:\/\/github\.com\/Remix-Design\/RemixIcon/);
 
   const projectStructureHtml = fs.readFileSync(path.join(websiteDist, "docs", "project-structure", "index.html"), "utf8");
   assert.match(projectStructureHtml, /Project Structure/);
@@ -213,6 +216,8 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   const iconsDocHtml = fs.readFileSync(path.join(websiteDist, "docs", "icons", "index.html"), "utf8");
   assert.match(iconsDocHtml, /Optical Size Scale/);
   assert.match(iconsDocHtml, /ds-icon-scale-list/);
+  assert.match(iconsDocHtml, /https:\/\/remixicon\.com/);
+  assert.match(iconsDocHtml, /https:\/\/github\.com\/Remix-Design\/RemixIcon/);
 
   const homeHtml = fs.readFileSync(path.join(websiteDist, "index.html"), "utf8");
   assert.match(homeHtml, /wu-hero-stage/);

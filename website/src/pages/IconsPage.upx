@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import {
+    Callout,
     SearchInput,
     SegmentedControl,
     CopyButton,
@@ -82,6 +83,46 @@ export func IconsPage({ navigate }) {
                 </button>
             </div>
         </div>
+
+        <Callout
+            tone="info"
+            className="ic-oss-callout"
+            title="Powered by Remix Icon (Open Source, Apache-2.0)"
+            body="All icons in wrapup are provided directly by [Remix Icon](https://remixicon.com) by Remix Design, an open-source neutral-style icon library released under the Apache License 2.0. This page curates commonly used monochrome glyphs from v4.6.0 for quick copy-paste without modifying or rebranding the upstream set."
+        >
+            <div className="ic-oss-links">
+                <a
+                    href="https://remixicon.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ic-oss-link"
+                >
+                    <i className="ri-global-line" aria-hidden="true" />
+                    <span>remixicon.com</span>
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                </a>
+                <a
+                    href="https://github.com/Remix-Design/RemixIcon"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ic-oss-link"
+                >
+                    <i className="ri-github-line" aria-hidden="true" />
+                    <span>Remix-Design/RemixIcon</span>
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                </a>
+                <a
+                    href="https://github.com/Remix-Design/RemixIcon/blob/master/License"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ic-oss-link"
+                >
+                    <i className="ri-scales-3-line" aria-hidden="true" />
+                    <span>Apache-2.0 License</span>
+                    <i className="ri-external-link-line" aria-hidden="true" />
+                </a>
+            </div>
+        </Callout>
 
         <div className="ic-toolbar">
             <div className="ic-search-wrap">

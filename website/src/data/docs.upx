@@ -372,6 +372,11 @@ export const WRAPUP_DOC_CHAPTERS = [
             {
                 id: "icon-scale-and-rules",
                 heading: "Optical Scale & Line/Fill Rules",
+                callout: {
+                    tone: "info",
+                    title: "Open-Source Icon Library: Remix Icon (Apache-2.0)",
+                    body: "wrapup's iconography is built directly on [Remix Icon](https://remixicon.com) by Remix Design, an open-source neutral-style icon system released under the [Apache License 2.0](https://github.com/Remix-Design/RemixIcon/blob/master/License). Explore all 3,000+ icons or support the upstream project on [GitHub](https://github.com/Remix-Design/RemixIcon)."
+                },
                 body: "wrapup pairs flat monochrome chrome exclusively with Remix Icons (`ri-*`) and zero Unicode emojis. Use `-line` glyphs by default and reserve `-fill` for selected or active states.",
                 widget: "icon-guidelines"
             },
