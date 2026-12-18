@@ -34,7 +34,7 @@ export const FONT_FAMILIES = [
         weights: "400, 500, 600, 700",
         script: "Code, CLI, Eyebrows, .tnum",
         sample: "func build(target: str) -> Result<Bundle, Error>",
-        sampleSub: "0123456789  99.95%  v0.2.12  CMD+K  #101216  --space-4",
+        sampleSub: "0123456789  99.95%  v0.2.13  CMD+K  #101216  --space-4",
         fontFamilyCss: "var(--font-mono)"
     }
 ]
@@ -158,7 +158,7 @@ export const TYPE_HIERARCHY_SCALE = [
         tracking: "0em",
         family: "sans",
         usage: "Badges, ToC links, metadata",
-        sample: "v0.2.12, Apache-2.0, 4px grid"
+        sample: "v0.2.13, Apache-2.0, 4px grid"
     },
     {
         id: "overline",

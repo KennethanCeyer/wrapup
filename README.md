@@ -44,7 +44,7 @@ Install `wrapup` alongside React 18 or 19 in any `.upx` project bundled with `up
 
 ```bash
 npm install react react-dom
-npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.12/wrapup-0.2.12.tgz
+npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.13/wrapup-0.2.13.tgz
 ```
 
 Load the flat monochrome stylesheet once in `src/main.upx` so `uptrans web bundle` merges design tokens and component rules automatically while keeping `src/ssr.upx` free of CSS imports:

@@ -597,15 +597,17 @@ describe("App & Mobile UI Components", () => {
     await fireInput(range, "1");
     await sliderWrap.unmount();
 
-    // 5. SegmentedControl End/Home on enabled options + wrap-around ArrowLeft
+    // 5. SegmentedControl End/Home on enabled options + wrap-around ArrowLeft + wrap prop
     const segChanges = [];
     const seg = await mountComponent(
       React.createElement(SegmentedControl, {
         options: [{ value: "a" }, { value: "b", label: "B" }, { value: "c", label: "C" }],
         value: "a",
+        wrap: true,
         onChange: (v) => segChanges.push(v),
       })
     );
+    assert.ok(seg.container.querySelector(".wu-segmented.is-wrap"));
     const segBtns = seg.container.querySelectorAll("button");
     await fireKeyDown(segBtns[0], "ArrowLeft");
     await fireKeyDown(segBtns[0], "End");
@@ -768,5 +770,28 @@ describe("App & Mobile UI Components", () => {
 
     const safeChip = renderSSR(React.createElement(FileChip, { path: "docs/guide.md", href: "https://wrapup.uplang.dev/docs" }));
     assert.ok(safeChip.includes('href="https://wrapup.uplang.dev/docs"'));
+  });
+
+  it("mobile overflow CSS guards cover docs-demo-img, wu-segmented, inline-code, tables/pre, and minmax(0, 1fr) grids", () => {
+    const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const srcCss = fs.readFileSync(path.join(rootDir, "src", "styles", "wrapup.css"), "utf8");
+    const distCss = fs.readFileSync(path.join(rootDir, "dist", "styles.css"), "utf8");
+
+    for (const [name, css] of [["src/styles/wrapup.css", srcCss], ["dist/styles.css", distCss]]) {
+      assert.match(css, /\.docs-demo-img\s*\{[^}]*max-width:\s*100%[^}]*height:\s*auto/s, `${name} must constrain .docs-demo-img`);
+      assert.match(css, /\.docs-demo-frame\s*\{[^}]*max-width:\s*100%[^}]*overflow:\s*hidden/s, `${name} must constrain .docs-demo-frame`);
+      assert.match(css, /\.wu-segmented\s*\{[^}]*max-width:\s*100%[^}]*overflow-x:\s*auto/s, `${name} must scroll/constrain .wu-segmented`);
+      assert.match(css, /\.wu-segmented\.is-wrap\s*\{/, `${name} must support .wu-segmented.is-wrap`);
+      assert.match(css, /\.wu-inline-code,\s*\.inline-code\s*\{[^}]*overflow-wrap:\s*anywhere[^}]*word-break:\s*break-word/s, `${name} must wrap long .inline-code`);
+      assert.match(css, /@media\s*\(max-width:\s*640px\)/, `${name} must include <=640px segmented mobile breakpoint`);
+      assert.match(css, /:where\(\.docs-article,\s*\.markdown-body\)\s+pre\s*\{[^}]*overflow-x:\s*auto/s, `${name} must scroll wide <pre> in docs`);
+    }
+
+    // Ensure no bare `grid-template-columns: 1fr` exists in wrapup.css (must use minmax(0, 1fr))
+    assert.equal(
+      /grid-template-columns:\s*1fr\s*;/.test(srcCss),
+      false,
+      "src/styles/wrapup.css must use minmax(0, 1fr) instead of bare 1fr"
+    );
   });
 });

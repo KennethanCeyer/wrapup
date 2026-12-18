@@ -50,6 +50,8 @@ textarea {
   border-radius: 4px;
   background-color: var(--bg-elevated);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .wu-inline-link,
@@ -58,6 +60,7 @@ textarea {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--border-strong);
+  overflow-wrap: anywhere;
   transition: text-decoration-color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -597,7 +600,43 @@ textarea {
 }
 
 .docs-section {
+  min-width: 0;
+  max-width: 100%;
   margin-bottom: var(--space-8);
+}
+
+.docs-widget-slot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.docs-demo {
+  margin: var(--space-5) 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.docs-demo-frame {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+}
+
+.docs-demo-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.docs-demo-caption {
+  margin-top: var(--space-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
 }
 
 .docs-section h2,
@@ -623,6 +662,7 @@ textarea {
 
 .wu-heading-anchor-text {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .wu-heading-anchor-hash {
@@ -697,6 +737,10 @@ textarea {
   justify-content: center;
 }
 
+.docs-step-body {
+  min-width: 0;
+}
+
 .docs-step-body strong {
   display: block;
   margin-bottom: 4px;
@@ -753,11 +797,14 @@ textarea {
 
 .docs-table-wrap,
 .wu-table-wrap {
+  width: 100%;
+  max-width: 100%;
   margin: var(--space-4) 0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background-color: var(--bg-canvas);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .docs-table-wrap .docs-table,
@@ -1269,6 +1316,7 @@ textarea {
  * ============================================================================ */
 
 .code-block {
+  max-width: 100%;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background-color: var(--bg-code);
@@ -1326,8 +1374,10 @@ textarea {
 
 .code-pre {
   margin: 0;
+  max-width: 100%;
   padding: var(--space-4);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.65;
@@ -2016,9 +2066,17 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--text-tertiary);
+}
+
+.page-preview-url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .page-preview-favicon {
@@ -2639,7 +2697,12 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 .wu-segmented {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(max-content, 1fr);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   padding: 3px;
@@ -2647,9 +2710,24 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   gap: 3px;
 }
 
+.wu-segmented::-webkit-scrollbar {
+  display: none;
+}
+
 .wu-segmented.is-inline {
   display: inline-grid;
   grid-auto-columns: auto;
+  max-width: 100%;
+}
+
+.wu-segmented.is-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.wu-segmented.is-wrap .wu-segmented-btn {
+  flex: 1 1 auto;
 }
 
 .wu-segmented-btn {
@@ -2665,6 +2743,8 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -3252,7 +3332,8 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 .wu-bottom-nav {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 100%;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   padding: 6px var(--space-2) calc(var(--safe-bottom) + 6px);
@@ -3588,6 +3669,52 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   .showcase-spotlight-card {
     height: 212px;
   }
+  .docs-article > table,
+  .docs-section > table,
+  .markdown-body > table,
+  .md-html-block > table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .docs-table th,
+  .docs-table td {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wu-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .wu-segmented.is-inline {
+    display: inline-flex;
+  }
+  .wu-segmented-btn {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: var(--text-xs);
+  }
+  .wu-segmented.is-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    overflow-x: visible;
+  }
+  .wu-segmented.is-wrap .wu-segmented-btn {
+    white-space: normal;
+    text-align: center;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 520px) {
@@ -3599,19 +3726,41 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   }
 }
 
-/* Shared responsive table scroll & grid overflow guards for all wrapup sites */
+/* Shared responsive table scroll, media, code & grid overflow guards for all wrapup sites */
 .docs-layout > *,
+.docs-shell > *,
+.docs-article > *,
 .docs-main,
-.docs-body {
+.docs-body,
+.markdown-body,
+.md-html-block {
   min-width: 0;
 }
 
 .ref-table-wrap,
 .table-wrap,
 .md-table-wrap,
-.docs-table-wrap {
+.docs-table-wrap,
+.wu-table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+:where(.docs-article, .markdown-body) img,
+:where(.docs-article, .markdown-body) video {
+  max-width: 100%;
+  height: auto;
+}
+
+:where(.docs-article, .markdown-body) pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.docs-article, .markdown-body) code:not(pre code) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }

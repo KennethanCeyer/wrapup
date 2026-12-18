@@ -95,7 +95,8 @@ test("DocsLayout renders 3-column shell, mobile drawer, filter search, scroll-sp
 
   assert.ok(view.container.querySelector(".custom-widget"));
   assert.ok(view.container.querySelector(".sb-foot"));
-  assert.ok(view.container.querySelector('img[src="/dark.png"]'));
+  assert.ok(view.container.querySelector(".docs-demo-frame img.docs-demo-img[src='/dark.png']"));
+  assert.ok(view.container.querySelector(".docs-table-wrap table.docs-table"));
   assert.ok(view.container.querySelector(".docs-contrib-bar"));
 
   // Mobile drawer toggle & chapter selection

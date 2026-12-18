@@ -7,6 +7,7 @@ export func SegmentedControl({
     ariaLabel,
     size,
     fullWidth,
+    wrap,
     onTapFeedback,
     className
 }) {
@@ -51,6 +52,7 @@ export func SegmentedControl({
     let cls = "wu-segmented segmented"
     if size === "sm" { cls = cls + " is-sm" }
     if fullWidth === false { cls = cls + " is-inline" }
+    if wrap { cls = cls + " is-wrap" }
     if className { cls = cls + " " + className }
 
     return <div className={cls} role="group" aria-label={ariaLabel || "Options"}>

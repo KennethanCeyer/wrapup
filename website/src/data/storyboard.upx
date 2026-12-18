@@ -589,6 +589,7 @@ export const STORYBOARD_ITEMS = [
             { name: "onChange", type: "(nextValue) => void", def: "undefined", desc: "Fired when an enabled option is selected." },
             { name: "size", type: "'sm'|'md'", def: "'md'", desc: "Compact or default touch-friendly height." },
             { name: "fullWidth", type: "boolean", def: "true", desc: "Stretches across container width when true; shrinks inline when false." },
+            { name: "wrap", type: "boolean", def: "false", desc: "Enables .is-wrap multi-row wrapping (2-column grid on <=640px mobile) instead of horizontal scroll." },
             { name: "onTapFeedback", type: "(nextValue) => void", def: "undefined", desc: "Optional haptic or audio feedback hook fired only when value changes." }
         ],
         a11y: [

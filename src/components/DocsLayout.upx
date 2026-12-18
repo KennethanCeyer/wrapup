@@ -242,7 +242,7 @@ export func DocsLayout({
 
                 {sec.note && <Callout tone="note" body={sec.note} navigate={navigate} />}
 
-                {sec.table && <div style={{ overflowX: "auto" }}>
+                {sec.table && <div className="docs-table-wrap">
                     <table className="docs-table">
                         <thead>
                             <tr>
