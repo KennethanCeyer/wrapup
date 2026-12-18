@@ -292,11 +292,16 @@ test("Ecosystem includes official up.orm (https://orm.uplang.dev) and excludes p
 });
 
 test("Stylesheets include global :focus-visible, prefers-reduced-motion, CJK keep-all, skip-link, and 44px mobile touch targets", () => {
-  const srcCss = fs.readFileSync(path.join(rootDir, "src", "styles", "wrapup.css"), "utf8");
+  const stylesDir = path.join(rootDir, "src", "styles");
+  const srcCss = fs
+    .readdirSync(stylesDir)
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => fs.readFileSync(path.join(stylesDir, f), "utf8"))
+    .join("\n");
   const distCss = fs.readFileSync(path.join(rootDir, "dist", "styles.css"), "utf8");
   const siteCss = fs.readFileSync(path.join(rootDir, "website", "src", "styles", "site.css"), "utf8");
 
-  for (const [name, css] of [["src/styles/wrapup.css", srcCss], ["dist/styles.css", distCss]]) {
+  for (const [name, css] of [["src/styles/*.css", srcCss], ["dist/styles.css", distCss]]) {
     assert.ok(css.includes(".wu-skip-link"), `${name} must define .wu-skip-link`);
     assert.ok(css.includes(".wu-sr-only"), `${name} must define .wu-sr-only`);
     assert.ok(css.includes(":focus-visible"), `${name} must define :focus-visible ring`);

@@ -774,10 +774,15 @@ describe("App & Mobile UI Components", () => {
 
   it("mobile overflow CSS guards cover docs-demo-img, wu-segmented, inline-code, tables/pre, and minmax(0, 1fr) grids", () => {
     const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-    const srcCss = fs.readFileSync(path.join(rootDir, "src", "styles", "wrapup.css"), "utf8");
+    const stylesDir = path.join(rootDir, "src", "styles");
+    const srcCss = fs
+      .readdirSync(stylesDir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => fs.readFileSync(path.join(stylesDir, f), "utf8"))
+      .join("\n");
     const distCss = fs.readFileSync(path.join(rootDir, "dist", "styles.css"), "utf8");
 
-    for (const [name, css] of [["src/styles/wrapup.css", srcCss], ["dist/styles.css", distCss]]) {
+    for (const [name, css] of [["src/styles/*.css", srcCss], ["dist/styles.css", distCss]]) {
       assert.match(css, /\.docs-demo-img\s*\{[^}]*max-width:\s*100%[^}]*height:\s*auto/s, `${name} must constrain .docs-demo-img`);
       assert.match(css, /\.docs-demo-frame\s*\{[^}]*max-width:\s*100%[^}]*overflow:\s*hidden/s, `${name} must constrain .docs-demo-frame`);
       assert.match(css, /\.wu-segmented\s*\{[^}]*max-width:\s*100%[^}]*overflow-x:\s*auto/s, `${name} must scroll/constrain .wu-segmented`);
@@ -787,11 +792,11 @@ describe("App & Mobile UI Components", () => {
       assert.match(css, /:where\(\.docs-article,\s*\.markdown-body\)\s+pre\s*\{[^}]*overflow-x:\s*auto/s, `${name} must scroll wide <pre> in docs`);
     }
 
-    // Ensure no bare `grid-template-columns: 1fr` exists in wrapup.css (must use minmax(0, 1fr))
+    // Ensure no bare `grid-template-columns: 1fr` exists in src/styles/*.css (must use minmax(0, 1fr))
     assert.equal(
       /grid-template-columns:\s*1fr\s*;/.test(srcCss),
       false,
-      "src/styles/wrapup.css must use minmax(0, 1fr) instead of bare 1fr"
+      "src/styles/*.css must use minmax(0, 1fr) instead of bare 1fr"
     );
   });
 });

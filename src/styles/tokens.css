@@ -68,7 +68,9 @@
   --wu-z-mega: 45;
   --wu-z-dropdown: 50;
   --wu-z-drawer: 60;
+  --wu-z-popover: 70;
   --wu-z-modal: 80;
+  --wu-z-tooltip: 95;
   --wu-z-toast: 110;
   --wu-z-skip-link: 200;
 
@@ -116,6 +118,7 @@
   --tok-prop: var(--ul-syn-property);
   --tok-tag: var(--ul-syn-tag);
   --tok-op: var(--ul-syn-operator);
+  --tok-var: var(--ul-syn-variable);
 
   /* Code editor semantic syntax aliases */
   --code-bg: var(--ul-bg-subtle);
@@ -130,6 +133,7 @@
   --code-prop: var(--tok-prop);
   --code-tag: var(--tok-tag);
   --code-op: var(--tok-op);
+  --code-var: var(--tok-var);
   --code-keyword: var(--tok-kw);
   --code-string: var(--tok-str);
   --code-number: var(--tok-num);

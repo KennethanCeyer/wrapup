@@ -1,0 +1,65 @@
+// Accessible flat monochrome Skeleton placeholder with text, rect, circle, and card variants.
+
+export func Skeleton({
+    variant,
+    width,
+    height,
+    lines,
+    label,
+    className,
+    testId
+}) {
+    const mode = variant || "text"
+    const cls = className ? ("wu-skeleton-wrap " + className) : "wu-skeleton-wrap"
+    const toCssSize = (v) => (typeof v === "number" ? (String(v) + "px") : v)
+
+    if mode === "text" && typeof lines === "number" && lines > 1 {
+        const items = []
+        for (let i = 0; i < lines; i = i + 1) {
+            items.push(i)
+        }
+        return <div
+            className={cls}
+            role="status"
+            aria-busy="true"
+            aria-label={label || "Loading content"}
+            data-testid={testId || "wu-skeleton"}
+        >
+            {items.map((idx) => <span
+                key={idx}
+                className="wu-skeleton is-text"
+                style={{
+                    width: idx === lines - 1 ? "72%" : (width ? toCssSize(width) : "100%"),
+                    height: height ? toCssSize(height) : undefined
+                }}
+            />)}
+        </div>
+    }
+
+    if mode === "card" {
+        return <div
+            className={cls + " wu-skeleton-card"}
+            role="status"
+            aria-busy="true"
+            aria-label={label || "Loading card"}
+            data-testid={testId || "wu-skeleton"}
+        >
+            <span className="wu-skeleton is-rect" style={{ height: "120px", width: "100%" }} />
+            <span className="wu-skeleton is-text" style={{ width: "60%" }} />
+            <span className="wu-skeleton is-text" style={{ width: "90%" }} />
+        </div>
+    }
+
+    const style = {}
+    if width != null { style.width = toCssSize(width) }
+    if height != null { style.height = toCssSize(height) }
+
+    return <span
+        className={cls + " wu-skeleton is-" + mode}
+        style={style}
+        role="status"
+        aria-busy="true"
+        aria-label={label || "Loading"}
+        data-testid={testId || "wu-skeleton"}
+    />
+}

@@ -1,0 +1,52 @@
+// Structured API parameter / prop reference table with required/deprecated indicators and responsive mobile card layout.
+import { renderInline } from '../utils/inlineMarkdown.upx'
+
+export func APIParamTable({
+    params,
+    title,
+    navigate,
+    className,
+    testId
+}) {
+    const list = params || []
+    if list.length === 0 { return null }
+    const cls = className ? ("wu-api-table-wrap " + className) : "wu-api-table-wrap"
+
+    return <div className={cls} data-testid={testId || "wu-api-param-table"}>
+        {title && <p className="wu-api-table-title">{title}</p>}
+        <div className="wu-table-wrap docs-table-wrap">
+            <table className="wu-api-table docs-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Prop</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {list.map((p, idx) => <tr key={p.name || idx} className={p.deprecated ? "is-deprecated" : undefined}>
+                        <td data-label="Prop">
+                            <span className="wu-api-prop-cell">
+                                <code className="inline-code">{p.name}</code>
+                                {p.required && <span className="wu-api-badge is-required">required</span>}
+                                {p.deprecated && <span className="wu-api-badge is-deprecated">deprecated</span>}
+                            </span>
+                        </td>
+                        <td data-label="Type">
+                            <code className="wu-api-type mono">{p.type || "any"}</code>
+                        </td>
+                        <td data-label="Default">
+                            {p.defaultValue != null && p.defaultValue !== ""
+                                ? <code className="inline-code">{String(p.defaultValue)}</code>
+                                : <span className="wu-api-none">-</span>}
+                        </td>
+                        <td data-label="Description">
+                            {renderInline(p.description || "", navigate)}
+                        </td>
+                    </tr>)}
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

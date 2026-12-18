@@ -1,12 +1,66 @@
-// Unified 3-column DocsLayout with semantic main landmark, filterable sidebar, focus-managed mobile chapter drawer, scroll-spy ToC, shareable heading anchors, and pager.
+// Unified 3-column DocsLayout with IntersectionObserver scroll-spy ToC, mobile chapters & ToC drawers, Copy as Markdown, CodeGroup/APIParamTable/FileTree support, and pager.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CodeBlock } from './CodeBlock.upx'
+import { CodeGroup } from './CodeGroup.upx'
 import { Callout } from './Callout.upx'
+import { CopyButton } from './CopyButton.upx'
 import { HeadingAnchor } from './HeadingAnchor.upx'
+import { APIParamTable } from './APIParamTable.upx'
+import { FileTree } from './FileTree.upx'
 import { renderInline } from '../utils/inlineMarkdown.upx'
 import { scrollToCurrentHash, scrollToElementById } from '../utils/router.upx'
+import { FOCUSABLE_SELECTOR, trapFocusKeyDown } from '../utils/focus.upx'
 
-const DOCS_FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+export func chapterToMarkdown(chapter) {
+    if !chapter { return "" }
+    const out = []
+    if chapter.title { out.push("# " + chapter.title) }
+    if chapter.description { out.push("", chapter.description) }
+    const secs = chapter.sections || []
+    for (let i = 0; i < secs.length; i = i + 1) {
+        const sec = secs[i]
+        if sec.heading { out.push("", "## " + sec.heading) }
+        if sec.body { out.push("", sec.body) }
+        if sec.paragraphs {
+            for (let p = 0; p < sec.paragraphs.length; p = p + 1) {
+                out.push("", sec.paragraphs[p])
+            }
+        }
+        if sec.steps {
+            out.push("")
+            for (let s = 0; s < sec.steps.length; s = s + 1) {
+                out.push(String(s + 1) + ". **" + sec.steps[s].title + "** — " + (sec.steps[s].text || ""))
+            }
+        }
+        if sec.bullets {
+            out.push("")
+            for (let b = 0; b < sec.bullets.length; b = b + 1) {
+                out.push("- " + sec.bullets[b])
+            }
+        }
+        if sec.code {
+            out.push("", "```" + (sec.codeLang || "up"), sec.code, "```")
+        }
+        if sec.codeGroup && sec.codeGroup.tabs {
+            for (let t = 0; t < sec.codeGroup.tabs.length; t = t + 1) {
+                const tab = sec.codeGroup.tabs[t]
+                out.push("", "```" + (tab.lang || "bash"), "# " + tab.label, tab.code || "", "```")
+            }
+        }
+        if sec.table && sec.table.headers && sec.table.rows {
+            out.push("")
+            out.push("| " + sec.table.headers.join(" | ") + " |")
+            out.push("| " + sec.table.headers.map(() => "---").join(" | ") + " |")
+            for (let r = 0; r < sec.table.rows.length; r = r + 1) {
+                out.push("| " + sec.table.rows[r].join(" | ") + " |")
+            }
+        }
+        if sec.note {
+            out.push("", "> " + sec.note)
+        }
+    }
+    return out.join("\n").trim() + "\n"
+}
 
 export func DocsLayout({
     chapters,
@@ -22,20 +76,26 @@ export func DocsLayout({
     editUrl,
     issueUrl,
     filterPlaceholder,
+    copyAsMarkdown,
     asMain,
     mainId
 }) {
     const [query, setQuery] = useState("")
     const [mobileChaptersOpen, setMobileChaptersOpen] = useState(false)
+    const [mobileTocOpen, setMobileTocOpen] = useState(false)
     const mobileToggleRef = useRef(null)
     const mobileDrawerRef = useRef(null)
+    const mobileTocToggleRef = useRef(null)
+    const mobileTocDrawerRef = useRef(null)
     const idPrefix = useId()
 
     const list = chapters || []
     const base = docsBasePath || "/docs"
     const useMainLandmark = asMain !== false
     const resolvedMainId = mainId || "main-content"
+    const showCopyMarkdown = copyAsMarkdown !== false
     const mobileDrawerId = idPrefix + "-mobile-chapters"
+    const mobileTocId = idPrefix + "-mobile-toc"
 
     let chapter = list[0] || null
     let curIdx = 0
@@ -67,6 +127,32 @@ export func DocsLayout({
             setTimeout(() => { scrollToCurrentHash(88) }, 40)
         }
         setActiveSectionId(initialActive)
+
+        let observer = null
+        if typeof window.IntersectionObserver === "function" {
+            const visibleMap = {}
+            observer = new window.IntersectionObserver((entries) => {
+                for (let i = 0; i < entries.length; i = i + 1) {
+                    const entry = entries[i]
+                    if entry.target && entry.target.id {
+                        visibleMap[entry.target.id] = entry.isIntersecting
+                    }
+                }
+                for (let i = 0; i < chapter.sections.length; i = i + 1) {
+                    const sid = chapter.sections[i].id
+                    if visibleMap[sid] {
+                        setActiveSectionId(sid)
+                        break
+                    }
+                }
+            }, { rootMargin: "-84px 0px -65% 0px", threshold: 0 })
+
+            for (let i = 0; i < chapter.sections.length; i = i + 1) {
+                const el = document.getElementById(chapter.sections[i].id)
+                if el { observer.observe(el) }
+            }
+        }
+
         const onScroll = () => {
             let current = chapter.sections[0].id
             for (let i = 0; i < chapter.sections.length; i = i + 1) {
@@ -80,7 +166,10 @@ export func DocsLayout({
             setActiveSectionId(current)
         }
         window.addEventListener("scroll", onScroll, { passive: true })
-        return () => window.removeEventListener("scroll", onScroll)
+        return () => {
+            if observer && observer.disconnect { observer.disconnect() }
+            window.removeEventListener("scroll", onScroll)
+        }
     }, [chapter ? chapter.slug : "", firstSectionId])
 
     useEffect(() => {
@@ -97,33 +186,31 @@ export func DocsLayout({
         window.addEventListener("keydown", onKeyDown)
         if mobileDrawerRef.current && mobileDrawerRef.current.querySelector {
             const target = mobileDrawerRef.current.querySelector(".docs-nav-btn.is-active")
-                || mobileDrawerRef.current.querySelector(DOCS_FOCUSABLE_SELECTOR)
+                || mobileDrawerRef.current.querySelector(FOCUSABLE_SELECTOR)
             if target && target.focus { target.focus() }
         }
-        return () => {
-            window.removeEventListener("keydown", onKeyDown)
-        }
+        return () => window.removeEventListener("keydown", onKeyDown)
     }, [mobileChaptersOpen])
 
-    const handleMobileDrawerKeyDown = (e) => {
-        if e.key !== "Tab" || !mobileDrawerRef.current || !mobileDrawerRef.current.querySelectorAll { return }
-        const nodes = Array.from(mobileDrawerRef.current.querySelectorAll(DOCS_FOCUSABLE_SELECTOR))
-        if nodes.length === 0 { return }
-        const first = nodes[0]
-        const last = nodes[nodes.length - 1]
-        const active = typeof document !== "undefined" ? document.activeElement : null
-        if e.shiftKey {
-            if active === first {
+    useEffect(() => {
+        if !mobileTocOpen || typeof window === "undefined" { return }
+        const onKeyDown = (e) => {
+            if e.key === "Escape" {
                 e.preventDefault()
-                if last.focus { last.focus() }
-            }
-        } else {
-            if active === last {
-                e.preventDefault()
-                if first.focus { first.focus() }
+                setMobileTocOpen(false)
+                if mobileTocToggleRef.current && mobileTocToggleRef.current.focus {
+                    mobileTocToggleRef.current.focus()
+                }
             }
         }
-    }
+        window.addEventListener("keydown", onKeyDown)
+        if mobileTocDrawerRef.current && mobileTocDrawerRef.current.querySelector {
+            const target = mobileTocDrawerRef.current.querySelector(".docs-toc-link.is-active")
+                || mobileTocDrawerRef.current.querySelector(FOCUSABLE_SELECTOR)
+            if target && target.focus { target.focus() }
+        }
+        return () => window.removeEventListener("keydown", onKeyDown)
+    }, [mobileTocOpen])
 
     const resolvedGroups = useMemo(() => {
         if groups && groups.length > 0 { return groups }
@@ -154,6 +241,8 @@ export func DocsLayout({
         })
     }, [list, query])
 
+    const markdownSource = useMemo(() => (showCopyMarkdown ? chapterToMarkdown(chapter) : ""), [showCopyMarkdown, chapter])
+
     if !chapter { return null }
 
     const prevCh = curIdx > 0 ? list[curIdx - 1] : null
@@ -161,7 +250,20 @@ export func DocsLayout({
 
     const goDoc = (targetSlug) => {
         setMobileChaptersOpen(false)
+        setMobileTocOpen(false)
         if navigate { navigate(base + "/" + targetSlug) }
+    }
+
+    const jumpToSection = (e, secId) => {
+        e.preventDefault()
+        setActiveSectionId(secId)
+        setMobileTocOpen(false)
+        if typeof window !== "undefined" {
+            if window.history && window.history.pushState {
+                window.history.pushState(null, "", "#" + secId)
+            }
+            scrollToElementById(secId, 88)
+        }
     }
 
     const resolvedEditUrl = chapter.editUrl || editUrl || ""
@@ -169,7 +271,17 @@ export func DocsLayout({
     const sections = chapter.sections || []
 
     const articleBody = <>
-        {chapter.group && <p className="section-eyebrow">{chapter.group}</p>}
+        <div className="docs-article-top">
+            {chapter.group ? <p className="section-eyebrow">{chapter.group}</p> : <span />}
+            {showCopyMarkdown && <CopyButton
+                text={markdownSource}
+                className="docs-copy-md-btn"
+                showText={true}
+                label="Copy as Markdown"
+                copiedLabel="Copied Markdown"
+                ariaLabel="Copy page as Markdown"
+            />}
+        </div>
         <h1>{chapter.title}</h1>
         {chapter.description && <p className="docs-lead">{renderInline(chapter.description, navigate)}</p>}
 
@@ -204,6 +316,11 @@ export func DocsLayout({
 
             {sec.widget && renderWidget && <div className="docs-widget-slot">{renderWidget(sec.widget, sec)}</div>}
 
+            {sec.fileTree && <FileTree
+                nodes={sec.fileTree.nodes || sec.fileTree}
+                title={sec.fileTree.title}
+            />}
+
             {sec.demo && <figure className="docs-demo">
                 <div className="docs-demo-frame">
                     <img
@@ -216,10 +333,18 @@ export func DocsLayout({
                 {sec.demo.caption && <figcaption className="docs-demo-caption">{renderInline(sec.demo.caption, navigate)}</figcaption>}
             </figure>}
 
+            {sec.codeGroup && <CodeGroup
+                tabs={sec.codeGroup.tabs}
+                syncKey={sec.codeGroup.syncKey}
+                defaultTab={sec.codeGroup.defaultTab}
+            />}
+
             {sec.code && <CodeBlock
                 title={sec.codeTitle}
                 lang={sec.codeLang || "up"}
                 code={sec.code}
+                showLineNumbers={Boolean(sec.showLineNumbers)}
+                highlightLines={sec.highlightLines}
                 runnable={Boolean(sec.runnable && onExecuteCode)}
                 onExecute={onExecuteCode}
                 actionLabel={sec.actionLabel || (sec.runnable && onOpenPlayground ? "Playground" : undefined)}
@@ -227,6 +352,8 @@ export func DocsLayout({
             />}
 
             {sec.note && <Callout tone="note" body={sec.note} navigate={navigate} />}
+
+            {sec.apiParams && <APIParamTable params={sec.apiParams} navigate={navigate} />}
 
             {sec.table && <div className="docs-table-wrap">
                 <table className="docs-table">
@@ -273,30 +400,50 @@ export func DocsLayout({
 
     return <div className="docs-shell">
         <div className="docs-mobile-bar">
-            <button
-                ref={mobileToggleRef}
-                type="button"
-                className="docs-mobile-toggle"
-                aria-expanded={mobileChaptersOpen}
-                aria-controls={mobileDrawerId}
-                onClick={() => setMobileChaptersOpen((prev) => !prev)}
-            >
-                <span className="docs-mobile-toggle-left">
-                    <i className={mobileChaptersOpen ? "ri-close-line" : "ri-menu-2-line"} aria-hidden="true" />
-                    <span>{chapter.title}</span>
-                </span>
-                <span className="docs-mobile-toggle-right">
-                    <span>Chapters</span>
-                    <i className={mobileChaptersOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
-                </span>
-            </button>
+            <div className="docs-mobile-controls">
+                <button
+                    ref={mobileToggleRef}
+                    type="button"
+                    className="docs-mobile-toggle"
+                    aria-expanded={mobileChaptersOpen}
+                    aria-controls={mobileDrawerId}
+                    onClick={() => {
+                        setMobileTocOpen(false)
+                        setMobileChaptersOpen((prev) => !prev)
+                    }}
+                >
+                    <span className="docs-mobile-toggle-left">
+                        <i className={mobileChaptersOpen ? "ri-close-line" : "ri-menu-2-line"} aria-hidden="true" />
+                        <span>{chapter.title}</span>
+                    </span>
+                    <span className="docs-mobile-toggle-right">
+                        <span>Chapters</span>
+                        <i className={mobileChaptersOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                    </span>
+                </button>
+                {sections.length > 0 && <button
+                    ref={mobileTocToggleRef}
+                    type="button"
+                    className="docs-mobile-toc-btn"
+                    aria-expanded={mobileTocOpen}
+                    aria-controls={mobileTocId}
+                    onClick={() => {
+                        setMobileChaptersOpen(false)
+                        setMobileTocOpen((prev) => !prev)
+                    }}
+                >
+                    <span>On this page</span>
+                    <i className={mobileTocOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                </button>}
+            </div>
+
             {mobileChaptersOpen && <div
                 id={mobileDrawerId}
                 ref={mobileDrawerRef}
                 className="docs-mobile-drawer"
                 role="region"
                 aria-label="Documentation chapters"
-                onKeyDown={handleMobileDrawerKeyDown}
+                onKeyDown={(e) => trapFocusKeyDown(e, mobileDrawerRef.current)}
             >
                 {resolvedGroups.map((grp) => {
                     const items = list.filter((c) => (c.group || "Documentation") === grp)
@@ -313,6 +460,22 @@ export func DocsLayout({
                     </div>
                 })}
             </div>}
+
+            {mobileTocOpen && sections.length > 0 && <nav
+                id={mobileTocId}
+                ref={mobileTocDrawerRef}
+                className="docs-mobile-drawer docs-mobile-toc-drawer"
+                aria-label="On this page"
+                onKeyDown={(e) => trapFocusKeyDown(e, mobileTocDrawerRef.current)}
+            >
+                {sections.map((sec) => <a
+                    key={sec.id}
+                    href={"#" + sec.id}
+                    className={activeSectionId === sec.id ? "docs-toc-link is-active" : "docs-toc-link"}
+                    aria-current={activeSectionId === sec.id ? "location" : undefined}
+                    onClick={(e) => jumpToSection(e, sec.id)}
+                >{sec.heading}</a>)}
+            </nav>}
         </div>
 
         <aside className="docs-sidebar" aria-label="Documentation chapters">
@@ -358,16 +521,7 @@ export func DocsLayout({
                 href={"#" + sec.id}
                 className={activeSectionId === sec.id ? "docs-toc-link is-active" : "docs-toc-link"}
                 aria-current={activeSectionId === sec.id ? "location" : undefined}
-                onClick={(e) => {
-                    e.preventDefault()
-                    setActiveSectionId(sec.id)
-                    if typeof window !== "undefined" {
-                        if window.history && window.history.pushState {
-                            window.history.pushState(null, "", "#" + sec.id)
-                        }
-                        scrollToElementById(sec.id, 88)
-                    }
-                }}
+                onClick={(e) => jumpToSection(e, sec.id)}
             >{sec.heading}</a>)}
             {resolvedEditUrl && <a href={resolvedEditUrl} className="docs-toc-edit" target="_blank" rel="noopener noreferrer">
                 <i className="ri-edit-line" aria-hidden="true" />

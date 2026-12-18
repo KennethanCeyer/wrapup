@@ -1,6 +1,6 @@
 {
   "name": "wrapup",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "Flat monochrome UI component framework for .upx and uptrans web applications, featuring unified Docs panel navigation, UpLight syntax and terminal themes, interactive Storyboard, and zero-shadow adaptive Light/Dark themes.",
   "type": "module",
   "main": "./dist/index.js",
@@ -19,6 +19,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
+    "./styles/*": "./dist/styles/*.css",
     "./components/*": "./dist/components/*.js",
     "./utils/*": "./dist/utils/*.js"
   },

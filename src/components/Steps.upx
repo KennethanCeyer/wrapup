@@ -1,0 +1,24 @@
+// Numbered documentation Steps list with optional icons, badges, and rich inline descriptions.
+import { renderInline } from '../utils/inlineMarkdown.upx'
+
+export func Steps({ items, navigate, className, testId }) {
+    const list = items || []
+    if list.length === 0 { return null }
+    const cls = className ? ("wu-steps docs-steps " + className) : "wu-steps docs-steps"
+
+    return <ol className={cls} data-testid={testId || "wu-steps"}>
+        {list.map((st, idx) => <li key={st.id || st.title || idx} className="wu-step-item docs-step-item">
+            <span className="wu-step-num docs-step-num tnum" aria-hidden="true">
+                {st.icon ? <i className={st.icon} /> : String(idx + 1)}
+            </span>
+            <div className="wu-step-body docs-step-body">
+                <div className="wu-step-head">
+                    <strong>{st.title}</strong>
+                    {st.badge && <span className="wu-step-badge">{st.badge}</span>}
+                </div>
+                {(st.description || st.text) && <p>{renderInline(st.description || st.text, navigate)}</p>}
+                {st.children}
+            </div>
+        </li>)}
+    </ol>
+}

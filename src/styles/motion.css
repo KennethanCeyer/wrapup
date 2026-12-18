@@ -1,0 +1,105 @@
+/* wrapup CSS Layer: motion.css — Keyframes & Reduced-Motion Guard */
+
+@keyframes wu-role-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wu-marquee-fwd {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes wu-marquee-rev {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Kinetic Monochrome Entrance & Micro-Motion Utilities */
+@keyframes wu-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wu-fade-up {
+  animation: wu-fade-up var(--dur-slow) var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .showcase-marquee-row-fwd .showcase-marquee-track,
+  .showcase-marquee-row-rev .showcase-marquee-track {
+    animation: none;
+  }
+  .showcase-marquee-row {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .showcase-spotlight-card {
+    scroll-snap-align: start;
+  }
+  .wu-fade-up,
+  .wu-spin {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+ * App & Mobile UI Primitives (Integrated Flat Monochrome Design System)
+ * ============================================================================ */
+
+@keyframes wu-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wu-pulse-flat {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes wu-live-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes wu-step-fade {
+  from { opacity: 0.45; }
+}
+
+.wu-spin {
+  display: inline-block;
+  animation: wu-spin 0.9s linear infinite;
+}
+
+.wu-chevron {
+  font-size: 18px;
+  transition: transform 160ms ease;
+}
+
+.wu-chevron.open {
+  transform: rotate(180deg);
+}

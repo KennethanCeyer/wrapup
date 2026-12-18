@@ -1,11 +1,197 @@
-// Weighted full-text search index builder and scorer for documentation portals.
+// Weighted BM25 full-text search engine with Korean/English bigram+prefix tokenization, edit-distance <= 1 typo tolerance, and safe snippet highlighting.
 
 const RE_MULTI_WS = new RegExp("\\s+", "g")
-const RE_SPLIT_WS = new RegExp("\\s+")
+const RE_TOKEN_SPLIT = new RegExp("[^A-Za-z0-9_\\uAC00-\\uD7AF\\u3130-\\u318F\\u3040-\\u30FF\\u4E00-\\u9FFF]+", "g")
+const RE_CJK_CHAR = new RegExp("[\\uAC00-\\uD7AF\\u3130-\\u318F\\u3040-\\u30FF\\u4E00-\\u9FFF]")
 
 export func cleanSearchText(s) {
     if !s { return "" }
     return String(s).split("`").join("").split("**").join("").replace(RE_MULTI_WS, " ").trim()
+}
+
+export func tokenizeSearchText(text) {
+    const clean = cleanSearchText(text).toLowerCase()
+    if clean === "" { return [] }
+    const rawWords = clean.split(RE_TOKEN_SPLIT).filter((w) => w.length > 0)
+    const tokens = []
+    const seen = {}
+
+    const pushTok = (tok) => {
+        if tok && !seen[tok] {
+            seen[tok] = true
+            tokens.push(tok)
+        }
+    }
+
+    for (let i = 0; i < rawWords.length; i = i + 1) {
+        const w = rawWords[i]
+        pushTok(w)
+        // Extract CJK/Hangul bigrams so compound words match partial phrases cleanly
+        if RE_CJK_CHAR.test(w) && w.length >= 2 {
+            for (let j = 0; j < w.length - 1; j = j + 1) {
+                const bg = w.slice(j, j + 2)
+                if RE_CJK_CHAR.test(bg) {
+                    pushTok(bg)
+                }
+            }
+        }
+    }
+    return tokens
+}
+
+export func editDistanceWithin1(a, b) {
+    const s1 = String(a || "")
+    const s2 = String(b || "")
+    if s1 === s2 { return true }
+    const len1 = s1.length
+    const len2 = s2.length
+    if Math.abs(len1 - len2) > 1 { return false }
+    if len1 < 3 || len2 < 3 { return false }
+
+    if len1 === len2 {
+        let diffs = 0
+        for (let i = 0; i < len1; i = i + 1) {
+            if s1[i] !== s2[i] {
+                // Allow single adjacent transposition (Damerau-Levenshtein = 1)
+                if diffs === 0 && i + 1 < len1 && s1[i] === s2[i + 1] && s1[i + 1] === s2[i] {
+                    diffs = 1
+                    i = i + 1
+                    continue
+                }
+                diffs = diffs + 1
+                if diffs > 1 { return false }
+            }
+        }
+        return diffs <= 1
+    }
+
+    const shorter = len1 < len2 ? s1 : s2
+    const longer = len1 < len2 ? s2 : s1
+    let i = 0
+    let j = 0
+    let skipped = false
+    while i < shorter.length && j < longer.length {
+        if shorter[i] === longer[j] {
+            i = i + 1
+            j = j + 1
+        } else {
+            if skipped { return false }
+            skipped = true
+            j = j + 1
+        }
+    }
+    return true
+}
+
+func buildTermFreq(text) {
+    const clean = cleanSearchText(text).toLowerCase()
+    if clean === "" { return { freq: {}, words: [], len: 0 } }
+    const rawWords = clean.split(RE_TOKEN_SPLIT).filter((w) => w.length > 0)
+    const freq = {}
+    const words = []
+    const wordSeen = {}
+    let total = 0
+
+    for (let i = 0; i < rawWords.length; i = i + 1) {
+        const w = rawWords[i]
+        freq[w] = (freq[w] || 0) + 1
+        total = total + 1
+        if !wordSeen[w] {
+            wordSeen[w] = true
+            words.push(w)
+        }
+        if RE_CJK_CHAR.test(w) && w.length >= 2 {
+            for (let j = 0; j < w.length - 1; j = j + 1) {
+                const bg = w.slice(j, j + 2)
+                if RE_CJK_CHAR.test(bg) {
+                    freq[bg] = (freq[bg] || 0) + 1
+                    total = total + 1
+                    if !wordSeen[bg] {
+                        wordSeen[bg] = true
+                        words.push(bg)
+                    }
+                }
+            }
+        }
+    }
+    return { freq: freq, words: words, len: total }
+}
+
+func ensureEntryMeta(item) {
+    if item._bm25Ready { return item }
+    const titleLow = item._titleLow != null ? item._titleLow : String(item.title || "").toLowerCase()
+    const crumbLow = item._crumbLow != null ? item._crumbLow : String(item.crumb || "").toLowerCase()
+    const bodyLow = String(item.searchText || ((item.title || "") + " " + (item.excerpt || "") + " " + (item.fullText || ""))).toLowerCase()
+    item._titleLow = titleLow
+    item._crumbLow = crumbLow
+    item._titleTf = buildTermFreq(titleLow)
+    item._crumbTf = buildTermFreq(crumbLow)
+    item._bodyTf = buildTermFreq(bodyLow)
+    item._bm25Ready = true
+    return item
+}
+
+func computeCorpusStats(items) {
+    const n = items.length
+    if n === 0 { return { n: 0, avgTitle: 1, avgCrumb: 1, avgBody: 1, df: {} } }
+    let sumTitle = 0
+    let sumCrumb = 0
+    let sumBody = 0
+    const df = {}
+
+    for (let i = 0; i < n; i = i + 1) {
+        const it = ensureEntryMeta(items[i])
+        sumTitle = sumTitle + it._titleTf.len
+        sumCrumb = sumCrumb + it._crumbTf.len
+        sumBody = sumBody + it._bodyTf.len
+        const seen = {}
+        const allWords = it._titleTf.words.concat(it._crumbTf.words).concat(it._bodyTf.words)
+        for (let j = 0; j < allWords.length; j = j + 1) {
+            const w = allWords[j]
+            if !seen[w] {
+                seen[w] = true
+                df[w] = (df[w] || 0) + 1
+            }
+        }
+    }
+    return {
+        n: n,
+        avgTitle: sumTitle / n || 1,
+        avgCrumb: sumCrumb / n || 1,
+        avgBody: sumBody / n || 1,
+        df: df
+    }
+}
+
+func fieldBm25(tfObj, token, avgLen, idf) {
+    const k1 = 1.2
+    const b = 0.75
+    const exactFreq = tfObj.freq[token] || 0
+    if exactFreq > 0 {
+        const denom = exactFreq + k1 * (1 - b + b * (tfObj.len / (avgLen || 1)))
+        return { score: idf * ((exactFreq * (k1 + 1)) / denom), kind: "exact" }
+    }
+    // Prefix match on indexed words
+    let prefixHits = 0
+    let fuzzyHits = 0
+    const words = tfObj.words
+    for (let i = 0; i < words.length; i = i + 1) {
+        const w = words[i]
+        if w.startsWith(token) || (token.length >= 2 && RE_CJK_CHAR.test(token) && w.indexOf(token) >= 0) {
+            prefixHits = prefixHits + (tfObj.freq[w] || 1)
+        } else if token.length >= 3 && editDistanceWithin1(token, w) {
+            fuzzyHits = fuzzyHits + (tfObj.freq[w] || 1)
+        }
+    }
+    if prefixHits > 0 {
+        const denom = prefixHits + k1 * (1 - b + b * (tfObj.len / (avgLen || 1)))
+        return { score: idf * ((prefixHits * (k1 + 1)) / denom) * 0.78, kind: "prefix" }
+    }
+    if fuzzyHits > 0 {
+        const denom = fuzzyHits + k1 * (1 - b + b * (tfObj.len / (avgLen || 1)))
+        return { score: idf * ((fuzzyHits * (k1 + 1)) / denom) * 0.45, kind: "fuzzy" }
+    }
+    return { score: 0, kind: "none" }
 }
 
 export func makeSearchSnippet(text, query) {
@@ -13,13 +199,88 @@ export func makeSearchSnippet(text, query) {
     if clean.length <= 120 { return clean }
     if !query { return clean.slice(0, 117) + "..." }
     const lower = clean.toLowerCase()
-    const idx = lower.indexOf(String(query).toLowerCase())
+    const qLow = String(query).trim().toLowerCase()
+    let idx = lower.indexOf(qLow)
+    if idx < 0 {
+        const toks = tokenizeSearchText(qLow)
+        for (let i = 0; i < toks.length; i = i + 1) {
+            const pos = lower.indexOf(toks[i])
+            if pos >= 0 {
+                idx = pos
+                break
+            }
+        }
+    }
     if idx < 0 { return clean.slice(0, 117) + "..." }
     const start = idx > 36 ? idx - 36 : 0
     const end = start + 116 < clean.length ? start + 116 : clean.length
     const prefix = start > 0 ? "..." : ""
     const suffix = end < clean.length ? "..." : ""
     return prefix + clean.slice(start, end) + suffix
+}
+
+export func highlightSearchSnippet(text, query) {
+    const raw = String(text == null ? "" : text)
+    if raw === "" { return [] }
+    const q = String(query || "").trim().toLowerCase()
+    if q === "" { return [{ text: raw, match: false }] }
+
+    const rawTokens = q.split(RE_TOKEN_SPLIT).filter((t) => t.length > 0)
+    const terms = rawTokens.length > 0 ? rawTokens : [q]
+    // Sort longer terms first so multi-char matches win over shorter overlaps
+    terms.sort((a, b) => b.length - a.length)
+
+    const lower = raw.toLowerCase()
+    const ranges = []
+    for (let t = 0; t < terms.length; t = t + 1) {
+        const term = terms[t]
+        let pos = 0
+        while pos < lower.length {
+            const found = lower.indexOf(term, pos)
+            if found < 0 { break }
+            ranges.push([found, found + term.length])
+            pos = found + term.length
+        }
+    }
+
+    if ranges.length === 0 {
+        return [{ text: raw, match: false }]
+    }
+
+    ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1])
+    const merged = []
+    for (let i = 0; i < ranges.length; i = i + 1) {
+        const cur = ranges[i]
+        if merged.length === 0 || cur[0] > merged[merged.length - 1][1] {
+            merged.push([cur[0], cur[1]])
+        } else if cur[1] > merged[merged.length - 1][1] {
+            merged[merged.length - 1][1] = cur[1]
+        }
+    }
+
+    const segments = []
+    let cursor = 0
+    for (let i = 0; i < merged.length; i = i + 1) {
+        const seg = merged[i]
+        if seg[0] > cursor {
+            segments.push({ text: raw.slice(cursor, seg[0]), match: false })
+        }
+        segments.push({ text: raw.slice(seg[0], seg[1]), match: true })
+        cursor = seg[1]
+    }
+    if cursor < raw.length {
+        segments.push({ text: raw.slice(cursor), match: false })
+    }
+    return segments
+}
+
+export func renderSearchHighlight(text, query) {
+    const segs = highlightSearchSnippet(text, query)
+    return segs.map((seg, idx) => (
+        seg.match
+            ? <mark key={idx} className="wu-search-mark">{seg.text}</mark>
+            : <span key={idx}>{seg.text}</span>
+    ))
 }
 
 export func buildDocsSearchIndex(options) {
@@ -131,30 +392,87 @@ export func buildDocsSearchIndex(options) {
         })
     }
 
+    for (let i = 0; i < items.length; i = i + 1) {
+        ensureEntryMeta(items[i])
+    }
     return items
 }
 
-export func scoreSearchEntry(item, q, tokens) {
-    const titleLow = item._titleLow != null ? item._titleLow : String(item.title || "").toLowerCase()
-    const crumbLow = item._crumbLow != null ? item._crumbLow : String(item.crumb || "").toLowerCase()
-    const hay = String(item.searchText || "")
+export func scoreSearchEntry(item, q, tokens, stats) {
+    const it = ensureEntryMeta(item)
+    const titleLow = it._titleLow
+    const crumbLow = it._crumbLow
+    const hay = String(it.searchText || "")
+    const queryTokens = tokens && tokens.length > 0 ? tokens : tokenizeSearchText(q)
+    if queryTokens.length === 0 { return 0 }
 
-    for (let i = 0; i < tokens.length; i = i + 1) {
-        if hay.indexOf(tokens[i]) < 0 && titleLow.indexOf(tokens[i]) < 0 {
+    const corpusN = stats && stats.n > 0 ? stats.n : 10
+    const dfMap = stats && stats.df ? stats.df : {}
+    const avgTitle = stats && stats.avgTitle ? stats.avgTitle : 4
+    const avgCrumb = stats && stats.avgCrumb ? stats.avgCrumb : 3
+    const avgBody = stats && stats.avgBody ? stats.avgBody : 24
+
+    // Primary word tokens (exclude derived 2-char CJK bigrams from mandatory AND gate)
+    const primaryWords = String(q || "").toLowerCase().split(RE_TOKEN_SPLIT).filter((w) => w.length > 0)
+    const gateTokens = primaryWords.length > 0 ? primaryWords : queryTokens
+
+    let totalBm25 = 0
+    let matchedPrimary = 0
+
+    for (let i = 0; i < gateTokens.length; i = i + 1) {
+        const tok = gateTokens[i]
+        const df = dfMap[tok] || 1
+        const idf = Math.log(1 + (corpusN - df + 0.5) / (df + 0.5)) + 0.5
+
+        const tRes = fieldBm25(it._titleTf, tok, avgTitle, idf)
+        const cRes = fieldBm25(it._crumbTf, tok, avgCrumb, idf)
+        const bRes = fieldBm25(it._bodyTf, tok, avgBody, idf)
+
+        let tokScore = tRes.score * 4.0 + cRes.score * 2.0 + bRes.score * 1.0
+
+        // Also check substring / CJK bigram fallback when full CJK compound isn't exact
+        if tokScore === 0 && RE_CJK_CHAR.test(tok) && tok.length >= 2 {
+            const subBigrams = tokenizeSearchText(tok)
+            let bgHits = 0
+            for (let g = 0; g < subBigrams.length; g = g + 1) {
+                const bg = subBigrams[g]
+                if bg === tok { continue }
+                if it._titleTf.freq[bg] { bgHits = bgHits + 3 }
+                else if it._crumbTf.freq[bg] { bgHits = bgHits + 1.5 }
+                else if it._bodyTf.freq[bg] { bgHits = bgHits + 1 }
+            }
+            if bgHits > 0 && (subBigrams.length <= 2 || bgHits >= 2) {
+                tokScore = bgHits * idf * 0.65
+            }
+        }
+
+        if tokScore === 0 {
+            // Substring match check (e.g. camelCase or hyphenated identifier)
+            if titleLow.indexOf(tok) >= 0 { tokScore = 2.5 * idf }
+            else if crumbLow.indexOf(tok) >= 0 { tokScore = 1.2 * idf }
+            else if hay.indexOf(tok) >= 0 { tokScore = 0.8 * idf }
+        }
+
+        if tokScore <= 0 {
             return 0
         }
+        matchedPrimary = matchedPrimary + 1
+        totalBm25 = totalBm25 + tokScore
     }
 
-    let score = 10
-    if titleLow === q { score = score + 120 }
-    else if titleLow.startsWith(q) { score = score + 80 }
+    if matchedPrimary === 0 { return 0 }
+
+    let score = 10 + totalBm25 * 14
+    if titleLow === q { score = score + 140 }
+    else if titleLow.startsWith(q) { score = score + 85 }
     else if titleLow.indexOf(q) >= 0 { score = score + 55 }
 
-    if crumbLow.indexOf(q) >= 0 { score = score + 20 }
-    if hay.indexOf(q) >= 0 { score = score + 25 }
-    if item.kind === "chapter" { score = score + 12 }
-    else if item.kind === "page" { score = score + 8 }
-    return score
+    if crumbLow.indexOf(q) >= 0 { score = score + 22 }
+    if hay.indexOf(q) >= 0 { score = score + 20 }
+    if it.kind === "chapter" { score = score + 14 }
+    else if it.kind === "section" { score = score + 10 }
+    else if it.kind === "page" { score = score + 8 }
+    return Math.round(score * 100) / 100
 }
 
 export func runSearchQuery(items, rawQuery, limit) {
@@ -175,11 +493,12 @@ export func runSearchQuery(items, rawQuery, limit) {
         return featured
     }
 
-    const tokens = q.split(RE_SPLIT_WS).filter((t) => t.length > 0)
+    const stats = computeCorpusStats(list)
+    const tokens = tokenizeSearchText(q)
     const scored = []
     for (let i = 0; i < list.length; i = i + 1) {
         const it = list[i]
-        const sc = scoreSearchEntry(it, q, tokens)
+        const sc = scoreSearchEntry(it, q, tokens, stats)
         if sc > 0 {
             scored.push({ item: it, score: sc })
         }

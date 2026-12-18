@@ -1,7 +1,38 @@
-// Syntax-highlighted CodeBlock with Copy button, optional async execution, and inline output pane.
+// Syntax-highlighted CodeBlock with Copy button, optional line numbers, line highlights, async execution, and inline output pane.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton.upx'
-import { highlightCode } from '../utils/syntax.upx'
+import { highlightCode, highlightLine } from '../utils/syntax.upx'
+
+export func parseHighlightLines(spec) {
+    const set = {}
+    if !spec { return set }
+    if Array.isArray(spec) {
+        for (let i = 0; i < spec.length; i = i + 1) {
+            const n = Number(spec[i])
+            if n > 0 { set[n] = true }
+        }
+        return set
+    }
+    const parts = String(spec).split(",")
+    for (let i = 0; i < parts.length; i = i + 1) {
+        const part = parts[i].trim()
+        if part === "" { continue }
+        const dash = part.indexOf("-")
+        if dash > 0 {
+            const start = Number(part.slice(0, dash).trim())
+            const end = Number(part.slice(dash + 1).trim())
+            if start > 0 && end >= start {
+                for (let n = start; n <= end; n = n + 1) {
+                    set[n] = true
+                }
+            }
+        } else {
+            const n = Number(part)
+            if n > 0 { set[n] = true }
+        }
+    }
+    return set
+}
 
 export func CodeBlock({
     code,
@@ -11,6 +42,9 @@ export func CodeBlock({
     onExecute,
     actionLabel,
     onAction,
+    showLineNumbers,
+    highlightLines,
+    startLine,
     className
 }) {
     const [running, setRunning] = useState(false)
@@ -19,7 +53,29 @@ export func CodeBlock({
 
     const source = String(code == null ? "" : code)
     const resolvedLang = lang || "up"
-    const highlighted = useMemo(() => highlightCode(source, resolvedLang), [source, resolvedLang])
+    const baseLine = typeof startLine === "number" && startLine > 0 ? startLine : 1
+    const highlightMap = useMemo(() => parseHighlightLines(highlightLines), [highlightLines])
+    const hasLineDecoration = Boolean(showLineNumbers) || Object.keys(highlightMap).length > 0
+
+    const highlighted = useMemo(() => {
+        if !hasLineDecoration {
+            return highlightCode(source, resolvedLang)
+        }
+        const lines = source.split("\n")
+        const state = { mode: "" }
+        return lines.map((ln, idx) => {
+            const lineNo = baseLine + idx
+            const isHighlighted = Boolean(highlightMap[lineNo])
+            return <span
+                key={idx}
+                className={isHighlighted ? "code-line is-highlighted" : "code-line"}
+                data-line={lineNo}
+            >
+                {showLineNumbers && <span className="code-line-num tnum" aria-hidden="true">{lineNo}</span>}
+                <span className="code-line-content">{highlightLine(ln, resolvedLang, idx, state)}</span>
+            </span>
+        })
+    }, [source, resolvedLang, hasLineDecoration, showLineNumbers, highlightMap, baseLine])
 
     useEffect(() => {
         runSeqRef.current = runSeqRef.current + 1
@@ -50,6 +106,7 @@ export func CodeBlock({
     }
 
     const blockCls = className ? ("code-block " + className) : "code-block"
+    const preCls = hasLineDecoration ? "code-pre has-lines" : "code-pre"
     const isShell = resolvedLang === "bash" || resolvedLang === "sh" || resolvedLang === "shell"
 
     return <div className={blockCls}>
@@ -80,7 +137,7 @@ export func CodeBlock({
                 <CopyButton text={source} className="code-action-btn" showText={true} label="Copy" copiedLabel="Copied" />
             </div>
         </div>
-        <pre className="code-pre">
+        <pre className={preCls}>
             <code>{highlighted}</code>
         </pre>
         {runResult != null && <div className="code-output" role="region" aria-label="Execution output" aria-live="polite">

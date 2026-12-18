@@ -1,0 +1,142 @@
+// Sortable, filterable DataTable with ARIA sort announcements and responsive mobile card fallback.
+import { useMemo, useState } from 'react'
+
+export func DataTable({
+    columns,
+    rows,
+    searchable,
+    searchPlaceholder,
+    initialSortKey,
+    initialSortDir,
+    emptyMessage,
+    caption,
+    cardFallback,
+    className,
+    testId
+}) {
+    const cols = columns || []
+    const dataRows = rows || []
+    const [filterQuery, setFilterQuery] = useState("")
+    const [sortKey, setSortKey] = useState(initialSortKey || "")
+    const [sortDir, setSortDir] = useState(initialSortDir === "desc" ? "desc" : "asc")
+
+    const toggleSort = (colKey) => {
+        if sortKey === colKey {
+            setSortDir(sortDir === "asc" ? "desc" : "asc")
+        } else {
+            setSortKey(colKey)
+            setSortDir("asc")
+        }
+    }
+
+    const processedRows = useMemo(() => {
+        const q = filterQuery.trim().toLowerCase()
+        let out = dataRows
+        if q !== "" {
+            out = dataRows.filter((row) => {
+                for (let i = 0; i < cols.length; i = i + 1) {
+                    const val = row[cols[i].key]
+                    if val != null && String(val).toLowerCase().indexOf(q) >= 0 {
+                        return true
+                    }
+                }
+                return false
+            })
+        }
+        if sortKey !== "" {
+            const mult = sortDir === "desc" ? -1 : 1
+            out = out.slice().sort((a, b) => {
+                const av = a[sortKey]
+                const bv = b[sortKey]
+                if av == null && bv == null { return 0 }
+                if av == null { return 1 }
+                if bv == null { return -1 }
+                if typeof av === "number" && typeof bv === "number" {
+                    return (av - bv) * mult
+                }
+                return String(av).localeCompare(String(bv)) * mult
+            })
+        }
+        return out
+    }, [dataRows, cols, filterQuery, sortKey, sortDir])
+
+    const useCards = cardFallback !== false
+    let wrapCls = "wu-datatable"
+    if useCards { wrapCls = wrapCls + " is-card-responsive" }
+    if className { wrapCls = wrapCls + " " + className }
+
+    return <div className={wrapCls} data-testid={testId || "wu-datatable"}>
+        {searchable && <div className="wu-datatable-toolbar">
+            <div className="wu-datatable-search">
+                <i className="ri-search-line" aria-hidden="true" />
+                <input
+                    type="search"
+                    className="wu-datatable-input"
+                    placeholder={searchPlaceholder || "Filter rows..."}
+                    value={filterQuery}
+                    onChange={(e) => setFilterQuery(e.target.value)}
+                    aria-label={searchPlaceholder || "Filter table rows"}
+                />
+                {filterQuery !== "" && <button
+                    type="button"
+                    className="wu-datatable-clear"
+                    aria-label="Clear table filter"
+                    onClick={() => setFilterQuery("")}
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+            </div>
+            <span className="wu-datatable-count tnum" aria-live="polite">
+                {String(processedRows.length) + " / " + String(dataRows.length)}
+            </span>
+        </div>}
+
+        <div className="wu-table-wrap docs-table-wrap">
+            <table className="wu-datatable-table docs-table">
+                {caption && <caption className="wu-sr-only">{caption}</caption>}
+                <thead>
+                    <tr>
+                        {cols.map((col) => {
+                            const isSortable = Boolean(col.sortable)
+                            const isSorted = sortKey === col.key
+                            const ariaSort = isSortable
+                                ? (isSorted ? (sortDir === "asc" ? "ascending" : "descending") : "none")
+                                : undefined
+                            return <th key={col.key} scope="col" aria-sort={ariaSort} className={col.align === "right" ? "is-right" : undefined}>
+                                {isSortable ? <button
+                                    type="button"
+                                    className={isSorted ? "wu-sort-btn is-sorted" : "wu-sort-btn"}
+                                    onClick={() => toggleSort(col.key)}
+                                >
+                                    <span>{col.label}</span>
+                                    <i
+                                        className={isSorted ? (sortDir === "asc" ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line") : "ri-expand-up-down-line"}
+                                        aria-hidden="true"
+                                    />
+                                </button> : col.label}
+                            </th>
+                        })}
+                    </tr>
+                </thead>
+                <tbody>
+                    {processedRows.length === 0 ? <tr>
+                        <td colSpan={cols.length || 1} className="wu-datatable-empty">
+                            {emptyMessage || "No matching rows."}
+                        </td>
+                    </tr> : processedRows.map((row, rIdx) => <tr key={row.id || rIdx}>
+                        {cols.map((col) => {
+                            const rawVal = row[col.key]
+                            const rendered = typeof col.render === "function" ? col.render(rawVal, row) : rawVal
+                            let tdCls = ""
+                            if col.mono { tdCls = tdCls + " mono tnum" }
+                            if col.align === "right" { tdCls = tdCls + " is-right" }
+                            return <td key={col.key} data-label={col.label} className={tdCls.trim() || undefined}>
+                                {rendered}
+                            </td>
+                        })}
+                    </tr>)}
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

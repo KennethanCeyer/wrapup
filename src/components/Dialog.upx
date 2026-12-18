@@ -1,0 +1,102 @@
+// WAI-ARIA APG Dialog modal with focus trap, Escape close, backdrop click, scroll lock, and focus restoration.
+import { useEffect, useId, useRef } from 'react'
+import { focusFirstElement, trapFocusKeyDown } from '../utils/focus.upx'
+
+export func Dialog({
+    open,
+    onClose,
+    title,
+    description,
+    ariaLabel,
+    size,
+    closeLabel,
+    closeOnBackdrop,
+    footer,
+    className,
+    testId,
+    children
+}) {
+    const titleId = useId()
+    const descId = useId()
+    const panelRef = useRef(null)
+    const closeBtnRef = useRef(null)
+
+    useEffect(() => {
+        if !open || typeof window === "undefined" { return }
+        const prevFocus = typeof document !== "undefined" ? document.activeElement : null
+        const prevOverflow = typeof document !== "undefined" && document.body ? document.body.style.overflow : ""
+        if typeof document !== "undefined" && document.body {
+            document.body.style.overflow = "hidden"
+        }
+        focusFirstElement(panelRef.current, closeBtnRef.current)
+        const onWinKey = (e) => {
+            if e.key === "Escape" && !e.defaultPrevented && onClose {
+                e.preventDefault()
+                onClose()
+            }
+        }
+        window.addEventListener("keydown", onWinKey)
+        return () => {
+            window.removeEventListener("keydown", onWinKey)
+            if typeof document !== "undefined" && document.body {
+                document.body.style.overflow = prevOverflow
+            }
+            if prevFocus && prevFocus.focus { prevFocus.focus() }
+        }
+    }, [open, onClose])
+
+    if !open { return null }
+
+    const allowBackdrop = closeOnBackdrop !== false
+    const sizeMod = size === "sm" || size === "lg" ? (" is-" + size) : ""
+    const panelCls = className ? ("wu-dialog-panel" + sizeMod + " " + className) : ("wu-dialog-panel" + sizeMod)
+
+    const handleKeyDown = (e) => {
+        if e.key === "Escape" && onClose {
+            e.preventDefault()
+            e.stopPropagation()
+            onClose()
+            return
+        }
+        trapFocusKeyDown(e, panelRef.current)
+    }
+
+    return <div
+        className="wu-dialog-backdrop"
+        role="presentation"
+        onClick={(e) => {
+            if allowBackdrop && e.target === e.currentTarget && onClose { onClose() }
+        }}
+    >
+        <div
+            ref={panelRef}
+            className={panelCls}
+            role="dialog"
+            aria-modal="true"
+            aria-label={!title ? (ariaLabel || "Dialog") : undefined}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descId : undefined}
+            tabIndex={-1}
+            data-testid={testId || "wu-dialog"}
+            onKeyDown={handleKeyDown}
+        >
+            {(title || onClose) && <div className="wu-dialog-head">
+                <div className="wu-dialog-heading">
+                    {title && <h2 id={titleId} className="wu-dialog-title">{title}</h2>}
+                    {description && <p id={descId} className="wu-dialog-desc">{description}</p>}
+                </div>
+                {onClose && <button
+                    ref={closeBtnRef}
+                    type="button"
+                    className="wu-icon-btn icon-btn"
+                    aria-label={closeLabel || "Close dialog"}
+                    onClick={onClose}
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+            </div>}
+            <div className="wu-dialog-body">{children}</div>
+            {footer && <div className="wu-dialog-footer">{footer}</div>}
+        </div>
+    </div>
+}

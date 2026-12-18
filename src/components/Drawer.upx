@@ -1,0 +1,104 @@
+// WAI-ARIA APG Drawer (left/right/top/bottom slide-over panel) with focus trap, Escape close, and focus restoration.
+import { useEffect, useId, useRef } from 'react'
+import { focusFirstElement, trapFocusKeyDown } from '../utils/focus.upx'
+
+const VALID_SIDES = { left: true, right: true, top: true, bottom: true }
+
+export func Drawer(props) {
+    const p = props || {}
+    const open = p.open
+    const onClose = p.onClose
+    const rawSide = p["side"] || p.placement
+    const title = p.title
+    const description = p.description
+    const ariaLabel = p.ariaLabel
+    const closeLabel = p.closeLabel
+    const footer = p.footer
+    const className = p.className
+    const testId = p.testId
+    const children = p.children
+    const titleId = useId()
+    const descId = useId()
+    const panelRef = useRef(null)
+    const closeBtnRef = useRef(null)
+
+    useEffect(() => {
+        if !open || typeof window === "undefined" { return }
+        const prevFocus = typeof document !== "undefined" ? document.activeElement : null
+        const prevOverflow = typeof document !== "undefined" && document.body ? document.body.style.overflow : ""
+        if typeof document !== "undefined" && document.body {
+            document.body.style.overflow = "hidden"
+        }
+        focusFirstElement(panelRef.current, closeBtnRef.current)
+        const onWinKey = (e) => {
+            if e.key === "Escape" && !e.defaultPrevented && onClose {
+                e.preventDefault()
+                onClose()
+            }
+        }
+        window.addEventListener("keydown", onWinKey)
+        return () => {
+            window.removeEventListener("keydown", onWinKey)
+            if typeof document !== "undefined" && document.body {
+                document.body.style.overflow = prevOverflow
+            }
+            if prevFocus && prevFocus.focus { prevFocus.focus() }
+        }
+    }, [open, onClose])
+
+    if !open { return null }
+
+    const resolvedSide = VALID_SIDES[rawSide] ? rawSide : "right"
+    const panelCls = className
+        ? ("wu-drawer-panel is-" + resolvedSide + " " + className)
+        : ("wu-drawer-panel is-" + resolvedSide)
+
+    const handleKeyDown = (e) => {
+        if e.key === "Escape" && onClose {
+            e.preventDefault()
+            e.stopPropagation()
+            onClose()
+            return
+        }
+        trapFocusKeyDown(e, panelRef.current)
+    }
+
+    return <div
+        className={"wu-drawer-backdrop is-" + resolvedSide}
+        role="presentation"
+        onClick={(e) => {
+            if e.target === e.currentTarget && onClose { onClose() }
+        }}
+    >
+        <div
+            ref={panelRef}
+            className={panelCls}
+            role="dialog"
+            aria-modal="true"
+            aria-label={!title ? (ariaLabel || "Drawer") : undefined}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descId : undefined}
+            tabIndex={-1}
+            data-testid={testId || "wu-drawer"}
+            onKeyDown={handleKeyDown}
+        >
+            {(title || onClose) && <div className="wu-drawer-head">
+                <div className="wu-drawer-heading">
+                    {title && <h2 id={titleId} className="wu-drawer-title">{title}</h2>}
+                    {description && <p id={descId} className="wu-drawer-desc">{description}</p>}
+                </div>
+                {onClose && <button
+                    ref={closeBtnRef}
+                    type="button"
+                    className="wu-icon-btn icon-btn"
+                    aria-label={closeLabel || "Close drawer"}
+                    onClick={onClose}
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+            </div>}
+            <div className="wu-drawer-body">{children}</div>
+            {footer && <div className="wu-drawer-footer">{footer}</div>}
+        </div>
+    </div>
+}

@@ -13,7 +13,7 @@ import {
 } from 'wrapup'
 import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.14/wrapup-0.2.14.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.15/wrapup-0.2.15.tgz"
 
 const HERO_CODE = "import 'wrapup/styles.css'\nimport { SiteHeader, DocsLayout, SiteFooter } from 'wrapup'\n\nexport func App({ route, navigate, theme, toggleTheme }) {\n    return <>\n        <SiteHeader\n            brand={{ name: \"mysite\", badge: \"v1.0\", href: \"/\" }}\n            navItems={[{ label: \"Docs\", href: \"/docs\", isDocs: true }]}\n            docsChapters={CHAPTERS}\n            route={route}\n            navigate={navigate}\n            theme={theme}\n            toggleTheme={toggleTheme}\n        />\n        <DocsLayout chapters={CHAPTERS} activeSlug=\"intro\" navigate={navigate} theme={theme} />\n        <SiteFooter brandName=\"mysite\" metaText=\"Apache-2.0\" navigate={navigate} />\n    </>\n}"
 
@@ -29,7 +29,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div className="wu-hero-copy">
-                        <p className="section-eyebrow">wrapup v0.2.14</p>
+                        <p className="section-eyebrow">wrapup v0.2.15</p>
                         <h1 className="wu-hero-title">
                             Flat monochrome UI.<br />
                             <span className="wu-hero-role-line">

@@ -1,6 +1,7 @@
 // Instant keyboard-accessible Cmd/Ctrl+K SearchModal for documentation and commands.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { makeSearchSnippet, runSearchQuery } from '../utils/search.upx'
+import { makeSearchSnippet, renderSearchHighlight, runSearchQuery } from '../utils/search.upx'
+import { trapFocusKeyDown } from '../utils/focus.upx'
 
 export func SearchModal({
     open,
@@ -14,6 +15,7 @@ export func SearchModal({
 }) {
     const [query, setQuery] = useState("")
     const [activeIdx, setActiveIdx] = useState(0)
+    const modalRef = useRef(null)
     const inputRef = useRef(null)
     const listRef = useRef(null)
     const idPrefix = useId()
@@ -77,6 +79,10 @@ export func SearchModal({
             if onClose { onClose() }
             return
         }
+        if e.key === "Tab" {
+            trapFocusKeyDown(e, modalRef.current)
+            return
+        }
         if e.key === "ArrowDown" {
             e.preventDefault()
             if results.length > 0 {
@@ -122,7 +128,7 @@ export func SearchModal({
             if e.target === e.currentTarget && onClose { onClose() }
         }}
     >
-        <div className="search-modal" onKeyDown={onKeyDown}>
+        <div ref={modalRef} className="search-modal" onKeyDown={onKeyDown}>
             <div className="search-input-row">
                 <i className="ri-search-line search-lead-icon" aria-hidden="true" />
                 <input
@@ -180,10 +186,14 @@ export func SearchModal({
                             </span>
                             <span className="search-item-body">
                                 <span className="search-item-top">
-                                    <span className="search-item-title">{item.title}</span>
+                                    <span className="search-item-title">
+                                        {qTrim ? renderSearchHighlight(item.title, qTrim) : item.title}
+                                    </span>
                                     {item.crumb && <span className="search-item-crumb">{item.crumb}</span>}
                                 </span>
-                                {preview && <span className="search-item-excerpt">{preview}</span>}
+                                {preview && <span className="search-item-excerpt">
+                                    {qTrim ? renderSearchHighlight(preview, qTrim) : preview}
+                                </span>}
                             </span>
                             <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
                         </button>

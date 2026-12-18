@@ -1,17 +1,12 @@
-// Canonical SiteHeader with Skip-to-Content link, unified up-style full-width DocsMegaPanel expansion, and focus-managed mobile drawer.
+// Canonical SiteHeader orchestrating Skip-to-Content, desktop nav, DocsMegaPanel, actions, and mobile drawer.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DocsMegaPanel, buildDocsMegaColumns } from './DocsMegaPanel.upx'
-import { LanguageSwitcher } from './LanguageSwitcher.upx'
-import { ThemeSwitcher } from './ThemeSwitcher.upx'
-import { isRouteActive } from '../utils/router.upx'
+import { SiteHeaderNav } from './SiteHeaderNav.upx'
+import { SiteHeaderActions } from './SiteHeaderActions.upx'
+import { SiteHeaderMobileDrawer } from './SiteHeaderMobileDrawer.upx'
+import { focusFirstElement } from '../utils/focus.upx'
 
 const RE_APPLE_PLATFORM = new RegExp("Mac|iPhone|iPad|iPod", "i")
-const FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
-
-func getFocusableNodes(container) {
-    if !container || !container.querySelectorAll { return [] }
-    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
-}
 
 export func SiteHeader({
     brand,
@@ -79,9 +74,7 @@ export func SiteHeader({
     const hasDocsMega = resolvedDocsColumns.length > 0
 
     const restoreFocus = (node) => {
-        if node && node.focus {
-            node.focus()
-        }
+        if node && node.focus { node.focus() }
     }
 
     const openMobileDrawer = () => {
@@ -118,9 +111,7 @@ export func SiteHeader({
     useEffect(() => {
         if typeof window === "undefined" { return }
         const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || ""
-        if RE_APPLE_PLATFORM.test(plat) {
-            setIsMac(true)
-        }
+        if RE_APPLE_PLATFORM.test(plat) { setIsMac(true) }
         const onScroll = () => {
             if !shouldAutoHide { return }
             const cur = window.scrollY || 0
@@ -165,21 +156,14 @@ export func SiteHeader({
         if mobileCloseBtnRef.current && mobileCloseBtnRef.current.focus {
             mobileCloseBtnRef.current.focus()
         } else {
-            const nodes = getFocusableNodes(mobileDrawerRef.current)
-            if nodes.length > 0 && nodes[0].focus {
-                nodes[0].focus()
-            }
+            focusFirstElement(mobileDrawerRef.current)
         }
-        return () => {
-            document.body.style.overflow = prevOverflow
-        }
+        return () => { document.body.style.overflow = prevOverflow }
     }, [mobileOpen])
 
     useEffect(() => {
         return () => {
-            if closeTimer.current != null {
-                clearTimeout(closeTimer.current)
-            }
+            if closeTimer.current != null { clearTimeout(closeTimer.current) }
         }
     }, [])
 
@@ -220,32 +204,6 @@ export func SiteHeader({
         scheduleCloseDocsMenu()
     }
 
-    const handleMobileDrawerKeyDown = (e) => {
-        if e.key === "Escape" {
-            e.preventDefault()
-            e.stopPropagation()
-            closeMobileDrawer(true)
-            return
-        }
-        if e.key !== "Tab" { return }
-        const focusables = getFocusableNodes(mobileDrawerRef.current)
-        if focusables.length === 0 { return }
-        const first = focusables[0]
-        const last = focusables[focusables.length - 1]
-        const active = typeof document !== "undefined" ? document.activeElement : null
-        if e.shiftKey {
-            if active === first || !mobileDrawerRef.current["contains"](active) {
-                e.preventDefault()
-                if last.focus { last.focus() }
-            }
-        } else {
-            if active === last || !mobileDrawerRef.current["contains"](active) {
-                e.preventDefault()
-                if first.focus { first.focus() }
-            }
-        }
-    }
-
     const go = (e, path) => {
         clearCloseTimer()
         setDocsOpen(false)
@@ -262,9 +220,7 @@ export func SiteHeader({
         ? (defaultDocSlug || "")
         : (curRoute.startsWith(docsPrefix) ? curRoute.slice(docsPrefix.length) : "")
 
-    const items = navItems || []
-
-    const renderBrandContent = () => <>
+    const brandContent = <>
         {brandInfo.logoNode && <span className="brand-mark" aria-hidden="true">{brandInfo.logoNode}</span>}
         {!brandInfo.logoNode && brandInfo.logoSrc && <img
             src={brandInfo.logoSrc}
@@ -296,113 +252,42 @@ export func SiteHeader({
                     onClick={(e) => go(e, brandInfo.href || "/")}
                     aria-label={brandInfo.ariaLabel || ((brandInfo.name || "Site") + " home")}
                 >
-                    {renderBrandContent()}
+                    {brandContent}
                 </a>
 
-                <nav className="nav-links" aria-label="Primary">
-                    {extraSlot}
-                    {items.map((item) => {
-                        const isDocsTrigger = Boolean(item.isDocs) && hasDocsMega
-                        const active = !item.external && isRouteActive(curRoute, item.href, {
-                            matchPrefix: item.matchPrefix !== false && (item.isDocs || item.matchPrefix),
-                            aliases: item.aliases
-                        })
+                <SiteHeaderNav
+                    items={navItems}
+                    curRoute={curRoute}
+                    baseDocs={baseDocs}
+                    hasDocsMega={hasDocsMega}
+                    docsOpen={docsOpen}
+                    docsPanelId={docsPanelId}
+                    docsTriggerRef={docsTriggerRef}
+                    extraSlot={extraSlot}
+                    onOpenDocsMenu={openDocsMenu}
+                    onScheduleCloseDocsMenu={scheduleCloseDocsMenu}
+                    onDocsFocus={handleDocsFocus}
+                    onDocsBlur={handleDocsBlur}
+                    onCloseDocsImmediate={() => setDocsOpen(false)}
+                    onNavigate={go}
+                />
 
-                        if isDocsTrigger {
-                            const docsLinkClass = active && docsOpen
-                                ? "nav-link is-active is-open"
-                                : (active ? "nav-link is-active" : (docsOpen ? "nav-link is-open" : "nav-link"))
-                            return <div
-                                key={item.href || item.label}
-                                className="nav-docs-trigger"
-                                onMouseEnter={openDocsMenu}
-                                onMouseLeave={scheduleCloseDocsMenu}
-                                onFocus={handleDocsFocus}
-                                onBlur={handleDocsBlur}
-                            >
-                                <a
-                                    ref={docsTriggerRef}
-                                    href={item.href || baseDocs}
-                                    className={docsLinkClass}
-                                    aria-current={active ? "page" : undefined}
-                                    aria-expanded={docsOpen}
-                                    aria-haspopup="true"
-                                    aria-controls={docsPanelId}
-                                    onClick={(e) => go(e, item.href || baseDocs)}
-                                >
-                                    <span>{item.label}</span>
-                                    <i className={docsOpen ? "ri-arrow-up-s-line nav-chevron" : "ri-arrow-down-s-line nav-chevron"} aria-hidden="true" />
-                                </a>
-                            </div>
-                        }
-
-                        if item.external {
-                            return <a
-                                key={item.href || item.label}
-                                href={item.href}
-                                className="nav-link"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onMouseEnter={hasDocsMega ? () => setDocsOpen(false) : undefined}
-                            >
-                                <span>{item.label}</span>
-                                <i className="ri-arrow-right-up-line" aria-hidden="true" />
-                            </a>
-                        }
-
-                        return <a
-                            key={item.href || item.label}
-                            href={item.href}
-                            className={active ? "nav-link is-active" : "nav-link"}
-                            aria-current={active ? "page" : undefined}
-                            onClick={(e) => go(e, item.href)}
-                            onMouseEnter={hasDocsMega ? () => setDocsOpen(false) : undefined}
-                        >
-                            {item.label}
-                        </a>
-                    })}
-                </nav>
-
-                <div className="header-actions">
-                    {onOpenSearch && <button
-                        type="button"
-                        className="search-trigger"
-                        onClick={onOpenSearch}
-                        aria-label={isMac ? "Search documentation (Cmd+K)" : "Search documentation (Ctrl+K)"}
-                        title={isMac ? "Search (Cmd+K)" : "Search (Ctrl+K)"}
-                    >
-                        <i className="ri-search-line" aria-hidden="true" />
-                        <span className="search-trigger-label">{searchLabel || "Search"}</span>
-                        <kbd className="search-trigger-kbd">{isMac ? "Cmd K" : "Ctrl K"}</kbd>
-                    </button>}
-                    {onSwitchLanguage && <LanguageSwitcher
-                        lang={lang}
-                        languages={languages}
-                        onSwitchLanguage={onSwitchLanguage}
-                    />}
-                    {repoUrl && <a
-                        href={repoUrl}
-                        className="icon-btn"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="GitHub repository"
-                        title={repoTitle || "GitHub repository"}
-                    >
-                        <i className="ri-github-line" aria-hidden="true" />
-                    </a>}
-                    {toggleTheme && <ThemeSwitcher theme={theme} toggleTheme={toggleTheme} className="icon-btn" />}
-                    <button
-                        ref={mobileMenuBtnRef}
-                        type="button"
-                        className="icon-btn mobile-menu-btn"
-                        onClick={openMobileDrawer}
-                        aria-label="Open menu"
-                        aria-expanded={mobileOpen}
-                        aria-controls={mobileDrawerId}
-                    >
-                        <i className="ri-menu-line" aria-hidden="true" />
-                    </button>
-                </div>
+                <SiteHeaderActions
+                    isMac={isMac}
+                    onOpenSearch={onOpenSearch}
+                    searchLabel={searchLabel}
+                    lang={lang}
+                    languages={languages}
+                    onSwitchLanguage={onSwitchLanguage}
+                    repoUrl={repoUrl}
+                    repoTitle={repoTitle}
+                    theme={theme}
+                    toggleTheme={toggleTheme}
+                    mobileOpen={mobileOpen}
+                    mobileDrawerId={mobileDrawerId}
+                    mobileMenuBtnRef={mobileMenuBtnRef}
+                    onOpenMobileDrawer={openMobileDrawer}
+                />
             </div>
 
             {hasDocsMega && <DocsMegaPanel
@@ -420,92 +305,22 @@ export func SiteHeader({
             />}
         </header>
 
-        {mobileOpen && <div
-            id={mobileDrawerId}
-            ref={mobileDrawerRef}
-            className="mobile-drawer no-print"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
-            onKeyDown={handleMobileDrawerKeyDown}
-        >
-            <div className="mobile-drawer-head">
-                <span className="brand-link">
-                    {renderBrandContent()}
-                </span>
-                <button
-                    ref={mobileCloseBtnRef}
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => closeMobileDrawer(true)}
-                    aria-label="Close menu"
-                >
-                    <i className="ri-close-line" aria-hidden="true" />
-                </button>
-            </div>
-            <a
-                href={brandInfo.href || "/"}
-                className={curRoute === (brandInfo.href || "/") ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
-                aria-current={curRoute === (brandInfo.href || "/") ? "page" : undefined}
-                onClick={(e) => go(e, brandInfo.href || "/")}
-            >
-                <span>Home</span>
-                <i className="ri-arrow-right-s-line" aria-hidden="true" />
-            </a>
-            {items.map((item) => {
-                if item.external {
-                    return <a
-                        key={item.href || item.label}
-                        href={item.href}
-                        className="mobile-drawer-link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <span>{item.label}</span>
-                        <i className="ri-arrow-right-up-line" aria-hidden="true" />
-                    </a>
-                }
-                const active = isRouteActive(curRoute, item.href, {
-                    matchPrefix: item.matchPrefix !== false && (item.isDocs || item.matchPrefix),
-                    aliases: item.aliases
-                })
-                return <div key={item.href || item.label}>
-                    <a
-                        href={item.href}
-                        className={active ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
-                        aria-current={active ? "page" : undefined}
-                        onClick={(e) => go(e, item.href)}
-                    >
-                        <span>{item.label}</span>
-                        <i className="ri-arrow-right-s-line" aria-hidden="true" />
-                    </a>
-                    {item.isDocs && docsChapters && docsChapters.length > 0 && <div className="mobile-docs-sub">
-                        {docsChapters.map((ch) => <a
-                            key={ch.slug}
-                            href={baseDocs + "/" + ch.slug}
-                            className={activeDocSlug === ch.slug ? "mobile-docs-link is-active" : "mobile-docs-link"}
-                            aria-current={activeDocSlug === ch.slug ? "page" : undefined}
-                            onClick={(e) => go(e, baseDocs + "/" + ch.slug)}
-                        >
-                            {ch.title}
-                        </a>)}
-                    </div>}
-                </div>
-            })}
-            {(mobileExtraLinks || []).map((ex) => <a
-                key={ex.href || ex.label}
-                href={ex.href}
-                className="mobile-drawer-link"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <span>{ex.label}</span>
-                <i className={ex.icon || "ri-arrow-right-up-line"} aria-hidden="true" />
-            </a>)}
-            {repoUrl && <a href={repoUrl} className="mobile-drawer-link" target="_blank" rel="noopener noreferrer">
-                <span>GitHub Repository</span>
-                <i className="ri-github-line" aria-hidden="true" />
-            </a>}
-        </div>}
+        <SiteHeaderMobileDrawer
+            open={mobileOpen}
+            drawerId={mobileDrawerId}
+            drawerRef={mobileDrawerRef}
+            closeBtnRef={mobileCloseBtnRef}
+            brandContent={brandContent}
+            brandHref={brandInfo.href}
+            curRoute={curRoute}
+            items={navItems}
+            docsChapters={docsChapters}
+            baseDocs={baseDocs}
+            activeDocSlug={activeDocSlug}
+            mobileExtraLinks={mobileExtraLinks}
+            repoUrl={repoUrl}
+            onNavigate={go}
+            onClose={closeMobileDrawer}
+        />
     </>
 }

@@ -1,5 +1,7 @@
-// Accessible flat monochrome floating toast notification banner with optional auto-dismiss.
-import { useEffect } from 'react'
+// Accessible flat monochrome Toast notification banner plus queued ToastProvider / ToastStack / useToast.
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+
+const ToastContext = createContext(null)
 
 export func Toast({
     message,
@@ -27,6 +29,7 @@ export func Toast({
 
     let cls = "wu-toast toast-bar"
     if tone === "danger" { cls = cls + " is-danger" }
+    else if tone === "success" { cls = cls + " is-success" }
     if className { cls = cls + " " + className }
 
     return <div
@@ -53,4 +56,76 @@ export func Toast({
             <i className="ri-close-line" aria-hidden="true" />
         </button>}
     </div>
+}
+
+export func ToastStack({ toasts, onDismiss, className }) {
+    const list = toasts || []
+    if list.length === 0 { return null }
+    const stackCls = className ? ("wu-toast-stack " + className) : "wu-toast-stack"
+    return <div className={stackCls} aria-label="Notifications" data-testid="wu-toast-stack">
+        {list.map((t) => <Toast
+            key={t.id}
+            message={t.message}
+            visible={true}
+            tone={t.tone}
+            icon={t.icon}
+            actionLabel={t.actionLabel}
+            onAction={t.onAction}
+            durationMs={t.durationMs}
+            onDismiss={() => { if onDismiss { onDismiss(t.id) } }}
+            className="wu-toast-stacked"
+            testId={"wu-toast-" + t.id}
+        />)}
+    </div>
+}
+
+export func ToastProvider({ maxToasts, defaultDurationMs, children }) {
+    const [toasts, setToasts] = useState([])
+    const seqRef = useRef(0)
+    const maxCount = typeof maxToasts === "number" && maxToasts > 0 ? maxToasts : 4
+    const fallbackDuration = typeof defaultDurationMs === "number" ? defaultDurationMs : 4000
+
+    const dismiss = useCallback((id) => {
+        setToasts((prev) => prev.filter((item) => item.id !== id))
+    }, [])
+
+    const clear = useCallback(() => {
+        setToasts([])
+    }, [])
+
+    const push = useCallback((input) => {
+        const cfg = typeof input === "string" ? { message: input } : (input || {})
+        if !cfg.message { return "" }
+        seqRef.current = seqRef.current + 1
+        const id = cfg.id || ("toast-" + seqRef.current)
+        const nextItem = {
+            id: id,
+            message: cfg.message,
+            tone: cfg.tone || "neutral",
+            icon: cfg.icon,
+            actionLabel: cfg.actionLabel,
+            onAction: cfg.onAction,
+            durationMs: cfg.durationMs !== undefined ? cfg.durationMs : fallbackDuration
+        }
+        setToasts((prev) => prev.filter((x) => x.id !== id).concat([nextItem]).slice(-maxCount))
+        return id
+    }, [fallbackDuration, maxCount])
+
+    const api = { toasts: toasts, push: push, dismiss: dismiss, clear: clear }
+
+    return <ToastContext.Provider value={api}>
+        {children}
+        <ToastStack toasts={toasts} onDismiss={dismiss} />
+    </ToastContext.Provider>
+}
+
+export func useToast() {
+    const ctx = useContext(ToastContext)
+    if ctx { return ctx }
+    return {
+        toasts: [],
+        push: () => "",
+        dismiss: () => {},
+        clear: () => {}
+    }
 }

@@ -103,18 +103,30 @@ export declare function buildDocsMegaColumns(
 
 export declare function DocsMegaPanel(props: Record<string, any>): ReactNode;
 export declare function SiteHeader(props: Record<string, any>): ReactNode;
+export declare function SiteHeaderNav(props: Record<string, any>): ReactNode;
+export declare function SiteHeaderActions(props: Record<string, any>): ReactNode;
+export declare function SiteHeaderMobileDrawer(props: Record<string, any>): ReactNode;
 export declare function SiteFooter(props: Record<string, any>): ReactNode;
 export declare function DocsLayout(props: Record<string, any>): ReactNode;
+export declare function chapterToMarkdown(chapter: Record<string, any> | null | undefined): string;
 export declare function HeadingAnchor(props: Record<string, any>): ReactNode;
 export declare function slugifyHeading(text?: string): string;
 export declare function PoweredByWrapup(props: Record<string, any>): ReactNode;
 export declare function AttributionGallery(props: Record<string, any>): ReactNode;
 export declare function Accordion(props: Record<string, any>): ReactNode;
 export declare function CodeBlock(props: Record<string, any>): ReactNode;
+export declare function parseHighlightLines(spec?: string | number[]): Record<number, boolean>;
+export declare function CodeGroup(props: Record<string, any>): ReactNode;
 export declare function CopyButton(props: Record<string, any>): ReactNode;
 export declare function Callout(props: Record<string, any>): ReactNode;
 export declare function Tabs(props: Record<string, any>): ReactNode;
 export declare function SearchModal(props: Record<string, any>): ReactNode;
+export declare function CommandK(props: Record<string, any>): ReactNode;
+export declare function Dialog(props: Record<string, any>): ReactNode;
+export declare function Drawer(props: Record<string, any>): ReactNode;
+export declare function Popover(props: Record<string, any>): ReactNode;
+export declare function Tooltip(props: Record<string, any>): ReactNode;
+export declare function DropdownMenu(props: Record<string, any>): ReactNode;
 export declare function SearchInput(props: Record<string, any>): ReactNode;
 export declare function HeaderSearch(props: Record<string, any>): ReactNode;
 export declare function ScrollToTop(props: Record<string, any>): ReactNode;
@@ -122,6 +134,11 @@ export declare function ThemeSwitcher(props: Record<string, any>): ReactNode;
 export declare function LanguageSwitcher(props: Record<string, any>): ReactNode;
 export declare function TableOfContents(props: Record<string, any>): ReactNode;
 export declare function Checklist(props: Record<string, any>): ReactNode;
+export declare function Steps(props: Record<string, any>): ReactNode;
+export declare function FileTree(props: Record<string, any>): ReactNode;
+export declare function APIParamTable(props: Record<string, any>): ReactNode;
+export declare function DataTable(props: Record<string, any>): ReactNode;
+export declare function Skeleton(props: Record<string, any>): ReactNode;
 export declare function MarkdownRenderer(props: Record<string, any>): ReactNode;
 export declare function ImageLightbox(props: Record<string, any>): ReactNode;
 export declare function ThemeAsset(props: Record<string, any>): ReactNode;
@@ -156,6 +173,8 @@ export {
 export declare function BottomSheet(props: Record<string, any>): ReactNode;
 export declare function SegmentedControl(props: Record<string, any>): ReactNode;
 export declare function StatusBadge(props: Record<string, any>): ReactNode;
+export declare function Badge(props: Record<string, any>): ReactNode;
+export declare function StatusPill(props: Record<string, any>): ReactNode;
 export declare function StepSlider(props: Record<string, any>): ReactNode;
 export declare function StepLevelBars(props: Record<string, any>): ReactNode;
 export declare function AlertCard(props: Record<string, any>): ReactNode;
@@ -164,8 +183,18 @@ export declare function LiveRunIndicator(props: Record<string, any>): ReactNode;
 export declare function BottomNav(props: Record<string, any>): ReactNode;
 export declare function EmptyState(props: Record<string, any>): ReactNode;
 export declare function Toast(props: Record<string, any>): ReactNode;
+export declare function ToastStack(props: Record<string, any>): ReactNode;
+export declare function ToastProvider(props: Record<string, any>): ReactNode;
+export declare function useToast(): { toasts: any[]; push: (input: string | Record<string, any>) => string; dismiss: (id: string) => void; clear: () => void };
 export declare function ActionButton(props: Record<string, any>): ReactNode;
 export declare function FileChip(props: Record<string, any>): ReactNode;
+
+export declare const FOCUSABLE_SELECTOR: string;
+export declare function getFocusableElements(container: any): any[];
+export declare function focusFirstElement(container: any, fallback?: any): any;
+export declare function trapFocusKeyDown(e: any, container: any): boolean;
+export declare function rovingIndex(currentIdx: number, length: number, key: string, isDisabled?: ((idx: number) => boolean) | null, orientation?: "horizontal" | "vertical"): number;
+export declare function computeCollisionPosition(triggerRect: any, floatingRect: any, options?: Record<string, any>): { placement: string; flipped: boolean; top: number; left: number };
 
 export declare function renderInline(text: string, navigate?: (path: string) => void): ReactNode;
 export declare function generatePattern(theme: string, seed: string): string;
@@ -201,11 +230,18 @@ export declare function resolveInitialTheme(storageKey?: string): "light" | "dar
 export declare function applyTheme(theme: string, storageKey?: string): "light" | "dark";
 export declare function toggleThemeValue(currentTheme: string): "light" | "dark";
 export declare function cleanSearchText(s?: string): string;
+export declare function tokenizeSearchText(text?: string): string[];
+export declare function editDistanceWithin1(a?: string, b?: string): boolean;
 export declare function makeSearchSnippet(text?: string, query?: string): string;
+export declare function highlightSearchSnippet(text?: string, query?: string): Array<{ text: string; match: boolean }>;
+export declare function renderSearchHighlight(text?: string, query?: string): ReactNode;
 export declare function buildDocsSearchIndex(options?: Record<string, any>): any[];
-export declare function scoreSearchEntry(item: any, q: string, tokens: string[]): number;
+export declare function scoreSearchEntry(item: any, q: string, tokens?: string[], stats?: Record<string, any>): number;
 export declare function runSearchQuery(items: any[], rawQuery?: string, limit?: number): any[];
-export declare function highlightLine(line: string, lang?: string, lineIdx?: number): ReactNode;
+export declare const UPLIGHT_SYNTAX_TOKENS: Record<string, { className: string; cssVar: string; tokenVar: string }>;
+export declare function getSyntaxTokenClass(role: string): string;
+export declare function tokenizeLine(line: string, lang?: string, state?: { mode: string }): Array<{ text: string; role: string }>;
+export declare function highlightLine(line: string, lang?: string, lineIdx?: number, state?: { mode: string }): ReactNode;
 export declare function highlightCode(code: string, lang?: string): ReactNode;
 export declare const WRAPUP_ATTRIBUTION_URL: string;
 export declare const WRAPUP_ATTRIBUTION_TEXT: string;
@@ -312,12 +348,35 @@ function main() {
     throw new Error(`Missing @kennethanceyer/uplight CSS at ${uplightCssPath}. Run npm install first.`);
   }
   const uplightCss = fs.readFileSync(uplightCssPath, "utf8");
-  const rawTokensCss = `${uplightCss}\n${fs.readFileSync(path.join(srcDir, "styles", "tokens.css"), "utf8")}`;
-  const rawWrapupCss = fs.readFileSync(path.join(srcDir, "styles", "wrapup.css"), "utf8");
-  const tokensCss = compactCss(rawTokensCss);
-  const stylesCss = compactCss(`${rawTokensCss}\n${rawWrapupCss}`);
+  const stylesSrcDir = path.join(srcDir, "styles");
+  const stylesDistDir = path.join(distDir, "styles");
+  fs.mkdirSync(stylesDistDir, { recursive: true });
 
+  const CSS_LAYERS = [
+    "reset.css",
+    "layout.css",
+    "typography.css",
+    "navigation.css",
+    "docs.css",
+    "overlays.css",
+    "data-display.css",
+    "motion.css",
+  ];
+
+  const rawTokensCss = `${uplightCss}\n${fs.readFileSync(path.join(stylesSrcDir, "tokens.css"), "utf8")}`;
+  const tokensCss = compactCss(rawTokensCss);
   fs.writeFileSync(path.join(distDir, "tokens.css"), tokensCss, "utf8");
+  fs.writeFileSync(path.join(stylesDistDir, "tokens.css"), tokensCss, "utf8");
+
+  const layerChunks = [];
+  for (const layerName of CSS_LAYERS) {
+    const rawLayer = fs.readFileSync(path.join(stylesSrcDir, layerName), "utf8");
+    const compactedLayer = compactCss(rawLayer);
+    fs.writeFileSync(path.join(stylesDistDir, layerName), compactedLayer, "utf8");
+    layerChunks.push(rawLayer);
+  }
+
+  const stylesCss = compactCss(`${rawTokensCss}\n${layerChunks.join("\n")}`);
   fs.writeFileSync(path.join(distDir, "styles.css"), stylesCss, "utf8");
   fs.writeFileSync(path.join(distDir, "index.d.ts"), INDEX_DTS, "utf8");
 
@@ -325,7 +384,7 @@ function main() {
   fs.writeFileSync(path.join(distDir, "verify.d.ts"), VERIFY_DTS, "utf8");
 
   console.log(
-    `[wrapup] built dist/ ESM modules, tokens.css (${tokensCss.length} B), styles.css (${stylesCss.length} B), verify.js, and .d.ts`
+    `[wrapup] built dist/ ESM modules, tokens.css (${tokensCss.length} B), styles.css (${stylesCss.length} B), ${CSS_LAYERS.length + 1} modular dist/styles/*.css layers, verify.js, and .d.ts`
   );
 }
 

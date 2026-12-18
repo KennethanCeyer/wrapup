@@ -1,5 +1,6 @@
-// Accessible flat monochrome slide-up / modal sheet dialog.
-import { useEffect, useId } from 'react'
+// Accessible flat monochrome slide-up / modal sheet dialog with focus trap and focus restoration.
+import { useEffect, useId, useRef } from 'react'
+import { focusFirstElement, trapFocusKeyDown } from '../utils/focus.upx'
 
 export func BottomSheet({
     open,
@@ -16,10 +17,12 @@ export func BottomSheet({
     children
 }) {
     const titleId = useId()
+    const panelRef = useRef(null)
 
     useEffect(() => {
         if !open || typeof window === "undefined" { return }
         const prevFocus = typeof document !== "undefined" ? document.activeElement : null
+        focusFirstElement(panelRef.current)
         const onKey = (e) => {
             if e.key === "Escape" && onClose {
                 e.preventDefault()
@@ -55,10 +58,12 @@ export func BottomSheet({
         onClick={() => { if onClose { onClose() } }}
     >
         <div
+            ref={panelRef}
             className={panelCls}
             style={panelStyle}
             data-testid={testId || "wu-bottom-sheet"}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => trapFocusKeyDown(e, panelRef.current)}
         >
             {(title || onClose || headerActions) && <div className="wu-sheet-header sheet-header">
                 {title ? <h2 className="wu-sheet-title sheet-title" id={titleId}>{title}</h2> : <span />}

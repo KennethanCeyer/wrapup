@@ -1,0 +1,132 @@
+// Shared WAI-ARIA focus management, roving focus index, and viewport collision-flip positioning utilities.
+
+export const FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+
+export func getFocusableElements(container) {
+    if !container || !container.querySelectorAll { return [] }
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+}
+
+export func focusFirstElement(container, fallback) {
+    const nodes = getFocusableElements(container)
+    if nodes.length > 0 && nodes[0].focus {
+        nodes[0].focus()
+        return nodes[0]
+    }
+    if fallback && fallback.focus {
+        fallback.focus()
+        return fallback
+    }
+    return null
+}
+
+export func trapFocusKeyDown(e, container) {
+    if !e || e.key !== "Tab" || !container { return false }
+    const nodes = getFocusableElements(container)
+    if nodes.length === 0 { return false }
+    const first = nodes[0]
+    const last = nodes[nodes.length - 1]
+    const active = typeof document !== "undefined" ? document.activeElement : null
+    const containsActive = container["contains"] ? container["contains"](active) : false
+    if e.shiftKey {
+        if active === first || !containsActive {
+            e.preventDefault()
+            if last.focus { last.focus() }
+            return true
+        }
+    } else {
+        if active === last || !containsActive {
+            e.preventDefault()
+            if first.focus { first.focus() }
+            return true
+        }
+    }
+    return false
+}
+
+export func rovingIndex(currentIdx, length, key, isDisabled, orientation) {
+    if length <= 0 { return -1 }
+    const isHoriz = orientation === "horizontal"
+    const nextKey = isHoriz ? "ArrowRight" : "ArrowDown"
+    const prevKey = isHoriz ? "ArrowLeft" : "ArrowUp"
+
+    const findEnabled = (start, step) => {
+        for (let i = 0; i < length; i = i + 1) {
+            const idx = (start + step * i + length * length) % length
+            if !isDisabled || !isDisabled(idx) { return idx }
+        }
+        return -1
+    }
+
+    if key === nextKey { return findEnabled(currentIdx + 1, 1) }
+    if key === prevKey { return findEnabled(currentIdx - 1, -1) }
+    if key === "Home" { return findEnabled(0, 1) }
+    if key === "End" { return findEnabled(length - 1, -1) }
+    return -1
+}
+
+export func computeCollisionPosition(triggerRect, floatingRect, options) {
+    const opts = options || {}
+    const preferred = opts.placement || "bottom"
+    const align = opts.align || "start"
+    const offset = typeof opts.offset === "number" ? opts.offset : 8
+    const padding = typeof opts.padding === "number" ? opts.padding : 8
+    const vw = typeof opts.viewportWidth === "number"
+        ? opts.viewportWidth
+        : (typeof window !== "undefined" ? (window.innerWidth || 1280) : 1280)
+    const vh = typeof opts.viewportHeight === "number"
+        ? opts.viewportHeight
+        : (typeof window !== "undefined" ? (window.innerHeight || 800) : 800)
+
+    const t = triggerRect || { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }
+    const f = floatingRect || { width: 200, height: 100 }
+    const fw = f.width || 0
+    const fh = f.height || 0
+
+    let resolvedSide = preferred
+    if resolvedSide === "bottom" && (t.bottom + offset + fh > vh - padding) && (t.top - offset - fh >= padding) {
+        resolvedSide = "top"
+    } else if resolvedSide === "top" && (t.top - offset - fh < padding) && (t.bottom + offset + fh <= vh - padding) {
+        resolvedSide = "bottom"
+    } else if resolvedSide === "right" && (t.right + offset + fw > vw - padding) && (t.left - offset - fw >= padding) {
+        resolvedSide = "left"
+    } else if resolvedSide === "left" && (t.left - offset - fw < padding) && (t.right + offset + fw <= vw - padding) {
+        resolvedSide = "right"
+    }
+
+    let top = 0
+    let left = 0
+    if resolvedSide === "bottom" || resolvedSide === "top" {
+        top = resolvedSide === "bottom" ? (t.bottom + offset) : (t.top - offset - fh)
+        if align === "center" {
+            left = t.left + (t.width - fw) / 2
+        } else if align === "end" {
+            left = t.right - fw
+        } else {
+            left = t.left
+        }
+    } else {
+        left = resolvedSide === "right" ? (t.right + offset) : (t.left - offset - fw)
+        if align === "center" {
+            top = t.top + (t.height - fh) / 2
+        } else if align === "end" {
+            top = t.bottom - fh
+        } else {
+            top = t.top
+        }
+    }
+
+    const maxLeft = vw - fw - padding
+    const maxTop = vh - fh - padding
+    if left < padding { left = padding }
+    else if maxLeft >= padding && left > maxLeft { left = maxLeft }
+    if top < padding { top = padding }
+    else if maxTop >= padding && top > maxTop { top = maxTop }
+
+    return {
+        placement: resolvedSide,
+        flipped: resolvedSide !== preferred,
+        top: Math.round(top),
+        left: Math.round(left)
+    }
+}

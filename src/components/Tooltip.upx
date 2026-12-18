@@ -1,0 +1,60 @@
+// WAI-ARIA Tooltip with hover/focus trigger, Escape dismissal, and viewport collision-flip placement.
+import { useEffect, useId, useRef, useState } from 'react'
+import { computeCollisionPosition } from '../utils/focus.upx'
+
+export func Tooltip({
+    content,
+    placement,
+    className,
+    testId,
+    children
+}) {
+    const [open, setOpen] = useState(false)
+    const [resolvedSide, setResolvedSide] = useState(placement || "top")
+    const triggerRef = useRef(null)
+    const tipRef = useRef(null)
+    const tipId = useId()
+
+    useEffect(() => {
+        if !open || typeof window === "undefined" { return }
+        if triggerRef.current && tipRef.current && triggerRef.current.getBoundingClientRect && tipRef.current.getBoundingClientRect {
+            const pos = computeCollisionPosition(
+                triggerRef.current.getBoundingClientRect(),
+                tipRef.current.getBoundingClientRect(),
+                { placement: placement || "top", align: "center", offset: 6 }
+            )
+            setResolvedSide(pos.placement)
+        }
+        const onKeyDown = (e) => {
+            if e.key === "Escape" { setOpen(false) }
+        }
+        window.addEventListener("keydown", onKeyDown)
+        return () => window.removeEventListener("keydown", onKeyDown)
+    }, [open, placement])
+
+    if !content { return children || null }
+
+    const wrapCls = className ? ("wu-tooltip-wrap " + className) : "wu-tooltip-wrap"
+
+    return <span
+        ref={triggerRef}
+        className={wrapCls}
+        data-testid={testId || "wu-tooltip-wrap"}
+        aria-describedby={open ? tipId : undefined}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+    >
+        {children}
+        {open && <span
+            ref={tipRef}
+            id={tipId}
+            role="tooltip"
+            className={"wu-tooltip-bubble is-" + resolvedSide}
+            data-placement={resolvedSide}
+        >
+            {content}
+        </span>}
+    </span>
+}

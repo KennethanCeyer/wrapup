@@ -1,0 +1,202 @@
+// WAI-ARIA APG DropdownMenu with roving keyboard focus, typeahead, collision flip, Escape close, and focus restore.
+import { useEffect, useId, useRef, useState } from 'react'
+import { computeCollisionPosition, rovingIndex } from '../utils/focus.upx'
+
+export func DropdownMenu({
+    label,
+    icon,
+    items,
+    onSelect,
+    placement,
+    align,
+    triggerClassName,
+    className,
+    ariaLabel,
+    testId
+}) {
+    const [open, setOpen] = useState(false)
+    const [activeIdx, setActiveIdx] = useState(0)
+    const [resolvedSide, setResolvedSide] = useState(placement || "bottom")
+
+    const wrapRef = useRef(null)
+    const triggerRef = useRef(null)
+    const menuRef = useRef(null)
+    const itemRefs = useRef({})
+    const menuId = useId()
+
+    const list = items || []
+    const isItemDisabled = (idx) => {
+        const it = list[idx]
+        return !it || Boolean(it.disabled) || it.type === "separator"
+    }
+
+    const firstEnabledIndex = () => {
+        for (let i = 0; i < list.length; i = i + 1) {
+            if !isItemDisabled(i) { return i }
+        }
+        return -1
+    }
+
+    const lastEnabledIndex = () => {
+        for (let i = list.length - 1; i >= 0; i = i - 1) {
+            if !isItemDisabled(i) { return i }
+        }
+        return -1
+    }
+
+    const focusMenuItem = (idx) => {
+        if idx < 0 { return }
+        setActiveIdx(idx)
+        const el = itemRefs.current[idx]
+        if el && el.focus { el.focus() }
+    }
+
+    const closeMenu = (restoreFocus) => {
+        setOpen(false)
+        if restoreFocus && triggerRef.current && triggerRef.current.focus {
+            triggerRef.current.focus()
+        }
+    }
+
+    const selectItem = (item) => {
+        if !item || item.disabled || item.type === "separator" { return }
+        closeMenu(true)
+        if item.onSelect { item.onSelect(item) }
+        if onSelect { onSelect(item) }
+    }
+
+    useEffect(() => {
+        if !open || typeof window === "undefined" { return }
+        if triggerRef.current && menuRef.current && triggerRef.current.getBoundingClientRect && menuRef.current.getBoundingClientRect {
+            const pos = computeCollisionPosition(
+                triggerRef.current.getBoundingClientRect(),
+                menuRef.current.getBoundingClientRect(),
+                { placement: placement || "bottom", align: align || "start", offset: 6 }
+            )
+            setResolvedSide(pos.placement)
+        }
+        const el = itemRefs.current[activeIdx]
+        if el && el.focus { el.focus() }
+
+        const onMouseDown = (e) => {
+            if wrapRef.current && wrapRef.current["contains"] && !wrapRef.current["contains"](e.target) {
+                setOpen(false)
+            }
+        }
+        window.addEventListener("mousedown", onMouseDown)
+        return () => window.removeEventListener("mousedown", onMouseDown)
+    }, [open, placement, align])
+
+    const handleTriggerKeyDown = (e) => {
+        if e.key === "ArrowDown" || e.key === "Enter" || e.key === " " {
+            e.preventDefault()
+            const idx = firstEnabledIndex()
+            if idx >= 0 { setActiveIdx(idx) }
+            setOpen(true)
+        } else if e.key === "ArrowUp" {
+            e.preventDefault()
+            const idx = lastEnabledIndex()
+            if idx >= 0 { setActiveIdx(idx) }
+            setOpen(true)
+        }
+    }
+
+    const handleMenuKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            e.stopPropagation()
+            closeMenu(true)
+            return
+        }
+        if e.key === "Tab" {
+            closeMenu(false)
+            return
+        }
+        const nextIdx = rovingIndex(activeIdx, list.length, e.key, isItemDisabled, "vertical")
+        if nextIdx >= 0 {
+            e.preventDefault()
+            focusMenuItem(nextIdx)
+            return
+        }
+        if e.key === "Enter" || e.key === " " {
+            e.preventDefault()
+            selectItem(list[activeIdx])
+            return
+        }
+        // Single-character typeahead
+        if e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey {
+            const ch = e.key.toLowerCase()
+            for (let step = 1; step <= list.length; step = step + 1) {
+                const idx = (activeIdx + step) % list.length
+                if !isItemDisabled(idx) && String(list[idx].label || "").toLowerCase().startsWith(ch) {
+                    focusMenuItem(idx)
+                    break
+                }
+            }
+        }
+    }
+
+    const wrapCls = className ? ("wu-dropdown " + className) : "wu-dropdown"
+    const btnCls = triggerClassName ? ("wu-dropdown-trigger " + triggerClassName) : "wu-dropdown-trigger wu-action-btn"
+
+    return <div ref={wrapRef} className={wrapCls} data-testid={testId || "wu-dropdown"}>
+        <button
+            ref={triggerRef}
+            type="button"
+            className={btnCls}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => {
+                if open {
+                    closeMenu(false)
+                } else {
+                    const idx = firstEnabledIndex()
+                    if idx >= 0 { setActiveIdx(idx) }
+                    setOpen(true)
+                }
+            }}
+            onKeyDown={handleTriggerKeyDown}
+        >
+            {icon && <i className={icon} aria-hidden="true" />}
+            <span>{label || "Menu"}</span>
+            <i className={open ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+        </button>
+
+        {open && <div
+            ref={menuRef}
+            id={menuId}
+            role="menu"
+            aria-label={ariaLabel || label || "Menu"}
+            className={"wu-dropdown-menu is-" + resolvedSide + (align === "end" ? " is-align-end" : "")}
+            data-placement={resolvedSide}
+            onKeyDown={handleMenuKeyDown}
+        >
+            {list.map((item, idx) => {
+                if item.type === "separator" {
+                    return <div key={item.id || ("sep-" + idx)} role="separator" className="wu-dropdown-sep" />
+                }
+                const isAct = idx === activeIdx
+                const isDis = Boolean(item.disabled)
+                let itemCls = "wu-dropdown-item"
+                if isAct { itemCls = itemCls + " is-active" }
+                if item.tone === "danger" { itemCls = itemCls + " is-danger" }
+                return <button
+                    key={item.id || item.label || idx}
+                    ref={(el) => { itemRefs.current[idx] = el }}
+                    type="button"
+                    role="menuitem"
+                    disabled={isDis}
+                    tabIndex={isAct ? 0 : -1}
+                    className={itemCls}
+                    onMouseEnter={() => { if !isDis { setActiveIdx(idx) } }}
+                    onClick={() => selectItem(item)}
+                >
+                    {item.icon && <i className={item.icon} aria-hidden="true" />}
+                    <span className="wu-dropdown-item-label">{item.label}</span>
+                    {item.shortcut && <kbd className="wu-dropdown-kbd">{item.shortcut}</kbd>}
+                </button>
+            })}
+        </div>}
+    </div>
+}

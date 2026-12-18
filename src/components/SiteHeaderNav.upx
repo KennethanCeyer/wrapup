@@ -1,0 +1,85 @@
+// Desktop primary navigation slot for SiteHeader (including Docs mega-panel trigger).
+import { isRouteActive } from '../utils/router.upx'
+
+export func SiteHeaderNav({
+    items,
+    curRoute,
+    baseDocs,
+    hasDocsMega,
+    docsOpen,
+    docsPanelId,
+    docsTriggerRef,
+    extraSlot,
+    onOpenDocsMenu,
+    onScheduleCloseDocsMenu,
+    onDocsFocus,
+    onDocsBlur,
+    onCloseDocsImmediate,
+    onNavigate
+}) {
+    const navList = items || []
+
+    return <nav className="nav-links" aria-label="Primary">
+        {extraSlot}
+        {navList.map((item) => {
+            const isDocsTrigger = Boolean(item.isDocs) && hasDocsMega
+            const active = !item.external && isRouteActive(curRoute, item.href, {
+                matchPrefix: item.matchPrefix !== false && (item.isDocs || item.matchPrefix),
+                aliases: item.aliases
+            })
+
+            if isDocsTrigger {
+                const docsLinkClass = active && docsOpen
+                    ? "nav-link is-active is-open"
+                    : (active ? "nav-link is-active" : (docsOpen ? "nav-link is-open" : "nav-link"))
+                return <div
+                    key={item.href || item.label}
+                    className="nav-docs-trigger"
+                    onMouseEnter={onOpenDocsMenu}
+                    onMouseLeave={onScheduleCloseDocsMenu}
+                    onFocus={onDocsFocus}
+                    onBlur={onDocsBlur}
+                >
+                    <a
+                        ref={docsTriggerRef}
+                        href={item.href || baseDocs}
+                        className={docsLinkClass}
+                        aria-current={active ? "page" : undefined}
+                        aria-expanded={docsOpen}
+                        aria-haspopup="true"
+                        aria-controls={docsPanelId}
+                        onClick={(e) => onNavigate(e, item.href || baseDocs)}
+                    >
+                        <span>{item.label}</span>
+                        <i className={docsOpen ? "ri-arrow-up-s-line nav-chevron" : "ri-arrow-down-s-line nav-chevron"} aria-hidden="true" />
+                    </a>
+                </div>
+            }
+
+            if item.external {
+                return <a
+                    key={item.href || item.label}
+                    href={item.href}
+                    className="nav-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={hasDocsMega ? onCloseDocsImmediate : undefined}
+                >
+                    <span>{item.label}</span>
+                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                </a>
+            }
+
+            return <a
+                key={item.href || item.label}
+                href={item.href}
+                className={active ? "nav-link is-active" : "nav-link"}
+                aria-current={active ? "page" : undefined}
+                onClick={(e) => onNavigate(e, item.href)}
+                onMouseEnter={hasDocsMega ? onCloseDocsImmediate : undefined}
+            >
+                {item.label}
+            </a>
+        })}
+    </nav>
+}

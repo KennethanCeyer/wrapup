@@ -1,0 +1,380 @@
+// WAI-ARIA Command Palette (CommandK) with global Cmd/Ctrl+K shortcut, recent history, grouped results, fuzzy BM25 highlights, and executable actions.
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { makeSearchSnippet, renderSearchHighlight, runSearchQuery } from '../utils/search.upx'
+import { trapFocusKeyDown } from '../utils/focus.upx'
+
+const DEFAULT_RECENT_KEY = "wrapup-commandk-recent"
+
+func readRecentIds(storageKey) {
+    if typeof window === "undefined" || !window.localStorage { return [] }
+    try {
+        const raw = window.localStorage.getItem(storageKey)
+        const parsed = raw ? JSON.parse(raw) : []
+        return Array.isArray(parsed) ? parsed : []
+    } catch {
+        return []
+    }
+}
+
+func saveRecentId(storageKey, id, maxRecent) {
+    if !id || typeof window === "undefined" || !window.localStorage { return [] }
+    const limit = typeof maxRecent === "number" && maxRecent > 0 ? maxRecent : 5
+    const prev = readRecentIds(storageKey).filter((x) => x !== id)
+    const next = [id].concat(prev).slice(0, limit)
+    try {
+        window.localStorage.setItem(storageKey, JSON.stringify(next))
+    } catch {}
+    return next
+}
+
+func resolveGroupLabel(item) {
+    if item.group { return item.group }
+    if item.kind === "action" { return "Actions" }
+    if item.kind === "chapter" || item.kind === "section" { return "Documentation" }
+    if item.kind === "preset" { return "Presets" }
+    return "Pages"
+}
+
+export func CommandK({
+    open,
+    onOpenChange,
+    onClose,
+    items,
+    actions,
+    navigate,
+    onSelectItem,
+    enableShortcut,
+    storageKey,
+    maxRecent,
+    placeholder,
+    emptyHint,
+    ariaLabel,
+    testId
+}) {
+    const isControlled = open !== undefined
+    const [internalOpen, setInternalOpen] = useState(false)
+    const isOpen = isControlled ? Boolean(open) : internalOpen
+    const [query, setQuery] = useState("")
+    const [activeIdx, setActiveIdx] = useState(0)
+    const [recentIds, setRecentIds] = useState([])
+
+    const modalRef = useRef(null)
+    const inputRef = useRef(null)
+    const listRef = useRef(null)
+    const idPrefix = useId()
+    const recentKey = storageKey || DEFAULT_RECENT_KEY
+
+    const setOpenState = (next) => {
+        if !isControlled { setInternalOpen(next) }
+        if onOpenChange { onOpenChange(next) }
+        if !next && onClose { onClose() }
+    }
+
+    // Global Cmd/Ctrl+K shortcut
+    useEffect(() => {
+        if enableShortcut === false || typeof window === "undefined" { return }
+        const onGlobalKey = (e) => {
+            if (e.metaKey || e.ctrlKey) && String(e.key || "").toLowerCase() === "k" {
+                e.preventDefault()
+                setOpenState(!isOpen)
+            }
+        }
+        window.addEventListener("keydown", onGlobalKey)
+        return () => window.removeEventListener("keydown", onGlobalKey)
+    }, [enableShortcut, isOpen])
+
+    useEffect(() => {
+        if !isOpen || typeof window === "undefined" { return }
+        const prevFocus = typeof document !== "undefined" ? document.activeElement : null
+        const prevOverflow = typeof document !== "undefined" && document.body ? document.body.style.overflow : ""
+        if typeof document !== "undefined" && document.body {
+            document.body.style.overflow = "hidden"
+        }
+        setQuery("")
+        setActiveIdx(0)
+        setRecentIds(readRecentIds(recentKey))
+        if inputRef.current && inputRef.current.focus {
+            inputRef.current.focus()
+        }
+        const onWinKey = (e) => {
+            if e.key === "Escape" && !e.defaultPrevented {
+                e.preventDefault()
+                setOpenState(false)
+            }
+        }
+        window.addEventListener("keydown", onWinKey)
+        return () => {
+            window.removeEventListener("keydown", onWinKey)
+            if typeof document !== "undefined" && document.body {
+                document.body.style.overflow = prevOverflow
+            }
+            if prevFocus && prevFocus.focus { prevFocus.focus() }
+        }
+    }, [isOpen, recentKey])
+
+    const combinedPool = useMemo(() => {
+        const base = (items || []).slice()
+        const actList = actions || []
+        for (let i = 0; i < actList.length; i = i + 1) {
+            const act = actList[i]
+            base.push({
+                id: act.id || ("action-" + i),
+                kind: "action",
+                group: act.group || "Actions",
+                icon: act.icon || "ri-flashlight-line",
+                title: act.title || act.label || "",
+                crumb: act.crumb || "Command",
+                excerpt: act.description || act.excerpt || "",
+                shortcut: act.shortcut || "",
+                searchText: ((act.title || act.label || "") + " " + (act.description || "") + " " + (act.keywords || "")).toLowerCase(),
+                onSelect: act.onSelect || act.run,
+                path: act.path || "",
+                hash: act.hash || ""
+            })
+        }
+        return base
+    }, [items, actions])
+
+    const groupedView = useMemo(() => {
+        if !isOpen { return { groups: [], flat: [] } }
+        const qTrim = query.trim()
+        const groups = []
+        const flat = []
+        const seenIds = {}
+
+        if qTrim === "" {
+            // 1. Recent visits
+            const recentItems = []
+            for (let i = 0; i < recentIds.length; i = i + 1) {
+                const rid = recentIds[i]
+                for (let j = 0; j < combinedPool.length; j = j + 1) {
+                    if combinedPool[j].id === rid && !seenIds[rid] {
+                        seenIds[rid] = true
+                        recentItems.push(combinedPool[j])
+                        break
+                    }
+                }
+            }
+            if recentItems.length > 0 {
+                groups.push({ label: "Recent", items: recentItems })
+                for (let i = 0; i < recentItems.length; i = i + 1) { flat.push(recentItems[i]) }
+            }
+
+            // 2. Actions & featured pages grouped
+            const buckets = {}
+            const bucketOrder = []
+            for (let i = 0; i < combinedPool.length; i = i + 1) {
+                const it = combinedPool[i]
+                if seenIds[it.id] { continue }
+                if it.kind !== "action" && it.kind !== "chapter" && it.kind !== "page" { continue }
+                const grp = resolveGroupLabel(it)
+                if !buckets[grp] {
+                    buckets[grp] = []
+                    bucketOrder.push(grp)
+                }
+                if buckets[grp].length < 6 {
+                    buckets[grp].push(it)
+                    seenIds[it.id] = true
+                }
+            }
+            for (let i = 0; i < bucketOrder.length; i = i + 1) {
+                const lbl = bucketOrder[i]
+                groups.push({ label: lbl, items: buckets[lbl] })
+                for (let j = 0; j < buckets[lbl].length; j = j + 1) { flat.push(buckets[lbl][j]) }
+            }
+            return { groups: groups, flat: flat }
+        }
+
+        const matched = runSearchQuery(combinedPool, qTrim, 16)
+        const buckets = {}
+        const bucketOrder = []
+        for (let i = 0; i < matched.length; i = i + 1) {
+            const it = matched[i]
+            const grp = resolveGroupLabel(it)
+            if !buckets[grp] {
+                buckets[grp] = []
+                bucketOrder.push(grp)
+            }
+            buckets[grp].push(it)
+        }
+        for (let i = 0; i < bucketOrder.length; i = i + 1) {
+            const lbl = bucketOrder[i]
+            groups.push({ label: lbl, items: buckets[lbl] })
+            for (let j = 0; j < buckets[lbl].length; j = j + 1) { flat.push(buckets[lbl][j]) }
+        }
+        return { groups: groups, flat: flat }
+    }, [isOpen, query, combinedPool, recentIds])
+
+    useEffect(() => {
+        setActiveIdx(0)
+    }, [query, isOpen])
+
+    if !isOpen { return null }
+
+    const flatResults = groupedView.flat
+
+    const activate = (item) => {
+        if !item { return }
+        if item.id {
+            const nextRecent = saveRecentId(recentKey, item.id, maxRecent)
+            setRecentIds(nextRecent)
+        }
+        setOpenState(false)
+        if typeof item.onSelect === "function" {
+            item.onSelect(item)
+            return
+        }
+        if onSelectItem {
+            const handled = onSelectItem(item)
+            if handled === true { return }
+        }
+        if navigate && item.path {
+            navigate(item.path, item.hash || "")
+        }
+    }
+
+    const handleKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            e.stopPropagation()
+            setOpenState(false)
+            return
+        }
+        if e.key === "Tab" {
+            trapFocusKeyDown(e, modalRef.current)
+            return
+        }
+        if e.key === "ArrowDown" {
+            e.preventDefault()
+            if flatResults.length > 0 { setActiveIdx((activeIdx + 1) % flatResults.length) }
+            return
+        }
+        if e.key === "ArrowUp" {
+            e.preventDefault()
+            if flatResults.length > 0 { setActiveIdx((activeIdx - 1 + flatResults.length) % flatResults.length) }
+            return
+        }
+        if e.key === "Home" {
+            e.preventDefault()
+            if flatResults.length > 0 { setActiveIdx(0) }
+            return
+        }
+        if e.key === "End" {
+            e.preventDefault()
+            if flatResults.length > 0 { setActiveIdx(flatResults.length - 1) }
+            return
+        }
+        if e.key === "Enter" {
+            e.preventDefault()
+            if flatResults[activeIdx] { activate(flatResults[activeIdx]) }
+        }
+    }
+
+    const listboxId = idPrefix + "-cmd-list"
+    const activeOptId = flatResults[activeIdx] ? (idPrefix + "-cmd-opt-" + activeIdx) : undefined
+    const qTrim = query.trim()
+
+    let runningIndex = 0
+
+    return <div
+        className="search-backdrop wu-cmdk-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel || "Command palette"}
+        data-testid={testId || "wu-commandk"}
+        onClick={(e) => {
+            if e.target === e.currentTarget { setOpenState(false) }
+        }}
+    >
+        <div ref={modalRef} className="search-modal wu-cmdk-modal" onKeyDown={handleKeyDown}>
+            <div className="search-input-row">
+                <i className="ri-terminal-box-line search-lead-icon" aria-hidden="true" />
+                <input
+                    ref={inputRef}
+                    type="search"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-autocomplete="list"
+                    aria-controls={listboxId}
+                    aria-activedescendant={activeOptId}
+                    className="search-input"
+                    placeholder={placeholder || "Type a command or search docs..."}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label={placeholder || "Command palette search"}
+                />
+                {query !== "" && <button
+                    type="button"
+                    className="search-clear-btn"
+                    aria-label="Clear command search"
+                    onClick={() => {
+                        setQuery("")
+                        if inputRef.current && inputRef.current.focus { inputRef.current.focus() }
+                    }}
+                >
+                    <i className="ri-close-line" aria-hidden="true" />
+                </button>}
+                <button
+                    type="button"
+                    className="search-esc-btn"
+                    onClick={() => setOpenState(false)}
+                    aria-label="Close command palette"
+                >
+                    ESC
+                </button>
+            </div>
+
+            <div className="search-results" id={listboxId} ref={listRef} role="listbox" aria-label="Command palette results">
+                {flatResults.length === 0 ? <div className="search-empty">
+                    <i className="ri-file-search-line" aria-hidden="true" />
+                    <p>No matches for <code>{query}</code>.{emptyHint ? (" " + emptyHint) : ""}</p>
+                </div> : groupedView.groups.map((grp) => <div key={grp.label} role="group" aria-label={grp.label} className="wu-cmdk-group">
+                    <p className="search-section-label">{grp.label}</p>
+                    {grp.items.map((item) => {
+                        const myIdx = runningIndex
+                        runningIndex = runningIndex + 1
+                        const isAct = myIdx === activeIdx
+                        const preview = qTrim !== "" && item.fullText
+                            ? makeSearchSnippet(item.fullText, qTrim)
+                            : makeSearchSnippet(item.excerpt, qTrim)
+                        return <button
+                            key={(item.id || "item") + "-" + myIdx}
+                            id={idPrefix + "-cmd-opt-" + myIdx}
+                            type="button"
+                            role="option"
+                            aria-selected={isAct}
+                            className={isAct ? "search-item is-active" : "search-item"}
+                            onMouseEnter={() => setActiveIdx(myIdx)}
+                            onClick={() => activate(item)}
+                        >
+                            <span className="search-item-icon">
+                                <i className={item.icon || "ri-file-text-line"} aria-hidden="true" />
+                            </span>
+                            <span className="search-item-body">
+                                <span className="search-item-top">
+                                    <span className="search-item-title">
+                                        {qTrim ? renderSearchHighlight(item.title, qTrim) : item.title}
+                                    </span>
+                                    {item.shortcut
+                                        ? <kbd className="wu-dropdown-kbd">{item.shortcut}</kbd>
+                                        : (item.crumb && <span className="search-item-crumb">{item.crumb}</span>)
+                                    }
+                                </span>
+                                {preview && <span className="search-item-excerpt">
+                                    {qTrim ? renderSearchHighlight(preview, qTrim) : preview}
+                                </span>}
+                            </span>
+                            <i className="ri-corner-down-left-line search-item-enter" aria-hidden="true" />
+                        </button>
+                    })}
+                </div>)}
+            </div>
+
+            <div className="search-footer">
+                <span className="search-hint"><kbd>Up</kbd><kbd>Down</kbd> Navigate</span>
+                <span className="search-hint"><kbd>Enter</kbd> Run / Open</span>
+                <span className="search-hint"><kbd>Esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+}

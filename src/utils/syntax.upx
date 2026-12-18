@@ -1,4 +1,23 @@
-// Zero-dependency semantic syntax highlighter for up, upx, bash/shell, JSON, TOML/YAML, JS/TS, Rust, Go, Java, Swift, Python, and C/C++.
+// Zero-dependency semantic syntax highlighter aligned 100% with the @kennethanceyer/uplight token schema.
+
+export const UPLIGHT_SYNTAX_TOKENS = {
+    comment: { className: "tok-cmt", cssVar: "--ul-syn-comment", tokenVar: "--tok-cmt" },
+    keyword: { className: "tok-kw", cssVar: "--ul-syn-keyword", tokenVar: "--tok-kw" },
+    type: { className: "tok-type", cssVar: "--ul-syn-type", tokenVar: "--tok-type" },
+    string: { className: "tok-str", cssVar: "--ul-syn-string", tokenVar: "--tok-str" },
+    number: { className: "tok-num", cssVar: "--ul-syn-number", tokenVar: "--tok-num" },
+    func: { className: "tok-fn", cssVar: "--ul-syn-func", tokenVar: "--tok-fn" },
+    decorator: { className: "tok-ann", cssVar: "--ul-syn-decorator", tokenVar: "--tok-ann" },
+    property: { className: "tok-prop", cssVar: "--ul-syn-property", tokenVar: "--tok-prop" },
+    tag: { className: "tok-tag", cssVar: "--ul-syn-tag", tokenVar: "--tok-tag" },
+    operator: { className: "tok-op", cssVar: "--ul-syn-operator", tokenVar: "--tok-op" },
+    variable: { className: "tok-var", cssVar: "--ul-syn-variable", tokenVar: "--tok-var" }
+}
+
+export func getSyntaxTokenClass(role) {
+    const entry = UPLIGHT_SYNTAX_TOKENS[role]
+    return entry ? entry.className : ""
+}
 
 const KEYWORDS = new Set([
     "func", "fn", "function", "class", "struct", "interface", "trait", "impl", "enum", "type",
@@ -51,11 +70,10 @@ const RE_NUM_CONT = new RegExp("[0-9._xXa-fA-FeE]")
 const RE_FLAG_CONT = new RegExp("[A-Za-z0-9_.-]")
 const RE_OP_CHAR = new RegExp("[=+\\-*/%!&|^~<>?:]")
 
-func highlightShellLine(s, lineIdx) {
-    const tokens = []
+func tokenizeShellLine(s) {
+    const out = []
     const n = s.length
     let i = 0
-    let tokId = 0
     let expectCmd = true
 
     while i < n {
@@ -63,13 +81,12 @@ func highlightShellLine(s, lineIdx) {
         if ch === " " || ch === "\t" {
             let j = i + 1
             while j < n && (s[j] === " " || s[j] === "\t") { j = j + 1 }
-            tokens.push(<span key={tokId}>{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "" })
             i = j
             continue
         }
         if ch === "#" {
-            tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i)}</span>)
+            out.push({ text: s.slice(i), role: "comment" })
             break
         }
         if ch === "\"" || ch === "'" {
@@ -79,16 +96,14 @@ func highlightShellLine(s, lineIdx) {
                 if s[j] === ch { j = j + 1; break }
                 j = j + 1
             }
-            tokens.push(<span key={tokId} className="tok-str">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "string" })
             expectCmd = false
             i = j
             continue
         }
         if ch === "$" {
             if i + 1 < n && (s[i + 1] === " " || s[i + 1] === "\t") {
-                tokens.push(<span key={tokId} className="tok-op">{"$"}</span>)
-                tokId = tokId + 1
+                out.push({ text: "$", role: "operator" })
                 expectCmd = true
                 i = i + 1
                 continue
@@ -100,8 +115,7 @@ func highlightShellLine(s, lineIdx) {
             } else {
                 while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
             }
-            tokens.push(<span key={tokId} className="tok-prop">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "property" })
             expectCmd = false
             i = j
             continue
@@ -109,8 +123,7 @@ func highlightShellLine(s, lineIdx) {
         if ch === "|" || ch === ";" || ch === "&" || ch === ">" {
             let j = i + 1
             if j < n && s[j] === ch { j = j + 1 }
-            tokens.push(<span key={tokId} className="tok-op">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "operator" })
             expectCmd = ch !== ">"
             i = j
             continue
@@ -118,8 +131,7 @@ func highlightShellLine(s, lineIdx) {
         if ch === "-" && i + 1 < n && RE_FLAG_CONT.test(s[i + 1]) {
             let j = i + 1
             while j < n && RE_FLAG_CONT.test(s[j]) { j = j + 1 }
-            tokens.push(<span key={tokId} className="tok-ann">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "decorator" })
             expectCmd = false
             i = j
             continue
@@ -131,46 +143,40 @@ func highlightShellLine(s, lineIdx) {
         const word = s.slice(i, j)
         const eqIdx = word.indexOf("=")
         if eqIdx > 0 && RE_IDENT_START.test(word[0]) {
-            tokens.push(<span key={tokId} className="tok-prop">{word.slice(0, eqIdx)}</span>)
-            tokId = tokId + 1
-            tokens.push(<span key={tokId} className="tok-op">{"="}</span>)
-            tokId = tokId + 1
+            out.push({ text: word.slice(0, eqIdx), role: "property" })
+            out.push({ text: "=", role: "operator" })
             if eqIdx + 1 < word.length {
-                tokens.push(<span key={tokId} className="tok-str">{word.slice(eqIdx + 1)}</span>)
-                tokId = tokId + 1
+                out.push({ text: word.slice(eqIdx + 1), role: "string" })
             }
         } else if expectCmd && (SHELL_CMDS.has(word) || word.startsWith("./")) {
-            tokens.push(<span key={tokId} className="tok-fn">{word}</span>)
-            tokId = tokId + 1
+            out.push({ text: word, role: "func" })
             expectCmd = word === "sudo" || word === "env"
         } else {
-            tokens.push(<span key={tokId}>{word}</span>)
-            tokId = tokId + 1
+            out.push({ text: word, role: "" })
             expectCmd = false
         }
         i = j
     }
-    return <span key={lineIdx}>{tokens}</span>
+    return out
 }
 
-func highlightConfigLine(s, lineIdx) {
+func tokenizeConfigLine(s) {
     const trimmed = s.trim()
     if trimmed.startsWith("#") {
-        return <span key={lineIdx} className="tok-cmt">{s}</span>
+        return [{ text: s, role: "comment" }]
     }
     if trimmed.startsWith("[") && trimmed.endsWith("]") {
-        return <span key={lineIdx} className="tok-type">{s}</span>
+        return [{ text: s, role: "type" }]
     }
-    const tokens = []
+    const out = []
     const n = s.length
     let i = 0
-    let tokId = 0
     let seenSep = false
 
     while i < n {
         const ch = s[i]
         if ch === "#" {
-            tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i)}</span>)
+            out.push({ text: s.slice(i), role: "comment" })
             break
         }
         if !seenSep && RE_IDENT_START.test(ch) {
@@ -179,16 +185,14 @@ func highlightConfigLine(s, lineIdx) {
             let k = j
             while k < n && s[k] === " " { k = k + 1 }
             if k < n && (s[k] === "=" || s[k] === ":") {
-                tokens.push(<span key={tokId} className="tok-prop">{s.slice(i, j)}</span>)
-                tokId = tokId + 1
+                out.push({ text: s.slice(i, j), role: "property" })
                 i = j
                 continue
             }
         }
         if ch === "=" || ch === ":" {
             seenSep = true
-            tokens.push(<span key={tokId} className="tok-op">{ch}</span>)
-            tokId = tokId + 1
+            out.push({ text: ch, role: "operator" })
             i = i + 1
             continue
         }
@@ -199,16 +203,14 @@ func highlightConfigLine(s, lineIdx) {
                 if s[j] === ch { j = j + 1; break }
                 j = j + 1
             }
-            tokens.push(<span key={tokId} className="tok-str">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "string" })
             i = j
             continue
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
             while j < n && RE_NUM_CONT.test(s[j]) { j = j + 1 }
-            tokens.push(<span key={tokId} className="tok-num">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "number" })
             i = j
             continue
         }
@@ -216,58 +218,48 @@ func highlightConfigLine(s, lineIdx) {
             let j = i + 1
             while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
             const word = s.slice(i, j)
-            if LITERALS.has(word) {
-                tokens.push(<span key={tokId} className="tok-num">{word}</span>)
-            } else {
-                tokens.push(<span key={tokId}>{word}</span>)
-            }
-            tokId = tokId + 1
+            out.push({ text: word, role: LITERALS.has(word) ? "number" : "variable" })
             i = j
             continue
         }
-        tokens.push(<span key={tokId}>{ch}</span>)
-        tokId = tokId + 1
+        out.push({ text: ch, role: "" })
         i = i + 1
     }
-    return <span key={lineIdx}>{tokens}</span>
+    return out
 }
 
-export func highlightLine(line, lang, lineIdx, state) {
+export func tokenizeLine(line, lang, state) {
     const s = String(line == null ? "" : line)
     const l = String(lang || "up").toLowerCase()
 
     if l === "text" || l === "plain" {
-        return <span key={lineIdx}>{s}</span>
+        return [{ text: s, role: "" }]
     }
-
     if l === "bash" || l === "sh" || l === "shell" || l === "powershell" || l === "ps1" {
-        return highlightShellLine(s, lineIdx)
+        return tokenizeShellLine(s)
     }
-
     if l === "toml" || l === "yaml" || l === "yml" {
-        return highlightConfigLine(s, lineIdx)
+        return tokenizeConfigLine(s)
     }
 
-    const tokens = []
+    const out = []
     let i = 0
     const n = s.length
-    let tokId = 0
     const allowHashCmt = HASH_COMMENT_LANGS.has(l)
     const allowSlashCmt = SLASH_COMMENT_LANGS.has(l)
     const allowBlockCmt = allowSlashCmt || l === "up"
     const allowTags = TAG_LANGS.has(l)
     const isJson = l === "json"
 
-    if (state && state.mode) {
+    if state && state.mode {
         const endDelim = state.mode === "/*" ? "*/" : state.mode
-        const cls = state.mode === "/*" ? "tok-cmt" : "tok-str"
+        const role = state.mode === "/*" ? "comment" : "string"
         const endIdx = s.indexOf(endDelim)
         if endIdx === -1 {
-            return <span key={lineIdx}><span className={cls}>{s}</span></span>
+            return [{ text: s, role: role }]
         }
         const closePos = endIdx + endDelim.length
-        tokens.push(<span key={tokId} className={cls}>{s.slice(0, closePos)}</span>)
-        tokId = tokId + 1
+        out.push({ text: s.slice(0, closePos), role: role })
         state.mode = ""
         i = closePos
     }
@@ -275,19 +267,18 @@ export func highlightLine(line, lang, lineIdx, state) {
     while i < n {
         const ch = s[i]
         if (allowHashCmt && ch === "#") || (allowSlashCmt && ch === "/" && i + 1 < n && s[i + 1] === "/") {
-            tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i)}</span>)
+            out.push({ text: s.slice(i), role: "comment" })
             break
         }
         if allowBlockCmt && ch === "/" && i + 1 < n && s[i + 1] === "*" {
             const closeIdx = s.indexOf("*/", i + 2)
             if closeIdx === -1 {
-                tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i)}</span>)
+                out.push({ text: s.slice(i), role: "comment" })
                 if state { state.mode = "/*" }
                 break
             }
             const endPos = closeIdx + 2
-            tokens.push(<span key={tokId} className="tok-cmt">{s.slice(i, endPos)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, endPos), role: "comment" })
             i = endPos
             continue
         }
@@ -295,13 +286,12 @@ export func highlightLine(line, lang, lineIdx, state) {
             const delim = ch + ch + ch
             const closeIdx = s.indexOf(delim, i + 3)
             if closeIdx === -1 {
-                tokens.push(<span key={tokId} className="tok-str">{s.slice(i)}</span>)
+                out.push({ text: s.slice(i), role: "string" })
                 if state { state.mode = delim }
                 break
             }
             const endPos = closeIdx + 3
-            tokens.push(<span key={tokId} className="tok-str">{s.slice(i, endPos)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, endPos), role: "string" })
             i = endPos
             continue
         }
@@ -312,14 +302,13 @@ export func highlightLine(line, lang, lineIdx, state) {
                 if s[j] === ch { j = j + 1; break }
                 j = j + 1
             }
-            let cls = "tok-str"
+            let role = "string"
             if isJson && ch === "\"" {
                 let k = j
                 while k < n && s[k] === " " { k = k + 1 }
-                if k < n && s[k] === ":" { cls = "tok-prop" }
+                if k < n && s[k] === ":" { role = "property" }
             }
-            tokens.push(<span key={tokId} className={cls}>{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: role })
             i = j
             continue
         }
@@ -329,10 +318,8 @@ export func highlightLine(line, lang, lineIdx, state) {
             if j < n && RE_IDENT_START.test(s[j]) {
                 const startTag = j
                 while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
-                tokens.push(<span key={tokId} className="tok-op">{s.slice(i, startTag)}</span>)
-                tokId = tokId + 1
-                tokens.push(<span key={tokId} className="tok-tag">{s.slice(startTag, j)}</span>)
-                tokId = tokId + 1
+                out.push({ text: s.slice(i, startTag), role: "operator" })
+                out.push({ text: s.slice(startTag, j), role: "tag" })
                 i = j
                 continue
             }
@@ -340,16 +327,14 @@ export func highlightLine(line, lang, lineIdx, state) {
         if ch === "@" {
             let j = i + 1
             while j < n && RE_ANN_CONT.test(s[j]) { j = j + 1 }
-            tokens.push(<span key={tokId} className="tok-ann">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "decorator" })
             i = j
             continue
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
             while j < n && RE_NUM_CONT.test(s[j]) { j = j + 1 }
-            tokens.push(<span key={tokId} className="tok-num">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "number" })
             i = j
             continue
         }
@@ -359,20 +344,19 @@ export func highlightLine(line, lang, lineIdx, state) {
             const word = s.slice(i, j)
             const prevCh = i > 0 ? s[i - 1] : ""
             const nextCh = j < n ? s[j] : ""
+            let role = "variable"
             if prevCh === "." {
-                tokens.push(<span key={tokId} className={nextCh === "(" ? "tok-fn" : "tok-prop"}>{word}</span>)
+                role = nextCh === "(" ? "func" : "property"
             } else if KEYWORDS.has(word) {
-                tokens.push(<span key={tokId} className="tok-kw">{word}</span>)
+                role = "keyword"
             } else if LITERALS.has(word) {
-                tokens.push(<span key={tokId} className="tok-num">{word}</span>)
+                role = "number"
             } else if TYPES.has(word) || (word[0] >= "A" && word[0] <= "Z") {
-                tokens.push(<span key={tokId} className="tok-type">{word}</span>)
+                role = "type"
             } else if nextCh === "(" {
-                tokens.push(<span key={tokId} className="tok-fn">{word}</span>)
-            } else {
-                tokens.push(<span key={tokId}>{word}</span>)
+                role = "func"
             }
-            tokId = tokId + 1
+            out.push({ text: word, role: role })
             i = j
             continue
         }
@@ -381,8 +365,7 @@ export func highlightLine(line, lang, lineIdx, state) {
             while j < n && RE_OP_CHAR.test(s[j]) && !(allowSlashCmt && s[j] === "/" && j + 1 < n && s[j + 1] === "/") && !(allowBlockCmt && s[j] === "/" && j + 1 < n && s[j + 1] === "*") {
                 j = j + 1
             }
-            tokens.push(<span key={tokId} className="tok-op">{s.slice(i, j)}</span>)
-            tokId = tokId + 1
+            out.push({ text: s.slice(i, j), role: "operator" })
             i = j
             continue
         }
@@ -390,11 +373,20 @@ export func highlightLine(line, lang, lineIdx, state) {
         while j < n && !RE_IDENT_START.test(s[j]) && !(s[j] >= "0" && s[j] <= "9") && !RE_OP_CHAR.test(s[j]) && s[j] !== "\"" && s[j] !== "'" && s[j] !== "`" && s[j] !== "#" && s[j] !== "@" {
             j = j + 1
         }
-        tokens.push(<span key={tokId}>{s.slice(i, j)}</span>)
-        tokId = tokId + 1
+        out.push({ text: s.slice(i, j), role: "" })
         i = j
     }
-    return <span key={lineIdx}>{tokens}</span>
+    return out
+}
+
+export func highlightLine(line, lang, lineIdx, state) {
+    const rawTokens = tokenizeLine(line, lang, state)
+    return <span key={lineIdx}>
+        {rawTokens.map((tok, tokId) => {
+            const cls = tok.role ? getSyntaxTokenClass(tok.role) : ""
+            return cls ? <span key={tokId} className={cls}>{tok.text}</span> : <span key={tokId}>{tok.text}</span>
+        })}
+    </span>
 }
 
 export func highlightCode(code, lang) {

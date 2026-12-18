@@ -1,0 +1,176 @@
+// Multi-language / package-manager synchronized CodeGroup with page-wide sync and localStorage persistence.
+import { useEffect, useId, useRef, useState } from 'react'
+import { CopyButton } from './CopyButton.upx'
+import { highlightCode, highlightLine } from '../utils/syntax.upx'
+import { parseHighlightLines } from './CodeBlock.upx'
+import { rovingIndex } from '../utils/focus.upx'
+
+const SYNC_EVENT = "wrapup:code-group-sync"
+const STORAGE_PREFIX = "wrapup-code-group:"
+
+func readSyncedTab(syncKey) {
+    if !syncKey || typeof window === "undefined" || !window.localStorage { return "" }
+    try {
+        return window.localStorage.getItem(STORAGE_PREFIX + syncKey) || ""
+    } catch {
+        return ""
+    }
+}
+
+func writeSyncedTab(syncKey, tabId) {
+    if !syncKey || typeof window === "undefined" { return }
+    try {
+        if window.localStorage {
+            window.localStorage.setItem(STORAGE_PREFIX + syncKey, tabId)
+        }
+    } catch {}
+    if typeof window.dispatchEvent === "function" && typeof CustomEvent === "function" {
+        window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { syncKey: syncKey, tabId: tabId } }))
+    }
+}
+
+export func CodeGroup({
+    tabs,
+    syncKey,
+    defaultTab,
+    ariaLabel,
+    onChange,
+    className,
+    testId
+}) {
+    const list = tabs || []
+    const idPrefix = useId()
+    const tabRefs = useRef({})
+
+    const hasTabId = (id) => {
+        for (let i = 0; i < list.length; i = i + 1) {
+            if (list[i].id || list[i].label) === id { return true }
+        }
+        return false
+    }
+
+    const resolveInitial = () => {
+        if list.length === 0 { return "" }
+        const stored = readSyncedTab(syncKey)
+        if stored && hasTabId(stored) { return stored }
+        if defaultTab && hasTabId(defaultTab) { return defaultTab }
+        return list[0].id || list[0].label
+    }
+
+    const [activeId, setActiveId] = useState(resolveInitial)
+
+    useEffect(() => {
+        if !syncKey || typeof window === "undefined" { return }
+        const onSync = (e) => {
+            const detail = e && e.detail ? e.detail : null
+            if detail && detail.syncKey === syncKey && detail.tabId && hasTabId(detail.tabId) {
+                setActiveId(detail.tabId)
+            }
+        }
+        const onStorage = (e) => {
+            if e && e.key === STORAGE_PREFIX + syncKey && e.newValue && hasTabId(e.newValue) {
+                setActiveId(e.newValue)
+            }
+        }
+        window.addEventListener(SYNC_EVENT, onSync)
+        window.addEventListener("storage", onStorage)
+        return () => {
+            window.removeEventListener(SYNC_EVENT, onSync)
+            window.removeEventListener("storage", onStorage)
+        }
+    }, [syncKey, list])
+
+    if list.length === 0 { return null }
+
+    let activeTab = list[0]
+    let activeIdx = 0
+    for (let i = 0; i < list.length; i = i + 1) {
+        const tid = list[i].id || list[i].label
+        if tid === activeId {
+            activeTab = list[i]
+            activeIdx = i
+            break
+        }
+    }
+
+    const selectTab = (tabId, shouldFocus) => {
+        setActiveId(tabId)
+        if syncKey { writeSyncedTab(syncKey, tabId) }
+        if onChange { onChange(tabId) }
+        if shouldFocus {
+            const el = tabRefs.current[tabId]
+            if el && el.focus { el.focus() }
+        }
+    }
+
+    const handleKeyDown = (e, idx) => {
+        const nextIdx = rovingIndex(idx, list.length, e.key, (i) => Boolean(list[i].disabled), "horizontal")
+        if nextIdx >= 0 {
+            e.preventDefault()
+            const targetId = list[nextIdx].id || list[nextIdx].label
+            selectTab(targetId, true)
+        }
+    }
+
+    const source = String(activeTab.code == null ? "" : activeTab.code)
+    const lang = activeTab.lang || "bash"
+    const highlightMap = parseHighlightLines(activeTab.highlightLines)
+    const hasLineDecoration = Boolean(activeTab.showLineNumbers) || Object.keys(highlightMap).length > 0
+    const baseLine = typeof activeTab.startLine === "number" && activeTab.startLine > 0 ? activeTab.startLine : 1
+
+    const renderedCode = (() => {
+        if !hasLineDecoration { return highlightCode(source, lang) }
+        const lines = source.split("\n")
+        const state = { mode: "" }
+        return lines.map((ln, idx) => {
+            const lineNo = baseLine + idx
+            const isHighlighted = Boolean(highlightMap[lineNo])
+            return <span key={idx} className={isHighlighted ? "code-line is-highlighted" : "code-line"} data-line={lineNo}>
+                {activeTab.showLineNumbers && <span className="code-line-num tnum" aria-hidden="true">{lineNo}</span>}
+                <span className="code-line-content">{highlightLine(ln, lang, idx, state)}</span>
+            </span>
+        })
+    })()
+
+    const activeTabKey = activeTab.id || activeTab.label
+    const panelId = idPrefix + "-panel-" + activeIdx
+    const activeTabElemId = idPrefix + "-tab-" + activeIdx
+    const cls = className ? ("code-block wu-code-group " + className) : "code-block wu-code-group"
+
+    return <div className={cls} data-sync-key={syncKey || undefined} data-testid={testId || "wu-code-group"}>
+        <div className="code-header wu-code-group-header">
+            <div className="wu-code-group-tabs" role="tablist" aria-label={ariaLabel || "Code examples"}>
+                {list.map((tab, idx) => {
+                    const tid = tab.id || tab.label
+                    const isAct = tid === activeTabKey
+                    const isDis = Boolean(tab.disabled)
+                    return <button
+                        key={tid}
+                        ref={(el) => { tabRefs.current[tid] = el }}
+                        id={idPrefix + "-tab-" + idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isAct}
+                        aria-controls={panelId}
+                        disabled={isDis}
+                        tabIndex={isAct ? 0 : -1}
+                        className={isAct ? "wu-code-group-tab is-active" : "wu-code-group-tab"}
+                        onClick={() => { if !isDis { selectTab(tid, false) } }}
+                        onKeyDown={(e) => handleKeyDown(e, idx)}
+                    >
+                        {tab.icon && <i className={tab.icon} aria-hidden="true" />}
+                        <span>{tab.label}</span>
+                    </button>
+                })}
+            </div>
+            <div className="code-actions">
+                <CopyButton text={source} className="code-action-btn" showText={true} label="Copy" copiedLabel="Copied" />
+            </div>
+        </div>
+        <div id={panelId} role="tabpanel" aria-labelledby={activeTabElemId} className="wu-code-group-panel">
+            <pre className={hasLineDecoration ? "code-pre has-lines" : "code-pre"}>
+                <code>{renderedCode}</code>
+            </pre>
+        </div>
+    </div>
+}

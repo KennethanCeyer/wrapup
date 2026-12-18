@@ -1,0 +1,61 @@
+// Action controls slot for SiteHeader (search trigger, language switcher, repo link, theme switcher, mobile menu button).
+import { LanguageSwitcher } from './LanguageSwitcher.upx'
+import { ThemeSwitcher } from './ThemeSwitcher.upx'
+
+export func SiteHeaderActions({
+    isMac,
+    onOpenSearch,
+    searchLabel,
+    lang,
+    languages,
+    onSwitchLanguage,
+    repoUrl,
+    repoTitle,
+    theme,
+    toggleTheme,
+    mobileOpen,
+    mobileDrawerId,
+    mobileMenuBtnRef,
+    onOpenMobileDrawer
+}) {
+    return <div className="header-actions">
+        {onOpenSearch && <button
+            type="button"
+            className="search-trigger"
+            onClick={onOpenSearch}
+            aria-label={isMac ? "Search documentation (Cmd+K)" : "Search documentation (Ctrl+K)"}
+            title={isMac ? "Search (Cmd+K)" : "Search (Ctrl+K)"}
+        >
+            <i className="ri-search-line" aria-hidden="true" />
+            <span className="search-trigger-label">{searchLabel || "Search"}</span>
+            <kbd className="search-trigger-kbd">{isMac ? "Cmd K" : "Ctrl K"}</kbd>
+        </button>}
+        {onSwitchLanguage && <LanguageSwitcher
+            lang={lang}
+            languages={languages}
+            onSwitchLanguage={onSwitchLanguage}
+        />}
+        {repoUrl && <a
+            href={repoUrl}
+            className="icon-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub repository"
+            title={repoTitle || "GitHub repository"}
+        >
+            <i className="ri-github-line" aria-hidden="true" />
+        </a>}
+        {toggleTheme && <ThemeSwitcher theme={theme} toggleTheme={toggleTheme} className="icon-btn" />}
+        <button
+            ref={mobileMenuBtnRef}
+            type="button"
+            className="icon-btn mobile-menu-btn"
+            onClick={onOpenMobileDrawer}
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileDrawerId}
+        >
+            <i className="ri-menu-line" aria-hidden="true" />
+        </button>
+    </div>
+}

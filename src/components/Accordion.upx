@@ -1,11 +1,14 @@
-// Flat monochrome expandable Accordion with inline markdown and single/multi-open support.
-import { useState } from 'react'
+// Flat monochrome expandable Accordion with WAI-ARIA APG keyboard navigation, inline markdown, and single/multi-open support.
+import { useId, useRef, useState } from 'react'
 import { renderInline } from '../utils/inlineMarkdown.upx'
+import { rovingIndex } from '../utils/focus.upx'
 
 export func Accordion({ items, defaultOpenIndex, allowMultiple, allowHtml, navigate, className }) {
     const list = items || []
     const startIdx = typeof defaultOpenIndex === "number" ? defaultOpenIndex : 0
     const [openIndices, setOpenIndices] = useState(() => (startIdx >= 0 && startIdx < list.length ? [startIdx] : []))
+    const triggerRefs = useRef({})
+    const idPrefix = useId()
 
     const toggle = (idx) => {
         setOpenIndices((prev) => {
@@ -15,6 +18,15 @@ export func Accordion({ items, defaultOpenIndex, allowMultiple, allowHtml, navig
             }
             return exists ? [] : [idx]
         })
+    }
+
+    const handleTriggerKeyDown = (e, idx) => {
+        const nextIdx = rovingIndex(idx, list.length, e.key, null, "vertical")
+        if nextIdx >= 0 {
+            e.preventDefault()
+            const el = triggerRefs.current[nextIdx]
+            if el && el.focus { el.focus() }
+        }
     }
 
     if list.length === 0 { return null }
@@ -27,12 +39,18 @@ export func Accordion({ items, defaultOpenIndex, allowMultiple, allowHtml, navig
             const hasHtmlTitle = Boolean(item.titleHtml)
             const hasHtmlBody = Boolean(item.bodyHtml)
             const useHtmlBullets = Boolean(allowHtml || hasHtmlTitle || hasHtmlBody)
+            const triggerId = idPrefix + "-trg-" + idx
+            const panelId = idPrefix + "-pnl-" + idx
             return <div key={item.id || item.titlePlain || item.title || idx} className={isOpen ? "accordion-item is-open" : "accordion-item"}>
                 <button
+                    ref={(el) => { triggerRefs.current[idx] = el }}
+                    id={triggerId}
                     type="button"
                     className="accordion-trigger"
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => toggle(idx)}
+                    onKeyDown={(e) => handleTriggerKeyDown(e, idx)}
                 >
                     <span className="accordion-trigger-main">
                         {item.icon && <i className={item.icon + " accordion-icon"} aria-hidden="true" />}
@@ -46,7 +64,13 @@ export func Accordion({ items, defaultOpenIndex, allowMultiple, allowHtml, navig
                         <i className={isOpen ? "ri-subtract-line accordion-chevron" : "ri-add-line accordion-chevron"} aria-hidden="true" />
                     </span>
                 </button>
-                <div className="accordion-body-wrap" aria-hidden={!isOpen}>
+                <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className="accordion-body-wrap"
+                    aria-hidden={!isOpen}
+                >
                     <div className="accordion-body-inner">
                         {hasHtmlBody && <p className="accordion-text" dangerouslySetInnerHTML={{ __html: item.bodyHtml }} />}
                         {!hasHtmlBody && item.body && <p className="accordion-text">{renderInline(item.body, navigate)}</p>}

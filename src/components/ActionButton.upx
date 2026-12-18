@@ -13,6 +13,7 @@ export func ActionButton({
     variant,
     size,
     icon,
+    label,
     active,
     loading,
     disabled,
@@ -57,6 +58,6 @@ export func ActionButton({
         {loading
             ? <i className="ri-loader-4-line wu-spin" aria-hidden="true" />
             : (icon && <i className={icon} aria-hidden="true" />)}
-        {children}
+        {children != null ? children : (label ? <span>{label}</span> : null)}
     </button>
 }

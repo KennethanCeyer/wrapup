@@ -92,7 +92,7 @@ export func PrinciplesVisualWidget({ theme }) {
                     <div className="ds-mini-ui-top">
                         <span className="ds-mini-ui-title">
                             <i className="ri-terminal-box-line" aria-hidden="true" />
-                            <span>Build v0.2.14</span>
+                            <span>Build v0.2.15</span>
                         </span>
                         <span className="ds-mini-pill">Passed</span>
                     </div>
@@ -113,7 +113,7 @@ export func PrinciplesVisualWidget({ theme }) {
                 </div>
                 <div className="ds-mini-ui is-bad">
                     <div className="ds-mini-ui-top">
-                        <span className="ds-mini-ui-title">Build v0.2.14</span>
+                        <span className="ds-mini-ui-title">Build v0.2.15</span>
                         <span className="ds-mini-bad-pill">OK</span>
                     </div>
                     <div className="ds-mini-ui-sub">Blurred drop shadows, saturated pills, & gradients</div>
@@ -356,7 +356,7 @@ export func SyntaxPaletteWidget({ theme }) {
                 <div><span style={{ color: cCmt }}>{"// Adaptive monochrome shell + UpLight syntax"}</span></div>
                 <div><span style={{ color: cKw }}>export func</span> <span style={{ color: cFn }}>Header</span>({"{ "}<span style={{ color: cProp }}>version</span>: <span style={{ color: cType }}>str</span>{" }"}) {"{"}</div>
                 <div>{"  "}<span style={{ color: cKw }}>const</span> count = <span style={{ color: cNum }}>37</span></div>
-                <div>{"  "}<span style={{ color: cKw }}>return</span> <span style={{ color: cTag }}>{"<SiteHeader"}</span> <span style={{ color: cProp }}>badge</span>{"="}<span style={{ color: cStr }}>{'"v0.2.14"'}</span> <span style={{ color: cTag }}>{"/>"}</span></div>
+                <div>{"  "}<span style={{ color: cKw }}>return</span> <span style={{ color: cTag }}>{"<SiteHeader"}</span> <span style={{ color: cProp }}>badge</span>{"="}<span style={{ color: cStr }}>{'"v0.2.15"'}</span> <span style={{ color: cTag }}>{"/>"}</span></div>
                 <div>{"}"}</div>
             </pre>
 

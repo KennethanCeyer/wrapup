@@ -1,4 +1,4 @@
-// Flat monochrome status badge pill and animated/static status indicator dot.
+// Flat monochrome status badge, Badge, and StatusPill components.
 
 const VALID_TONES = {
     neutral: true,
@@ -47,4 +47,49 @@ export func StatusBadge({
         {icon && <i className={icon} aria-hidden="true" />}
         {label && <span>{label}</span>}
     </span>
+}
+
+export func Badge({
+    children,
+    label,
+    tone,
+    variant,
+    mono,
+    icon,
+    className,
+    testId
+}) {
+    const resolvedTone = VALID_TONES[tone] ? tone : "neutral"
+    const vCls = variant === "solid" ? " is-solid" : (variant === "outline" ? " is-outline" : "")
+    let cls = "wu-badge wu-status-tag " + resolvedTone + vCls
+    if mono { cls = cls + " mono" }
+    if className { cls = cls + " " + className }
+    return <span className={cls} data-testid={testId || "wu-badge"}>
+        {icon && <i className={icon} aria-hidden="true" />}
+        <span>{children != null ? children : label}</span>
+    </span>
+}
+
+export func StatusPill({
+    tone,
+    label,
+    children,
+    pulse,
+    mono,
+    icon,
+    ariaLabel,
+    className,
+    testId
+}) {
+    return <StatusBadge
+        tone={tone}
+        label={label != null ? label : children}
+        dot={true}
+        pulse={pulse}
+        mono={mono}
+        icon={icon}
+        ariaLabel={ariaLabel}
+        className={className ? ("wu-status-pill " + className) : "wu-status-pill"}
+        testId={testId || "wu-status-pill"}
+    />
 }

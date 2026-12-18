@@ -1,0 +1,124 @@
+// Focus-trapped mobile navigation drawer for SiteHeader.
+import { isRouteActive } from '../utils/router.upx'
+import { trapFocusKeyDown } from '../utils/focus.upx'
+
+export func SiteHeaderMobileDrawer({
+    open,
+    drawerId,
+    drawerRef,
+    closeBtnRef,
+    brandContent,
+    brandHref,
+    curRoute,
+    items,
+    docsChapters,
+    baseDocs,
+    activeDocSlug,
+    mobileExtraLinks,
+    repoUrl,
+    onNavigate,
+    onClose
+}) {
+    if !open { return null }
+
+    const handleKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            e.stopPropagation()
+            onClose(true)
+            return
+        }
+        trapFocusKeyDown(e, drawerRef.current)
+    }
+
+    const navList = items || []
+    const homeHref = brandHref || "/"
+
+    return <div
+        id={drawerId}
+        ref={drawerRef}
+        className="mobile-drawer no-print"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+        onKeyDown={handleKeyDown}
+    >
+        <div className="mobile-drawer-head">
+            <span className="brand-link">
+                {brandContent}
+            </span>
+            <button
+                ref={closeBtnRef}
+                type="button"
+                className="icon-btn"
+                onClick={() => onClose(true)}
+                aria-label="Close menu"
+            >
+                <i className="ri-close-line" aria-hidden="true" />
+            </button>
+        </div>
+        <a
+            href={homeHref}
+            className={curRoute === homeHref ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
+            aria-current={curRoute === homeHref ? "page" : undefined}
+            onClick={(e) => onNavigate(e, homeHref)}
+        >
+            <span>Home</span>
+            <i className="ri-arrow-right-s-line" aria-hidden="true" />
+        </a>
+        {navList.map((item) => {
+            if item.external {
+                return <a
+                    key={item.href || item.label}
+                    href={item.href}
+                    className="mobile-drawer-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <span>{item.label}</span>
+                    <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                </a>
+            }
+            const active = isRouteActive(curRoute, item.href, {
+                matchPrefix: item.matchPrefix !== false && (item.isDocs || item.matchPrefix),
+                aliases: item.aliases
+            })
+            return <div key={item.href || item.label}>
+                <a
+                    href={item.href}
+                    className={active ? "mobile-drawer-link is-active" : "mobile-drawer-link"}
+                    aria-current={active ? "page" : undefined}
+                    onClick={(e) => onNavigate(e, item.href)}
+                >
+                    <span>{item.label}</span>
+                    <i className="ri-arrow-right-s-line" aria-hidden="true" />
+                </a>
+                {item.isDocs && docsChapters && docsChapters.length > 0 && <div className="mobile-docs-sub">
+                    {docsChapters.map((ch) => <a
+                        key={ch.slug}
+                        href={baseDocs + "/" + ch.slug}
+                        className={activeDocSlug === ch.slug ? "mobile-docs-link is-active" : "mobile-docs-link"}
+                        aria-current={activeDocSlug === ch.slug ? "page" : undefined}
+                        onClick={(e) => onNavigate(e, baseDocs + "/" + ch.slug)}
+                    >
+                        {ch.title}
+                    </a>)}
+                </div>}
+            </div>
+        })}
+        {(mobileExtraLinks || []).map((ex) => <a
+            key={ex.href || ex.label}
+            href={ex.href}
+            className="mobile-drawer-link"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <span>{ex.label}</span>
+            <i className={ex.icon || "ri-arrow-right-up-line"} aria-hidden="true" />
+        </a>)}
+        {repoUrl && <a href={repoUrl} className="mobile-drawer-link" target="_blank" rel="noopener noreferrer">
+            <span>GitHub Repository</span>
+            <i className="ri-github-line" aria-hidden="true" />
+        </a>}
+    </div>
+}

@@ -1,0 +1,170 @@
+// Interactive WAI-ARIA TreeView FileTree component with folder collapse/expand, keyboard nav, highlights, and file badges.
+import { useMemo, useRef, useState } from 'react'
+
+func collectDefaultExpanded(nodes, prefix, map) {
+    const list = nodes || []
+    for (let i = 0; i < list.length; i = i + 1) {
+        const node = list[i]
+        const id = node.id || (prefix ? (prefix + "/" + node.name) : node.name)
+        const hasChildren = Array.isArray(node.children) && node.children.length > 0
+        if hasChildren {
+            if node.defaultOpen !== false {
+                map[id] = true
+            }
+            collectDefaultExpanded(node.children, id, map)
+        }
+    }
+}
+
+func flattenVisibleNodes(nodes, expandedMap, depth, prefix, out) {
+    const list = nodes || []
+    for (let i = 0; i < list.length; i = i + 1) {
+        const node = list[i]
+        const id = node.id || (prefix ? (prefix + "/" + node.name) : node.name)
+        const isDir = node.type === "dir" || (Array.isArray(node.children) && node.children.length > 0)
+        const isOpen = isDir && Boolean(expandedMap[id])
+        out.push({
+            id: id,
+            name: node.name,
+            node: node,
+            depth: depth,
+            isDir: isDir,
+            isOpen: isOpen
+        })
+        if isOpen && Array.isArray(node.children) {
+            flattenVisibleNodes(node.children, expandedMap, depth + 1, id, out)
+        }
+    }
+}
+
+export func FileTree({
+    nodes,
+    title,
+    selectedId,
+    onSelect,
+    ariaLabel,
+    className,
+    testId
+}) {
+    const treeNodes = nodes || []
+    const [expanded, setExpanded] = useState(() => {
+        const initial = {}
+        collectDefaultExpanded(treeNodes, "", initial)
+        return initial
+    })
+    const [focusedIdx, setFocusedIdx] = useState(0)
+    const rowRefs = useRef({})
+
+    const flat = useMemo(() => {
+        const list = []
+        flattenVisibleNodes(treeNodes, expanded, 0, "", list)
+        return list
+    }, [treeNodes, expanded])
+
+    if treeNodes.length === 0 { return null }
+
+    const toggleDir = (id) => {
+        setExpanded((prev) => {
+            const next = Object.assign({}, prev)
+            next[id] = !prev[id]
+            return next
+        })
+    }
+
+    const focusRow = (idx) => {
+        if idx < 0 || idx >= flat.length { return }
+        setFocusedIdx(idx)
+        const el = rowRefs.current[idx]
+        if el && el.focus { el.focus() }
+    }
+
+    const handleKeyDown = (e, idx, entry) => {
+        if e.key === "ArrowDown" {
+            e.preventDefault()
+            focusRow((idx + 1) % flat.length)
+        } else if e.key === "ArrowUp" {
+            e.preventDefault()
+            focusRow((idx - 1 + flat.length) % flat.length)
+        } else if e.key === "Home" {
+            e.preventDefault()
+            focusRow(0)
+        } else if e.key === "End" {
+            e.preventDefault()
+            focusRow(flat.length - 1)
+        } else if e.key === "ArrowRight" && entry.isDir {
+            e.preventDefault()
+            if !entry.isOpen {
+                toggleDir(entry.id)
+            } else if idx + 1 < flat.length && flat[idx + 1].depth > entry.depth {
+                focusRow(idx + 1)
+            }
+        } else if e.key === "ArrowLeft" {
+            e.preventDefault()
+            if entry.isDir && entry.isOpen {
+                toggleDir(entry.id)
+            } else if entry.depth > 0 {
+                for (let p = idx - 1; p >= 0; p = p - 1) {
+                    if flat[p].depth < entry.depth {
+                        focusRow(p)
+                        break
+                    }
+                }
+            }
+        } else if e.key === "Enter" || e.key === " " {
+            e.preventDefault()
+            if entry.isDir { toggleDir(entry.id) }
+            if onSelect { onSelect(entry.node, entry.id) }
+        }
+    }
+
+    const cls = className ? ("wu-file-tree " + className) : "wu-file-tree"
+
+    return <div className={cls} data-testid={testId || "wu-file-tree"}>
+        {title && <div className="wu-file-tree-head">
+            <i className="ri-folder-open-line" aria-hidden="true" />
+            <span>{title}</span>
+        </div>}
+        <ul className="wu-file-tree-list" role="tree" aria-label={ariaLabel || title || "File tree"}>
+            {flat.map((entry, idx) => {
+                const isSelected = selectedId != null && selectedId === entry.id
+                const isHighlighted = Boolean(entry.node.highlighted)
+                let rowCls = "wu-file-tree-row"
+                if isSelected { rowCls = rowCls + " is-selected" }
+                if isHighlighted { rowCls = rowCls + " is-highlighted" }
+                const iconCls = entry.node.icon || (entry.isDir
+                    ? (entry.isOpen ? "ri-folder-open-line" : "ri-folder-line")
+                    : "ri-file-code-line")
+                return <li
+                    key={entry.id}
+                    role="treeitem"
+                    aria-expanded={entry.isDir ? entry.isOpen : undefined}
+                    aria-selected={isSelected}
+                    aria-level={entry.depth + 1}
+                    className="wu-file-tree-item"
+                >
+                    <button
+                        ref={(el) => { rowRefs.current[idx] = el }}
+                        type="button"
+                        tabIndex={idx === focusedIdx ? 0 : -1}
+                        className={rowCls}
+                        style={{ paddingLeft: String(12 + entry.depth * 18) + "px" }}
+                        onClick={() => {
+                            setFocusedIdx(idx)
+                            if entry.isDir { toggleDir(entry.id) }
+                            if onSelect { onSelect(entry.node, entry.id) }
+                        }}
+                        onKeyDown={(e) => handleKeyDown(e, idx, entry)}
+                    >
+                        <span className="wu-file-tree-caret" aria-hidden="true">
+                            {entry.isDir ? <i className={entry.isOpen ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line"} /> : null}
+                        </span>
+                        <i className={iconCls + " wu-file-tree-icon"} aria-hidden="true" />
+                        <span className="wu-file-tree-name mono">{entry.name}</span>
+                        {entry.node.badge && <span className="wu-file-tree-badge">{entry.node.badge}</span>}
+                        {entry.node.note && <span className="wu-file-tree-note">{entry.node.note}</span>}
+                    </button>
+                </li>
+            })}
+        </ul>
+    </div>
+}

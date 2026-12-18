@@ -1,0 +1,124 @@
+// WAI-ARIA Popover with viewport collision-flip positioning, Escape close, outside-click dismissal, and focus restoration.
+import { useEffect, useId, useRef, useState } from 'react'
+import { computeCollisionPosition, focusFirstElement, trapFocusKeyDown } from '../utils/focus.upx'
+
+export func Popover({
+    triggerLabel,
+    triggerIcon,
+    triggerClassName,
+    content,
+    children,
+    open,
+    defaultOpen,
+    onOpenChange,
+    placement,
+    align,
+    offset,
+    trapFocus,
+    ariaLabel,
+    className,
+    testId
+}) {
+    const isControlled = open !== undefined
+    const [internalOpen, setInternalOpen] = useState(Boolean(defaultOpen))
+    const isOpen = isControlled ? Boolean(open) : internalOpen
+    const [pos, setPos] = useState({ placement: placement || "bottom", flipped: false, top: 0, left: 0 })
+
+    const wrapRef = useRef(null)
+    const triggerRef = useRef(null)
+    const panelRef = useRef(null)
+    const panelId = useId()
+
+    const setOpenState = (next) => {
+        if !isControlled { setInternalOpen(next) }
+        if onOpenChange { onOpenChange(next) }
+    }
+
+    const closeAndRestore = () => {
+        setOpenState(false)
+        if triggerRef.current && triggerRef.current.focus {
+            triggerRef.current.focus()
+        }
+    }
+
+    useEffect(() => {
+        if !isOpen || typeof window === "undefined" { return }
+        const updatePos = () => {
+            if !triggerRef.current || !panelRef.current { return }
+            const tRect = triggerRef.current.getBoundingClientRect ? triggerRef.current.getBoundingClientRect() : null
+            const fRect = panelRef.current.getBoundingClientRect ? panelRef.current.getBoundingClientRect() : { width: 240, height: 140 }
+            const computed = computeCollisionPosition(tRect, fRect, {
+                placement: placement || "bottom",
+                align: align || "start",
+                offset: typeof offset === "number" ? offset : 8
+            })
+            setPos(computed)
+        }
+        updatePos()
+        if trapFocus {
+            focusFirstElement(panelRef.current)
+        }
+        const onMouseDown = (e) => {
+            if wrapRef.current && wrapRef.current["contains"] && !wrapRef.current["contains"](e.target) {
+                setOpenState(false)
+            }
+        }
+        const onKeyDown = (e) => {
+            if e.key === "Escape" {
+                e.preventDefault()
+                closeAndRestore()
+            }
+        }
+        window.addEventListener("mousedown", onMouseDown)
+        window.addEventListener("keydown", onKeyDown)
+        window.addEventListener("resize", updatePos)
+        return () => {
+            window.removeEventListener("mousedown", onMouseDown)
+            window.removeEventListener("keydown", onKeyDown)
+            window.removeEventListener("resize", updatePos)
+        }
+    }, [isOpen, placement, align, offset, trapFocus])
+
+    const handlePanelKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            e.stopPropagation()
+            closeAndRestore()
+            return
+        }
+        if trapFocus {
+            trapFocusKeyDown(e, panelRef.current)
+        }
+    }
+
+    const wrapCls = className ? ("wu-popover " + className) : "wu-popover"
+    const btnCls = triggerClassName ? ("wu-popover-trigger " + triggerClassName) : "wu-popover-trigger wu-action-btn"
+
+    return <div ref={wrapRef} className={wrapCls} data-testid={testId || "wu-popover"}>
+        <button
+            ref={triggerRef}
+            type="button"
+            className={btnCls}
+            aria-haspopup="dialog"
+            aria-expanded={isOpen}
+            aria-controls={panelId}
+            onClick={() => setOpenState(!isOpen)}
+        >
+            {triggerIcon && <i className={triggerIcon} aria-hidden="true" />}
+            <span>{triggerLabel || "Toggle"}</span>
+        </button>
+
+        {isOpen && <div
+            ref={panelRef}
+            id={panelId}
+            role="dialog"
+            aria-label={ariaLabel || triggerLabel || "Popover"}
+            className={"wu-popover-panel is-" + pos.placement + (pos.flipped ? " is-flipped" : "")}
+            data-placement={pos.placement}
+            data-flipped={pos.flipped ? "true" : "false"}
+            onKeyDown={handlePanelKeyDown}
+        >
+            {content != null ? content : children}
+        </div>}
+    </div>
+}
