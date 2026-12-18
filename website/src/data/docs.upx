@@ -19,9 +19,9 @@ export const WRAPUP_DOC_CHAPTERS = [
                 id: "installation",
                 heading: "Installation",
                 body: "Install wrapup alongside React 19 and pin standalone up v0.3.0 in upkg.toml for consistent toolchain resolution.",
-                codeTitle: "Install wrapup v0.2.13",
+                codeTitle: "Install wrapup v0.2.14",
                 codeLang: "bash",
-                code: "curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.4.1/install.sh | UP_VERSION=0.4.1 sh\nnpm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.13/wrapup-0.2.13.tgz"
+                code: "curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.4.2/install.sh | UP_VERSION=0.4.2 sh\nnpm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.14/wrapup-0.2.14.tgz"
             },
             {
                 id: "stylesheet-entry",

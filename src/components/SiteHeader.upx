@@ -1,11 +1,17 @@
-// Canonical SiteHeader with unified up-style full-width DocsMegaPanel expansion.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// Canonical SiteHeader with Skip-to-Content link, unified up-style full-width DocsMegaPanel expansion, and focus-managed mobile drawer.
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DocsMegaPanel, buildDocsMegaColumns } from './DocsMegaPanel.upx'
 import { LanguageSwitcher } from './LanguageSwitcher.upx'
 import { ThemeSwitcher } from './ThemeSwitcher.upx'
 import { isRouteActive } from '../utils/router.upx'
 
 const RE_APPLE_PLATFORM = new RegExp("Mac|iPhone|iPad|iPod", "i")
+const FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+
+func getFocusableNodes(container) {
+    if !container || !container.querySelectorAll { return [] }
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+}
 
 export func SiteHeader({
     brand,
@@ -29,7 +35,10 @@ export func SiteHeader({
     onSwitchLanguage,
     extraSlot,
     mobileExtraLinks,
-    autoHide
+    autoHide,
+    showSkipLink,
+    skipToContentHref,
+    skipToContentLabel
 }) {
     const [hidden, setHidden] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
@@ -38,12 +47,29 @@ export func SiteHeader({
     const lastY = useRef(0)
     const closeTimer = useRef(null)
     const headerRef = useRef(null)
+    const docsTriggerRef = useRef(null)
+    const mobileMenuBtnRef = useRef(null)
+    const mobileDrawerRef = useRef(null)
+    const mobileCloseBtnRef = useRef(null)
+    const mobileReturnFocusRef = useRef(null)
+    const suppressDocsFocusRef = useRef(false)
+    const docsOpenRef = useRef(false)
+    const mobileOpenRef = useRef(false)
+    const idPrefix = useId()
+
+    docsOpenRef.current = docsOpen
+    mobileOpenRef.current = mobileOpen
 
     const baseDocs = docsBasePath || "/docs"
     const brandInfo = typeof brand === "string"
         ? { name: brand, href: "/" }
         : (brand || { name: "wrapup", href: "/" })
     const shouldAutoHide = autoHide !== false
+    const skipEnabled = showSkipLink !== false
+    const skipHref = skipToContentHref || "#main-content"
+    const skipLabel = skipToContentLabel || "Skip to content"
+    const docsPanelId = idPrefix + "-docs-mega"
+    const mobileDrawerId = idPrefix + "-mobile-drawer"
 
     const resolvedDocsColumns = useMemo(() => (
         docsColumns && docsColumns.length > 0
@@ -51,6 +77,43 @@ export func SiteHeader({
             : buildDocsMegaColumns(docsChapters, docsGroups, baseDocs, extraDocsLinks)
     ), [docsColumns, docsChapters, docsGroups, baseDocs, extraDocsLinks])
     const hasDocsMega = resolvedDocsColumns.length > 0
+
+    const restoreFocus = (node) => {
+        if node && node.focus {
+            node.focus()
+        }
+    }
+
+    const openMobileDrawer = () => {
+        if typeof document !== "undefined" {
+            mobileReturnFocusRef.current = document.activeElement || mobileMenuBtnRef.current
+        }
+        setDocsOpen(false)
+        setMobileOpen(true)
+    }
+
+    const closeMobileDrawer = (shouldRestoreFocus) => {
+        setMobileOpen(false)
+        if shouldRestoreFocus {
+            restoreFocus(mobileMenuBtnRef.current || mobileReturnFocusRef.current)
+        }
+    }
+
+    const handleSkipToContent = (e) => {
+        if typeof document === "undefined" { return }
+        const rawTarget = String(skipHref || "#main-content")
+        const targetId = rawTarget.startsWith("#") ? rawTarget.slice(1) : rawTarget
+        const targetEl = (targetId ? document.getElementById(targetId) : null) || document.querySelector("main")
+        if !targetEl { return }
+        if e && e.preventDefault { e.preventDefault() }
+        if !targetEl.hasAttribute("tabindex") {
+            targetEl.setAttribute("tabindex", "-1")
+        }
+        if targetEl.focus { targetEl.focus() }
+        if targetEl.scrollIntoView {
+            targetEl.scrollIntoView({ block: "start" })
+        }
+    }
 
     useEffect(() => {
         if typeof window === "undefined" { return }
@@ -70,8 +133,16 @@ export func SiteHeader({
         }
         const onKeyDown = (e) => {
             if e.key === "Escape" {
-                setDocsOpen(false)
-                setMobileOpen(false)
+                if mobileOpenRef.current {
+                    setMobileOpen(false)
+                    restoreFocus(mobileMenuBtnRef.current || mobileReturnFocusRef.current)
+                    return
+                }
+                if docsOpenRef.current {
+                    suppressDocsFocusRef.current = true
+                    setDocsOpen(false)
+                    restoreFocus(docsTriggerRef.current)
+                }
             }
         }
         window.addEventListener("scroll", onScroll, { passive: true })
@@ -91,6 +162,14 @@ export func SiteHeader({
         if !mobileOpen || typeof document === "undefined" || !document.body { return }
         const prevOverflow = document.body.style.overflow
         document.body.style.overflow = "hidden"
+        if mobileCloseBtnRef.current && mobileCloseBtnRef.current.focus {
+            mobileCloseBtnRef.current.focus()
+        } else {
+            const nodes = getFocusableNodes(mobileDrawerRef.current)
+            if nodes.length > 0 && nodes[0].focus {
+                nodes[0].focus()
+            }
+        }
         return () => {
             document.body.style.overflow = prevOverflow
         }
@@ -113,7 +192,16 @@ export func SiteHeader({
 
     const openDocsMenu = () => {
         clearCloseTimer()
+        suppressDocsFocusRef.current = false
         setDocsOpen(true)
+    }
+
+    const handleDocsFocus = () => {
+        if suppressDocsFocusRef.current {
+            suppressDocsFocusRef.current = false
+            return
+        }
+        openDocsMenu()
     }
 
     const scheduleCloseDocsMenu = () => {
@@ -130,6 +218,32 @@ export func SiteHeader({
             return
         }
         scheduleCloseDocsMenu()
+    }
+
+    const handleMobileDrawerKeyDown = (e) => {
+        if e.key === "Escape" {
+            e.preventDefault()
+            e.stopPropagation()
+            closeMobileDrawer(true)
+            return
+        }
+        if e.key !== "Tab" { return }
+        const focusables = getFocusableNodes(mobileDrawerRef.current)
+        if focusables.length === 0 { return }
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        const active = typeof document !== "undefined" ? document.activeElement : null
+        if e.shiftKey {
+            if active === first || !mobileDrawerRef.current["contains"](active) {
+                e.preventDefault()
+                if last.focus { last.focus() }
+            }
+        } else {
+            if active === last || !mobileDrawerRef.current["contains"](active) {
+                e.preventDefault()
+                if first.focus { first.focus() }
+            }
+        }
     }
 
     const go = (e, path) => {
@@ -162,6 +276,14 @@ export func SiteHeader({
     </>
 
     return <>
+        {skipEnabled && <a
+            href={skipHref}
+            className="wu-skip-link no-print"
+            onClick={handleSkipToContent}
+        >
+            {skipLabel}
+        </a>}
+
         <header
             ref={headerRef}
             className={hidden && !docsOpen ? "site-header is-hidden no-print" : "site-header no-print"}
@@ -195,15 +317,17 @@ export func SiteHeader({
                                 className="nav-docs-trigger"
                                 onMouseEnter={openDocsMenu}
                                 onMouseLeave={scheduleCloseDocsMenu}
-                                onFocus={openDocsMenu}
+                                onFocus={handleDocsFocus}
                                 onBlur={handleDocsBlur}
                             >
                                 <a
+                                    ref={docsTriggerRef}
                                     href={item.href || baseDocs}
                                     className={docsLinkClass}
                                     aria-current={active ? "page" : undefined}
                                     aria-expanded={docsOpen}
                                     aria-haspopup="true"
+                                    aria-controls={docsPanelId}
                                     onClick={(e) => go(e, item.href || baseDocs)}
                                 >
                                     <span>{item.label}</span>
@@ -268,10 +392,13 @@ export func SiteHeader({
                     </a>}
                     {toggleTheme && <ThemeSwitcher theme={theme} toggleTheme={toggleTheme} className="icon-btn" />}
                     <button
+                        ref={mobileMenuBtnRef}
                         type="button"
                         className="icon-btn mobile-menu-btn"
-                        onClick={() => setMobileOpen(true)}
+                        onClick={openMobileDrawer}
                         aria-label="Open menu"
+                        aria-expanded={mobileOpen}
+                        aria-controls={mobileDrawerId}
                     >
                         <i className="ri-menu-line" aria-hidden="true" />
                     </button>
@@ -279,6 +406,7 @@ export func SiteHeader({
             </div>
 
             {hasDocsMega && <DocsMegaPanel
+                id={docsPanelId}
                 open={docsOpen}
                 columns={resolvedDocsColumns}
                 activeSlug={activeDocSlug}
@@ -292,12 +420,26 @@ export func SiteHeader({
             />}
         </header>
 
-        {mobileOpen && <div className="mobile-drawer no-print" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        {mobileOpen && <div
+            id={mobileDrawerId}
+            ref={mobileDrawerRef}
+            className="mobile-drawer no-print"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            onKeyDown={handleMobileDrawerKeyDown}
+        >
             <div className="mobile-drawer-head">
                 <span className="brand-link">
                     {renderBrandContent()}
                 </span>
-                <button type="button" className="icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+                <button
+                    ref={mobileCloseBtnRef}
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => closeMobileDrawer(true)}
+                    aria-label="Close menu"
+                >
                     <i className="ri-close-line" aria-hidden="true" />
                 </button>
             </div>

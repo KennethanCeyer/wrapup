@@ -1,4 +1,4 @@
-// Accessible copy-to-clipboard button with visual confirmation state.
+// Accessible copy-to-clipboard button with aria-live status notification and visual confirmation state.
 import { useEffect, useRef, useState } from 'react'
 
 export func CopyButton({ text, className, label, copiedLabel, showText, resetMs, onCopy }) {
@@ -30,7 +30,8 @@ export func CopyButton({ text, className, label, copiedLabel, showText, resetMs,
         }, typeof resetMs === "number" ? resetMs : 1600)
     }
 
-    const cls = className ? ("copy-btn " + className) : "copy-btn"
+    const baseCls = className ? ("copy-btn " + className) : "copy-btn"
+    const cls = copied ? (baseCls + " is-copied") : baseCls
     const idleText = label || "Copy"
     const doneText = copiedLabel || "Copied"
 
@@ -39,8 +40,10 @@ export func CopyButton({ text, className, label, copiedLabel, showText, resetMs,
         className={cls}
         onClick={handleCopy}
         aria-label={copied ? doneText : idleText}
+        data-copied={copied ? "true" : "false"}
     >
         <i className={copied ? "ri-check-line" : "ri-file-copy-line"} aria-hidden="true" />
-        {showText && <span>{copied ? doneText : idleText}</span>}
+        {showText && <span aria-hidden="true">{copied ? doneText : idleText}</span>}
+        <span className="wu-sr-only" role="status" aria-live="polite">{copied ? doneText : ""}</span>
     </button>
 }

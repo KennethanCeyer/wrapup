@@ -44,7 +44,7 @@ Install `wrapup` alongside React 18 or 19 in any `.upx` project bundled with `up
 
 ```bash
 npm install react react-dom
-npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.13/wrapup-0.2.13.tgz
+npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.14/wrapup-0.2.14.tgz
 ```
 
 Load the flat monochrome stylesheet once in `src/main.upx` so `uptrans web bundle` merges design tokens and component rules automatically while keeping `src/ssr.upx` free of CSS imports:
@@ -115,12 +115,12 @@ Read the full specification in [docs/DOCS_PANEL_SPEC.md](./docs/DOCS_PANEL_SPEC.
 Full prop-by-prop documentation is maintained in [docs/COMPONENTS.md](./docs/COMPONENTS.md) and interactively at [wrapup.uplang.dev/storyboard](https://wrapup.uplang.dev/storyboard).
 
 <details>
-<summary>Build and test from source (standalone up v0.3.0)</summary>
+<summary>Build and test from source (standalone up v0.4.2)</summary>
 
-`wrapup` pins `up = "0.3.0"` under `[toolchain]` in [upkg.toml](./upkg.toml). Install the standalone `up v0.3.0` toolchain and `uptrans` binary (no Zig or external LLVM toolchain required):
+`wrapup` pins `up = "0.4.2"` under `[toolchain]` in [upkg.toml](./upkg.toml). Install the standalone `up v0.4.2` toolchain and `uptrans` binary (no Zig or external LLVM toolchain required):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.3.0/install.sh | UP_VERSION=0.3.0 sh
+curl -fsSL https://raw.githubusercontent.com/KennethanCeyer/up/v0.4.2/install.sh | UP_VERSION=0.4.2 sh
 up version --verbose
 up lint src/ website/src/
 npm run build

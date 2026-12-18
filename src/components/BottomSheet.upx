@@ -19,6 +19,7 @@ export func BottomSheet({
 
     useEffect(() => {
         if !open || typeof window === "undefined" { return }
+        const prevFocus = typeof document !== "undefined" ? document.activeElement : null
         const onKey = (e) => {
             if e.key === "Escape" && onClose {
                 e.preventDefault()
@@ -35,6 +36,7 @@ export func BottomSheet({
             if typeof document !== "undefined" && document.body {
                 document.body.style.overflow = prevOverflow
             }
+            if prevFocus && prevFocus.focus { prevFocus.focus() }
         }
     }, [open, onClose])
 

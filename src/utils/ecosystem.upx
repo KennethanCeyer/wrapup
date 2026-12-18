@@ -19,6 +19,7 @@ export const UP_ECOSYSTEM_SITES = [
     { id: "coffee-bun", label: "coffee-bun", href: "https://coffee-bun.uplang.dev", icon: "ri-cup-line", group: "tools" },
     { id: "up.num", label: "up.num", href: "https://num.uplang.dev", icon: "ri-grid-line", group: "libs" },
     { id: "up.data", label: "up.data", href: "https://data.uplang.dev", icon: "ri-table-line", group: "libs" },
+    { id: "up.orm", label: "up.orm", href: "https://orm.uplang.dev", icon: "ri-database-2-line", group: "libs" },
     { id: "up.plot", label: "up.plot", href: "https://plot.uplang.dev", icon: "ri-line-chart-line", group: "libs" },
     { id: "up.ml", label: "up.ml", href: "https://ml.uplang.dev", icon: "ri-sparkling-line", group: "libs" },
     { id: "up.image", label: "up.image", href: "https://image.uplang.dev", icon: "ri-image-line", group: "libs" },

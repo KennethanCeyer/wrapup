@@ -48,6 +48,7 @@ export func buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks) {
 }
 
 export func DocsMegaPanel({
+    id,
     open,
     columns,
     activeSlug,
@@ -73,6 +74,7 @@ export func DocsMegaPanel({
     }
 
     return <div
+        id={id}
         className="docs-mega-panel"
         role="region"
         aria-label={ariaLabel || "Documentation menu"}

@@ -27,6 +27,7 @@ export func SearchModal({
 
     useEffect(() => {
         if !open { return }
+        const prevFocus = typeof document !== "undefined" ? document.activeElement : null
         setQuery("")
         setActiveIdx(0)
         const onWinKey = (e) => {
@@ -44,6 +45,7 @@ export func SearchModal({
             clearTimeout(timer)
             document.body.style.overflow = prevOverflow
             window.removeEventListener("keydown", onWinKey)
+            if prevFocus && prevFocus.focus { prevFocus.focus() }
         }
     }, [open, onClose])
 

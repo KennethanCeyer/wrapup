@@ -195,11 +195,12 @@ export func App({ initialPath }) {
         setRoute(target)
     }
 
+    const isDocsRoute = route === "/docs" || route.startsWith("/docs/")
     let page = <HomePage navigate={navigate} theme={theme} onOpenSearch={() => setSearchOpen(true)} />
     if route === "/storyboard" || route.startsWith("/storyboard/") {
         const compId = route === "/storyboard" ? "site-header" : route.slice(12)
         page = <StoryboardPage componentId={compId} navigate={navigate} theme={theme} />
-    } else if route === "/docs" || route.startsWith("/docs/") {
+    } else if isDocsRoute {
         const slug = route === "/docs" ? "getting-started" : route.slice(6)
         page = <DocsPage slug={slug} navigate={navigate} theme={theme} />
     } else if route === "/icons" {
@@ -226,7 +227,10 @@ export func App({ initialPath }) {
             repoUrl="https://github.com/KennethanCeyer/wrapup"
             repoTitle="GitHub: KennethanCeyer/wrapup"
         />
-        <main className="app-main">{page}</main>
+        {isDocsRoute
+            ? <div className="app-main">{page}</div>
+            : <main id="main-content" className="app-main" tabIndex={-1}>{page}</main>
+        }
         <SiteFooter
             brandName="wrapup"
             metaText="Apache-2.0. Built in .upx with uptrans."

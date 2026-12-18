@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.4.1"
-  UPTRANS_VERSION: "0.2.0"
+  UP_VERSION: "0.4.2"
+  UPTRANS_VERSION: "0.2.2"
 
 jobs:
   build-and-test:
@@ -35,14 +35,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout wrapup
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.4.1 (Unix)
+      - name: Install standalone up v0.4.2 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -52,7 +52,7 @@ jobs:
           "$HOME/.local/bin/up" version --verbose
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.4.1 (Windows)
+      - name: Install standalone up v0.4.2 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:

@@ -2957,3 +2957,32 @@
     flex: 1 1 0;
   }
 }
+
+/* ============================================================================
+ * Website Accessibility, CJK Readability & Reduced-Motion Guards
+ * ============================================================================ */
+
+.app-main {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.wu-btn-primary:focus-visible,
+.wu-btn-secondary:focus-visible,
+.wu-bento-card:focus-visible,
+.ic-card:focus-visible,
+.ic-cat-btn:focus-visible,
+.sb-cat-btn:focus-visible {
+  outline: var(--wu-focus-ring-width, 2px) solid var(--wu-focus-ring-color, var(--border-focus));
+  outline-offset: var(--wu-focus-ring-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wu-bento-card,
+  .ic-card,
+  .wu-btn-primary,
+  .wu-btn-secondary {
+    transition: none;
+  }
+}
+

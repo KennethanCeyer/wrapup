@@ -19,6 +19,8 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: var(--leading-normal);
+  word-break: keep-all;
+  overflow-wrap: break-word;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -35,6 +37,85 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+/* ============================================================================
+ * Accessibility Primitives (Skip-to-Content, Screen-Reader Utility, Focus Ring)
+ * ============================================================================ */
+
+.wu-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wu-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: var(--wu-z-skip-link, 200);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border: 2px solid var(--wu-focus-ring-color, var(--border-focus));
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  transform: translateY(-200%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wu-skip-link:focus,
+.wu-skip-link:focus-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  outline: var(--wu-focus-ring-width, 2px) solid var(--wu-focus-ring-color, var(--border-focus));
+  outline-offset: var(--wu-focus-ring-offset, 2px);
+}
+
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex="-1"]),
+  [role="button"],
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"]
+):focus-visible {
+  outline: var(--wu-focus-ring-width, 2px) solid var(--wu-focus-ring-color, var(--border-focus));
+  outline-offset: var(--wu-focus-ring-offset, 2px);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.docs-search-box:focus-within,
+.search-input-wrap:focus-within,
+.header-search:focus-within {
+  border-color: var(--border-focus);
+  outline: var(--wu-focus-ring-width, 2px) solid var(--wu-focus-ring-color, var(--border-focus));
+  outline-offset: 1px;
+}
+
+.docs-search-input:focus-visible,
+.search-input:focus-visible,
+.search-input-field:focus-visible,
+.header-search-input:focus-visible {
+  outline: none;
 }
 
 .tnum {
@@ -88,7 +169,7 @@ textarea {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--wu-z-header, 40);
   width: 100%;
   background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--border-subtle);
@@ -198,7 +279,7 @@ textarea {
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 45;
+  z-index: var(--wu-z-mega, 45);
   max-height: calc(100vh - var(--header-height) - 20px);
   background-color: var(--bg-canvas);
   border-top: 1px solid var(--border-subtle);
@@ -359,7 +440,7 @@ textarea {
 .mobile-drawer {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--wu-z-drawer, 60);
   background-color: var(--bg-canvas);
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
@@ -1353,6 +1434,7 @@ textarea {
 .copy-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 4px 10px;
   min-height: 28px;
@@ -1363,13 +1445,23 @@ textarea {
   font-family: var(--font-mono);
   font-size: 11.5px;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .code-action-btn:hover,
 .copy-btn:hover {
   color: var(--text-primary);
   border-color: var(--border-strong);
+}
+
+.copy-btn.is-copied {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.copy-btn.is-copied i {
+  transform: scale(1.08);
 }
 
 .code-pre {
@@ -2308,11 +2400,16 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   transition: transform var(--dur-base) var(--ease-out-expo), border-color var(--dur-fast) var(--ease-standard);
 }
 
-.showcase-spotlight-card:hover,
+.showcase-spotlight-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--text-primary);
+}
+
 .showcase-spotlight-card:focus-visible {
   transform: translateY(-2px);
   border-color: var(--text-primary);
-  outline: none;
+  outline: var(--wu-focus-ring-width, 2px) solid var(--wu-focus-ring-color, var(--border-focus));
+  outline-offset: var(--wu-focus-ring-offset, 2px);
 }
 
 .showcase-spotlight-media {
@@ -2443,6 +2540,17 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .showcase-marquee-row-fwd .showcase-marquee-track,
   .showcase-marquee-row-rev .showcase-marquee-track {
     animation: none;
@@ -2454,7 +2562,8 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   .showcase-spotlight-card {
     scroll-snap-align: start;
   }
-  .wu-fade-up {
+  .wu-fade-up,
+  .wu-spin {
     animation: none;
   }
 }
@@ -3640,6 +3749,12 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
     flex-wrap: wrap;
     gap: 8px;
   }
+  .code-action-btn,
+  .copy-btn {
+    min-width: var(--wu-touch-target-min, 44px);
+    min-height: var(--wu-touch-target-min, 44px);
+    padding: 8px 12px;
+  }
   .code-pre {
     padding: var(--space-3);
     font-size: 12px;
@@ -3726,7 +3841,10 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
   }
 }
 
-/* Shared responsive table scroll, media, code & grid overflow guards for all wrapup sites */
+/* ============================================================================
+ * Shared Responsive Overflow Guards (Consumer Compatibility Boundaries)
+ * ============================================================================ */
+
 .docs-layout > *,
 .docs-shell > *,
 .docs-article > *,
@@ -3739,17 +3857,14 @@ html[data-theme="light"] .theme-asset-dark { display: none; }
 
 .ref-table-wrap,
 .table-wrap,
-.md-table-wrap,
-.docs-table-wrap,
-.wu-table-wrap {
+.md-table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-:where(.docs-article, .markdown-body) img,
-:where(.docs-article, .markdown-body) video {
+:where(.docs-article, .markdown-body) :is(img, video) {
   max-width: 100%;
   height: auto;
 }

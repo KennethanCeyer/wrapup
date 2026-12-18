@@ -59,6 +59,19 @@
   --header-height: 64px;
   --max-width: 1200px;
 
+  /* Component Accessibility, Touch & Layering Token Boundaries */
+  --wu-focus-ring-width: 2px;
+  --wu-focus-ring-offset: 2px;
+  --wu-focus-ring-color: var(--border-focus);
+  --wu-touch-target-min: 44px;
+  --wu-z-header: 40;
+  --wu-z-mega: 45;
+  --wu-z-dropdown: 50;
+  --wu-z-drawer: 60;
+  --wu-z-modal: 80;
+  --wu-z-toast: 110;
+  --wu-z-skip-link: 200;
+
   /* Kinetic monochrome motion tokens */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);

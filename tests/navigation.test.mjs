@@ -313,9 +313,11 @@ test("SiteFooter renders links, socials, compact grouped ecosystem directory, co
   assert.ok(view.container.querySelector(".wu-footer-eco-row-core"));
   assert.ok(view.container.querySelector(".wu-footer-eco-row-tools"));
   assert.ok(view.container.querySelector(".wu-footer-eco-row-libs"));
-  assert.ok(view.container.querySelectorAll(".wu-footer-eco-link").length >= 23);
+  assert.ok(view.container.querySelectorAll(".wu-footer-eco-link").length >= 24);
   assert.ok(view.container.textContent.includes("upstudio"));
   assert.ok(view.container.textContent.includes("uplight"));
+  assert.ok(view.container.textContent.includes("up.orm"));
+  assert.ok(view.container.querySelector('a.wu-footer-eco-link[href="https://orm.uplang.dev"]'));
   assert.ok(view.container.textContent.includes("up.audio"));
   assert.ok(!view.container.textContent.includes("up.game"));
   assert.ok(!view.container.textContent.includes("up.graphics"));

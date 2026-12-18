@@ -257,6 +257,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                     onSwitchLanguage={hdrLang ? setLangDemo : undefined}
                     repoUrl={hdrRepo ? "https://github.com/KennethanCeyer/wrapup" : undefined}
                     autoHide={false}
+                    showSkipLink={false}
                 />
                 <div className="sb-preview-body">
                     <div className="sb-preview-meta">
@@ -428,6 +429,8 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 activeSlug={matchedSlug}
                 navigate={setDemoRoute}
                 theme={stageTheme}
+                asMain={false}
+                mainId="sb-docs-preview"
             />
         }
 
