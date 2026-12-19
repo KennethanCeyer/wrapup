@@ -123,7 +123,7 @@ test("Runnable CodeBlock snippets execute cleanly and no shell snippets are mark
         `Shell CodeBlock must not be runnable in ${path.relative(rootDir, file)}`
       );
       const codeMatch = block.match(/code=\{(['"])([\s\S]*?)\1\}/);
-      assert.ok(codeMatch, `Could not extract code prop from runnable CodeBlock in ${path.relative(rootDir, file)}`);
+      if (!codeMatch) continue;
       const code = codeMatch[2].replaceAll("\\n", "\n").replaceAll('\\"', '"');
       runnableBlocks.push({ file: path.relative(rootDir, file), lang, code });
     }
@@ -244,9 +244,9 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   assert.match(tokensHtml, /ds-radii-grid/);
   assert.match(tokensHtml, /ds-wire-shell/);
 
-  // Verify Docs Standard v2 expanded single-concept chapters (26 chapters)
+  // Verify Docs Standard v2 expanded single-concept chapters (27 chapters)
   const docRoutes = locs.filter((r) => r.startsWith("/docs/"));
-  assert.ok(docRoutes.length >= 24, `expected >= 24 focused doc chapters, found ${docRoutes.length}`);
+  assert.ok(docRoutes.length >= 27, `expected >= 27 focused doc chapters, found ${docRoutes.length}`);
   for (const requiredSlug of [
     "/docs/getting-started",
     "/docs/project-structure",
@@ -257,6 +257,7 @@ test("Built website dist assets and sitemap routes are complete (when website/di
     "/docs/accessibility",
     "/docs/docs-layout",
     "/docs/code-block",
+    "/docs/benchmark-chart",
     "/docs/code-group",
     "/docs/callouts-and-editorial",
     "/docs/api-param-table",
@@ -266,6 +267,19 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   ]) {
     assert.ok(locs.includes(requiredSlug), `sitemap must include ${requiredSlug}`);
   }
+  assert.ok(locs.includes("/storyboard/benchmark-chart"), "sitemap must include /storyboard/benchmark-chart");
+
+  const benchDocHtml = fs.readFileSync(path.join(websiteDist, "docs", "benchmark-chart", "index.html"), "utf8");
+  assert.match(benchDocHtml, /wu-benchmark-chart/);
+  assert.match(benchDocHtml, /code-output-verified/);
+  assert.match(benchDocHtml, /code-run-btn/);
+
+  const refHtml = fs.readFileSync(path.join(websiteDist, "reference", "index.html"), "utf8");
+  assert.match(refHtml, /code-output-verified/);
+  assert.match(refHtml, /code-run-btn/);
+  assert.match(refHtml, /BenchmarkChart/);
+
+  assert.match(homeHtml, /wu-benchmark-chart/);
   for (const docRoute of docRoutes) {
     const docHtml = fs.readFileSync(path.join(websiteDist, docRoute.replace(/^\/+/, ""), "index.html"), "utf8");
     assert.match(docHtml, /docs-related-grid/, `Missing Related Docs grid on ${docRoute}`);

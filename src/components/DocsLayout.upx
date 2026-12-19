@@ -609,6 +609,8 @@ export func DocsLayout({
                 title={sec.codeTitle}
                 lang={sec.codeLang || "up"}
                 code={sec.code}
+                output={sec.codeOutput || sec.verifiedOutput}
+                verifiedLabel={sec.verifiedLabel}
                 showLineNumbers={Boolean(sec.showLineNumbers)}
                 highlightLines={sec.highlightLines}
                 runnable={Boolean(sec.runnable && onExecuteCode)}

@@ -18,6 +18,7 @@ import {
     TableOfContents,
     Accordion,
     CodeBlock,
+    BenchmarkChart,
     CopyButton,
     Callout,
     Checklist,
@@ -50,6 +51,13 @@ import {
 } from 'wrapup'
 import { STORYBOARD_GROUPS, STORYBOARD_ITEMS, findStoryboardItem } from '../data/storyboard.upx'
 import { WRAPUP_DOC_CHAPTERS, WRAPUP_DOC_GROUPS } from '../data/docs.upx'
+import {
+    VERIFIED_LABEL,
+    SAMPLE_BENCHMARK_SUITES,
+    SAMPLE_BENCHMARK_ENV,
+    getReferenceSnippetOutput,
+    executeReferenceSnippet
+} from '../lib/snippetRunner.upx'
 
 const SAMPLE_CAST = [
     '{"version":2,"width":64,"height":10,"title":"wrapup-demo"}',
@@ -200,6 +208,8 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     const [tabDemo, setTabDemo] = useState("overview")
     const [langDemo, setLangDemo] = useState("en")
     const [accMulti, setAccMulti] = useState(false)
+    const [benchCompact, setBenchCompact] = useState(false)
+    const [benchScope, setBenchScope] = useState(true)
     const [calloutTone, setCalloutTone] = useState("info")
     const [searchVal, setSearchVal] = useState("")
     const [headerQuery, setHeaderQuery] = useState("")
@@ -504,11 +514,36 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 title="hello.up"
                 lang="up"
                 code={'func main() {\n    const target = "wrapup"\n    print("Hello from " + target)\n}'}
+                output={"Hello from wrapup\n"}
+                verifiedLabel="verified with up 0.4.2"
                 runnable={true}
-                onExecute={async () => ({ ok: true, output: "Hello from wrapup\n", engine: "sandbox preview", elapsedMs: 2 })}
+                onExecute={async () => ({ ok: true, output: "Hello from wrapup\n", engine: "upx VM", elapsedMs: 2 })}
                 actionLabel="Inspect Docs"
-                onAction={() => navigate("/docs/content-components")}
+                onAction={() => navigate("/docs/code-block")}
             />
+        }
+
+        if item.id === "benchmark-chart" {
+            return <div>
+                <div className="sb-controls-row" style={{ marginBottom: "14px" }}>
+                    <button
+                        type="button"
+                        className={benchScope ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setBenchScope((v) => !v)}
+                    >Scope Filter: {benchScope ? "On" : "Off"}</button>
+                    <button
+                        type="button"
+                        className={benchCompact ? "sb-ctrl-btn is-active" : "sb-ctrl-btn"}
+                        onClick={() => setBenchCompact((v) => !v)}
+                    >Compact Mode: {benchCompact ? "On" : "Off"}</button>
+                </div>
+                <BenchmarkChart
+                    suites={SAMPLE_BENCHMARK_SUITES}
+                    env={SAMPLE_BENCHMARK_ENV}
+                    showScopeFilter={benchScope}
+                    compact={benchCompact}
+                />
+            </div>
         }
 
         if item.id === "copy-button" {
@@ -943,7 +978,15 @@ export func StoryboardPage({ componentId, navigate, theme }) {
 
             <section>
                 <h2 className="sb-panel-heading">Usage Example (.upx)</h2>
-                <CodeBlock title={item.name + ".upx"} lang="upx" code={item.code} />
+                <CodeBlock
+                    title={item.name + ".upx"}
+                    lang="upx"
+                    code={item.code}
+                    output={getReferenceSnippetOutput(item.id)}
+                    verifiedLabel={VERIFIED_LABEL}
+                    runnable={true}
+                    onExecute={(src) => executeReferenceSnippet(item.id, src)}
+                />
             </section>
 
             <section id="sb-props">

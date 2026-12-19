@@ -160,7 +160,7 @@ test("deep interaction coverage for SiteHeader, DocsLayout, CodeBlock, ImageLigh
   }));
   await fireClick(cb.container.querySelector(".code-run-btn"));
   assert.ok(cb.container.querySelector(".pg-error").textContent.includes("syntax err"));
-  await fireClick(cb.container.querySelector(".code-output .code-actions button:first-child"));
+  await fireClick(cb.container.querySelector(".code-output .code-open-btn"));
   assert.equal(openedCode, "bad()");
   await cb.unmount();
 

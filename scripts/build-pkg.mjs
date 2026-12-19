@@ -138,6 +138,7 @@ export declare function Steps(props: Record<string, any>): ReactNode;
 export declare function FileTree(props: Record<string, any>): ReactNode;
 export declare function APIParamTable(props: Record<string, any>): ReactNode;
 export declare function DataTable(props: Record<string, any>): ReactNode;
+export declare function BenchmarkChart(props: Record<string, any>): ReactNode;
 export declare function Skeleton(props: Record<string, any>): ReactNode;
 export declare function MarkdownRenderer(props: Record<string, any>): ReactNode;
 export declare function ImageLightbox(props: Record<string, any>): ReactNode;

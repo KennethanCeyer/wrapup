@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
     AmbientHeroCanvas,
     AnimatedRoles,
+    BenchmarkChart,
     CopyButton,
     PoweredByWrapup,
     CodeBlock,
@@ -12,8 +13,16 @@ import {
     FileChip
 } from 'wrapup'
 import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
+import {
+    WRAPUP_VERSION,
+    VERIFIED_LABEL,
+    SAMPLE_BENCHMARK_SUITES,
+    SAMPLE_BENCHMARK_ENV,
+    getHomeHeroVerifiedOutput,
+    executeHomeHeroSnippet
+} from '../lib/snippetRunner.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v" + WRAPUP_VERSION + "/wrapup-" + WRAPUP_VERSION + ".tgz"
 
 const HERO_CODE = "import 'wrapup/styles.css'\nimport { SiteHeader, DocsLayout, SiteFooter } from 'wrapup'\n\nexport func App({ route, navigate, theme, toggleTheme }) {\n    return <>\n        <SiteHeader\n            brand={{ name: \"mysite\", badge: \"v1.0\", href: \"/\" }}\n            navItems={[{ label: \"Docs\", href: \"/docs\", isDocs: true }]}\n            docsChapters={CHAPTERS}\n            route={route}\n            navigate={navigate}\n            theme={theme}\n            toggleTheme={toggleTheme}\n        />\n        <DocsLayout chapters={CHAPTERS} activeSlug=\"intro\" navigate={navigate} theme={theme} />\n        <SiteFooter brandName=\"mysite\" metaText=\"Apache-2.0\" navigate={navigate} />\n    </>\n}"
 
@@ -29,7 +38,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div className="wu-hero-copy">
-                        <p className="section-eyebrow">wrapup v0.2.16</p>
+                        <p className="section-eyebrow">wrapup v{WRAPUP_VERSION}</p>
                         <h1 className="wu-hero-title">
                             Flat monochrome UI.<br />
                             <span className="wu-hero-role-line">
@@ -37,7 +46,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                             </span>
                         </h1>
                         <p className="wu-hero-lead">
-                            37 accessible components and 10 utilities crafted in .upx for cohesive docs portals, web apps, and mobile PWAs.
+                            {STORYBOARD_ITEMS.length - 1} accessible components and 10 utilities crafted in .upx for cohesive docs portals, web apps, and mobile PWAs.
                         </p>
                         <div className="wu-hero-actions">
                             <button type="button" className="wu-btn-primary" onClick={() => navigate("/storyboard")}>
@@ -111,7 +120,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                                         variant="primary"
                                         size="sm"
                                         icon="ri-play-line"
-                                        label="Explore 37 Components"
+                                        label={"Explore " + String(STORYBOARD_ITEMS.length - 1) + " Components"}
                                         onClick={() => navigate("/storyboard")}
                                     />
                                     <ActionButton
@@ -123,7 +132,15 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                                 </div>
                             </div>
                             : <div className="wu-hero-code">
-                                <CodeBlock title="src/App.upx" lang="upx" code={HERO_CODE} />
+                                <CodeBlock
+                                    title="src/App.upx"
+                                    lang="upx"
+                                    code={HERO_CODE}
+                                    output={getHomeHeroVerifiedOutput()}
+                                    verifiedLabel={VERIFIED_LABEL}
+                                    runnable={true}
+                                    onExecute={executeHomeHeroSnippet}
+                                />
                             </div>}
                     </div>
                 </div>
@@ -315,6 +332,31 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
             </div>
         </section>
 
+        <section className="wu-section wu-bench-section">
+            <div className="wu-container">
+                <div className="wu-section-head">
+                    <div>
+                        <p className="section-eyebrow">Canonical Monochrome Charts</p>
+                        <h2 className="wu-section-title">BenchmarkChart out of the box</h2>
+                        <p className="wu-section-lead">
+                            Aligned with up standards using --bar-primary, --bar-secondary, and --bar-track tokens, sortable workload tabs, tabular numerals, and collapsible hardware provenance.
+                        </p>
+                    </div>
+                    <div className="wu-hero-actions">
+                        <button type="button" className="wu-btn-secondary" onClick={() => navigate("/docs/benchmark-chart")}>
+                            <span>BenchmarkChart Docs</span>
+                            <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
+                <BenchmarkChart
+                    suites={SAMPLE_BENCHMARK_SUITES}
+                    env={SAMPLE_BENCHMARK_ENV}
+                    showScopeFilter={true}
+                />
+            </div>
+        </section>
+
         <section className="wu-section wu-index-section">
             <div className="wu-container">
                 <div className="wu-index-grid">
@@ -339,6 +381,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                     <div className="wu-index-col">
                         <p className="wu-index-head">Components</p>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/code-block")}>CodeBlock & Live Run</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/benchmark-chart")}>BenchmarkChart</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/code-group")}>CodeGroup</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/api-param-table")}>APIParamTable & DataTable</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/overlays-and-feedback")}>Dialogs, Drawers & Toasts</button>

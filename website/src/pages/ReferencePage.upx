@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SearchInput, CodeBlock, HeadingAnchor, scrollToCurrentHash } from 'wrapup'
 import { STORYBOARD_GROUPS, STORYBOARD_ITEMS } from '../data/storyboard.upx'
+import { VERIFIED_LABEL, getReferenceSnippetOutput, executeReferenceSnippet } from '../lib/snippetRunner.upx'
 
 export func ReferencePage({ navigate }) {
     const [query, setQuery] = useState("")
@@ -22,13 +23,15 @@ export func ReferencePage({ navigate }) {
         return false
     })
 
+    const componentCount = STORYBOARD_ITEMS.length - 1
+
     return <div className="wu-container wu-page-wrap">
         <p className="section-eyebrow">Complete API Reference</p>
         <h1 className="wu-section-title" style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>
-            37 Components & 10 Utilities
+            {componentCount} Components & 10 Utilities
         </h1>
         <p className="wu-section-lead">
-            Every exported symbol in wrapup with full prop definitions, default values, accessibility behavior, and direct links to its interactive Storyboard canvas.
+            Every exported symbol in wrapup with full prop definitions, default values, accessibility behavior, verified runnable usage snippets, and direct links to its interactive Storyboard canvas.
         </p>
 
         <div style={{ maxWidth: "460px", marginBottom: "32px" }}>
@@ -73,7 +76,15 @@ export func ReferencePage({ navigate }) {
                             </tbody>
                         </table>
                     </div>
-                    <CodeBlock title={item.name + " usage"} lang="upx" code={item.code} />
+                    <CodeBlock
+                        title={item.name + " usage"}
+                        lang="upx"
+                        code={item.code}
+                        output={getReferenceSnippetOutput(item.id)}
+                        verifiedLabel={VERIFIED_LABEL}
+                        runnable={true}
+                        onExecute={(src) => executeReferenceSnippet(item.id, src)}
+                    />
                 </div>)}
             </section>
         })}

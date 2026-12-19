@@ -6,6 +6,7 @@ import {
     AnimatedRoles,
     APIParamTable,
     Badge,
+    BenchmarkChart,
     BottomSheet,
     Callout,
     Checklist,
@@ -37,6 +38,7 @@ import {
     rovingIndex,
     runSearchQuery
 } from 'wrapup'
+import { SAMPLE_BENCHMARK_SUITES, SAMPLE_BENCHMARK_ENV } from '../lib/snippetRunner.upx'
 
 const CSS_LAYERS_META = [
     { file: "tokens.css", scope: "Design Tokens + UpLight", desc: "Light/Dark surfaces, typography scale, 4px spacing, radii, focus ring, z-index, and UpLight syntax variables." },
@@ -359,6 +361,8 @@ export func CodeBlockPreviewWidget() {
                 showLineNumbers={lineNums}
                 highlightLines={hl}
                 code={"func greet(name: str) -> str {\n    return \"Hello, \" + name\n}\n\nfunc main() {\n    print(greet(\"wrapup\"))\n}"}
+                output={"Hello, wrapup\n"}
+                verifiedLabel="verified with up 0.4.2"
                 runnable={true}
                 onExecute={async () => ({ ok: true, output: "Hello, wrapup\n", engine: "upx preview", elapsedMs: 1 })}
             />
@@ -371,9 +375,9 @@ export func CodeGroupPreviewWidget() {
         <CodeGroup
             syncKey="docs-demo-pm"
             tabs={[
-                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add wrapup@0.2.16" },
-                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" },
-                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" }
+                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add wrapup@0.2.17" },
+                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.17/wrapup-0.2.17.tgz" },
+                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.17/wrapup-0.2.17.tgz" }
             ]}
         />
         <CodeGroup
@@ -618,6 +622,33 @@ export func AppMobilePreviewWidget() {
     </div>
 }
 
+export func BenchmarkChartPreviewWidget() {
+    const [showScope, setShowScope] = useState(true)
+    const [compact, setCompact] = useState(false)
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Interactive Flat Monochrome BenchmarkChart</span>
+            <div className="doc-pill-row">
+                <button type="button" className={showScope ? "ds-copy-chip is-active" : "ds-copy-chip"} onClick={() => setShowScope((v) => !v)}>
+                    {showScope ? "Scope Tabs: On" : "Scope Tabs: Off"}
+                </button>
+                <button type="button" className={compact ? "ds-copy-chip is-active" : "ds-copy-chip"} onClick={() => setCompact((v) => !v)}>
+                    {compact ? "Compact: On" : "Compact: Off"}
+                </button>
+            </div>
+        </div>
+        <div className="doc-live-pad">
+            <BenchmarkChart
+                suites={SAMPLE_BENCHMARK_SUITES}
+                env={SAMPLE_BENCHMARK_ENV}
+                showScopeFilter={showScope}
+                compact={compact}
+            />
+        </div>
+    </div>
+}
+
 export func ComponentDocWidget({ widgetId, theme, navigate }) {
     if widgetId === "css-layers-preview" { return <CssLayersPreviewWidget /> }
     if widgetId === "a11y-focus-preview" { return <A11yFocusPreviewWidget /> }
@@ -628,6 +659,7 @@ export func ComponentDocWidget({ widgetId, theme, navigate }) {
     if widgetId === "tabs-switchers-preview" { return <TabsSwitchersPreviewWidget /> }
     if widgetId === "site-footer-preview" { return <SiteFooterPreviewWidget /> }
     if widgetId === "code-block-preview" { return <CodeBlockPreviewWidget /> }
+    if widgetId === "benchmark-chart-preview" { return <BenchmarkChartPreviewWidget /> }
     if widgetId === "code-group-preview" { return <CodeGroupPreviewWidget /> }
     if widgetId === "editorial-preview" { return <EditorialPreviewWidget /> }
     if widgetId === "datatable-preview" { return <DataTablePreviewWidget /> }

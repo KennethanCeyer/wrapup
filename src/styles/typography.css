@@ -149,47 +149,6 @@
 .tok-tag { color: var(--tok-tag); font-weight: 500; }
 .tok-op { color: var(--tok-op); }
 
-.code-output {
-  border-top: 1px solid var(--border-subtle);
-  background-color: var(--bg-subtle);
-}
-
-.code-output-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--text-secondary);
-}
-
-.code-output-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.code-output-time {
-  color: var(--text-tertiary);
-}
-
-.code-output-pre {
-  margin: 0;
-  padding: 12px 14px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
-  overflow-x: auto;
-  color: var(--text-primary);
-}
-
-.pg-error {
-  color: var(--status-danger);
-}
-
 .page-preview-card {
   display: flex;
   align-items: center;

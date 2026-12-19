@@ -54,7 +54,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/uptrans" version
 
-      - name: Lint, build, verify coverage, and pack wrapup package
+      - name: Lint, build, verify coverage, verify 100% snippets, and pack wrapup package
         shell: bash
         run: |
           set -euo pipefail
@@ -62,6 +62,7 @@ jobs:
           npm install
           npm run build
           npm run test:coverage
+          npm run test:snippets
           npm pack --silent
 
       - name: Build static wrapup.uplang.dev website
@@ -76,9 +77,11 @@ jobs:
           test -f dist/index.html
           test -f dist/storyboard/index.html
           test -f dist/storyboard/bottom-sheet/index.html
+          test -f dist/storyboard/benchmark-chart/index.html
           test -f dist/storyboard/step-slider/index.html
           test -f dist/storyboard/live-activity-fold/index.html
           test -f dist/docs/app-mobile-ui/index.html
+          test -f dist/docs/benchmark-chart/index.html
           test -f dist/reference/index.html
           test -f dist/attribution/index.html
           test -f dist/sitemap.xml
@@ -125,10 +128,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for route in "/" "/storyboard" "/storyboard/bottom-sheet" "/storyboard/step-slider" "/storyboard/live-activity-fold" "/docs/app-mobile-ui" "/reference"; do
+          for route in "/" "/storyboard" "/storyboard/benchmark-chart" "/storyboard/bottom-sheet" "/storyboard/step-slider" "/storyboard/live-activity-fold" "/docs/benchmark-chart" "/docs/app-mobile-ui" "/reference"; do
             curl -sfL --max-time 20 -o /dev/null -w "https://wrapup.uplang.dev${route} -> HTTP %{http_code} (%{time_total}s)\n" "https://wrapup.uplang.dev${route}"
           done
           HOME_HTML="$(curl -sfL --max-time 20 "https://wrapup.uplang.dev/")"
           grep -Fq "wrapup v0.2" <<< "$HOME_HTML"
+          grep -Fq "wu-benchmark-chart" <<< "$HOME_HTML"
+          REF_HTML="$(curl -sfL --max-time 20 "https://wrapup.uplang.dev/reference")"
+          grep -Fq "code-output-verified" <<< "$REF_HTML"
           BS_HTML="$(curl -sfL --max-time 20 "https://wrapup.uplang.dev/storyboard/bottom-sheet")"
           grep -Fq "BottomSheet" <<< "$BS_HTML"

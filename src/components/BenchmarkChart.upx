@@ -1,0 +1,308 @@
+// Canonical flat monochrome horizontal bar BenchmarkChart aligned with up (repos/up/website) standards.
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { rovingIndex } from '../utils/focus.upx'
+
+func getMetricValue(row, metricDef) {
+    if !row { return 0 }
+    if metricDef && metricDef.field && typeof row[metricDef.field] === "number" {
+        return row[metricDef.field]
+    }
+    if metricDef && metricDef.id === "mem" && typeof row.mem === "number" {
+        return row.mem
+    }
+    if typeof row.time === "number" { return row.time }
+    if typeof row.value === "number" { return row.value }
+    return 0
+}
+
+func formatMetricValue(val, decimals) {
+    const n = Number(val)
+    if !Number.isFinite(n) { return "0" }
+    if typeof decimals === "number" && decimals >= 0 {
+        return n.toFixed(decimals)
+    }
+    return n.toFixed(1)
+}
+
+export func BenchmarkChart({
+    suites,
+    env,
+    defaultSuiteId,
+    defaultMetric,
+    defaultScope,
+    showScopeFilter,
+    syncHash,
+    compact,
+    sortDirection,
+    timeLabel,
+    memLabel,
+    sourceLabel,
+    envButtonLabel,
+    envHideLabel,
+    ariaLabel,
+    className
+}) {
+    const allSuites = Array.isArray(suites) ? suites : []
+    const envPanelId = useId() + "-env"
+    const tabRefs = useRef([])
+
+    const scopeGroups = useMemo(() => {
+        const list = []
+        const seen = {}
+        for (let i = 0; i < allSuites.length; i = i + 1) {
+            const g = allSuites[i].group
+            if g && !seen[g] {
+                seen[g] = true
+                list.push(g)
+            }
+        }
+        return list
+    }, [allSuites])
+
+    const [activeScope, setActiveScope] = useState(defaultScope || "All")
+    const visibleSuites = useMemo(() => {
+        if !showScopeFilter || activeScope === "All" || scopeGroups.length <= 1 {
+            return allSuites
+        }
+        const filtered = allSuites.filter((s) => s.group === activeScope)
+        return filtered.length > 0 ? filtered : allSuites
+    }, [allSuites, showScopeFilter, activeScope, scopeGroups])
+
+    const initialId = defaultSuiteId || (allSuites.length > 0 ? allSuites[0].id : "")
+    const [activeId, setActiveId] = useState(initialId)
+    const [metricId, setMetricId] = useState(defaultMetric || "time")
+    const [showEnv, setShowEnv] = useState(false)
+
+    useEffect(() => {
+        if !syncHash || typeof window === "undefined" || allSuites.length === 0 { return }
+        const syncFromHash = () => {
+            const raw = window.location.hash ? window.location.hash.slice(1) : ""
+            if raw === "" { return }
+            for (let i = 0; i < allSuites.length; i = i + 1) {
+                if allSuites[i].id === raw {
+                    setActiveId(raw)
+                    if showScopeFilter && allSuites[i].group {
+                        setActiveScope("All")
+                    }
+                    break
+                }
+            }
+        }
+        syncFromHash()
+        window.addEventListener("hashchange", syncFromHash)
+        return () => window.removeEventListener("hashchange", syncFromHash)
+    }, [syncHash, allSuites, showScopeFilter])
+
+    if visibleSuites.length === 0 { return null }
+
+    let suite = visibleSuites[0]
+    let activeIdx = 0
+    for (let i = 0; i < visibleSuites.length; i = i + 1) {
+        if visibleSuites[i].id === activeId {
+            suite = visibleSuites[i]
+            activeIdx = i
+            break
+        }
+    }
+
+    const rows = Array.isArray(suite.rows) ? suite.rows : []
+    const hasMemData = !suite.noMem && rows.some((r) => typeof r.mem === "number")
+    const metricDefs = Array.isArray(suite.metrics) && suite.metrics.length > 0
+        ? suite.metrics
+        : (hasMemData
+            ? [
+                {
+                    id: "time",
+                    label: timeLabel || ("Time (" + (suite.unitTime || suite.unit || "ms") + ")"),
+                    unit: suite.unitTime || suite.unit || "ms",
+                    field: "time",
+                    higherIsBetter: Boolean(suite.higherIsBetter)
+                },
+                {
+                    id: "mem",
+                    label: memLabel || ("Peak RSS (" + (suite.unitMem || "MB") + ")"),
+                    unit: suite.unitMem || "MB",
+                    field: "mem",
+                    higherIsBetter: false
+                }
+            ]
+            : [
+                {
+                    id: "time",
+                    label: timeLabel || ("Time (" + (suite.unitTime || suite.unit || "ms") + ")"),
+                    unit: suite.unitTime || suite.unit || "ms",
+                    field: "time",
+                    higherIsBetter: Boolean(suite.higherIsBetter)
+                }
+            ])
+
+    let activeMetric = metricDefs[0]
+    for (let i = 0; i < metricDefs.length; i = i + 1) {
+        if metricDefs[i].id === metricId {
+            activeMetric = metricDefs[i]
+            break
+        }
+    }
+
+    const higherIsBetter = typeof activeMetric.higherIsBetter === "boolean"
+        ? activeMetric.higherIsBetter
+        : Boolean(suite.higherIsBetter)
+    const unit = activeMetric.unit != null ? activeMetric.unit : (suite.unitTime || suite.unit || "")
+    const resolvedSort = sortDirection || (higherIsBetter ? "desc" : "asc")
+
+    const sorted = resolvedSort === "none"
+        ? rows.slice()
+        : rows.slice().sort((a, b) => {
+            const av = getMetricValue(a, activeMetric)
+            const bv = getMetricValue(b, activeMetric)
+            return resolvedSort === "desc" ? (bv - av) : (av - bv)
+        })
+
+    let maxVal = 0
+    for (let i = 0; i < sorted.length; i = i + 1) {
+        const v = getMetricValue(sorted[i], activeMetric)
+        if v > maxVal { maxVal = v }
+    }
+    if maxVal <= 0 { maxVal = 1 }
+
+    let baselineVal = 0
+    for (let i = 0; i < sorted.length; i = i + 1) {
+        if sorted[i].highlight {
+            baselineVal = getMetricValue(sorted[i], activeMetric)
+            break
+        }
+    }
+
+    const handleSuiteKeyDown = (e) => {
+        const nextIdx = rovingIndex(activeIdx, visibleSuites.length, e.key, null, "horizontal")
+        if nextIdx !== activeIdx {
+            e.preventDefault()
+            setActiveId(visibleSuites[nextIdx].id)
+            const targetBtn = tabRefs.current[nextIdx]
+            if targetBtn && targetBtn.focus { targetBtn.focus() }
+        }
+    }
+
+    const wrapCls = className ? ("wu-benchmark-chart " + className) : "wu-benchmark-chart"
+    const envToolchain = env ? (env.compiler || env.toolchain || "") : ""
+    const envHardwareParts = env ? [env.cpu, env.ram, env.os].filter(Boolean) : []
+    const envRules = env && Array.isArray(env.rules) ? env.rules : []
+
+    return <div className={wrapCls} data-testid="wu-benchmark-chart">
+        {showScopeFilter && scopeGroups.length > 1 && <div className="chart-scope-bar">
+            <div className="tab-strip tab-strip-compact" role="tablist" aria-label="Benchmark scope">
+                {["All"].concat(scopeGroups).map((grp) => <button
+                    key={grp}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeScope === grp}
+                    className={activeScope === grp ? "tab-btn is-active" : "tab-btn"}
+                    onClick={() => {
+                        setActiveScope(grp)
+                        if grp !== "All" {
+                            const firstInGroup = allSuites.find((s) => s.group === grp)
+                            if firstInGroup { setActiveId(firstInGroup.id) }
+                        }
+                    }}
+                >{grp}</button>)}
+            </div>
+        </div>}
+
+        <div className="chart-toolbar">
+            <div className="tab-strip" role="tablist" aria-label={ariaLabel || "Benchmark suites"} onKeyDown={handleSuiteKeyDown}>
+                {visibleSuites.map((s, idx) => <button
+                    key={s.id}
+                    ref={(el) => { tabRefs.current[idx] = el }}
+                    type="button"
+                    role="tab"
+                    tabIndex={s.id === suite.id ? 0 : -1}
+                    aria-selected={s.id === suite.id}
+                    className={s.id === suite.id ? "tab-btn is-active" : "tab-btn"}
+                    onClick={() => setActiveId(s.id)}
+                >
+                    {s.label}
+                </button>)}
+            </div>
+            {metricDefs.length > 1 && <div className="tab-strip" role="group" aria-label="Metric toggle">
+                {metricDefs.map((m) => <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={activeMetric.id === m.id}
+                    className={activeMetric.id === m.id ? "tab-btn is-active" : "tab-btn"}
+                    onClick={() => setMetricId(m.id)}
+                >
+                    {m.label}
+                </button>)}
+            </div>}
+        </div>
+
+        <div className="chart-panel">
+            <div className="chart-meta">
+                <div>
+                    <h3 className="chart-heading">{suite.title || suite.label}</h3>
+                    <span className="chart-unit tnum">
+                        {(higherIsBetter ? "Higher is better" : "Lower is better") + (unit ? " (" + unit + ")" : "")}
+                    </span>
+                </div>
+                <div className="chart-source-actions">
+                    {suite.sourceUrl && <a
+                        href={suite.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="code-action-btn chart-src-btn"
+                    >
+                        <i className="ri-code-s-slash-line" aria-hidden="true" />
+                        <span>{suite.sourceLabel || sourceLabel || "View Source"}</span>
+                        <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                    </a>}
+                </div>
+            </div>
+
+            <div className="chart-rows">
+                {sorted.map((row, rIdx) => {
+                    const rowLabel = row.lang || row.label || ("Item " + String(rIdx + 1))
+                    const val = getMetricValue(row, activeMetric)
+                    const pct = Math.max(2, Math.round((val / maxVal) * 1000) / 10)
+                    const ratio = row.ratio != null
+                        ? String(row.ratio)
+                        : (baselineVal > 0 && !row.highlight ? (val / baselineVal).toFixed(1) + "x" : "")
+                    const formatted = formatMetricValue(val, activeMetric.decimals != null ? activeMetric.decimals : suite.decimals)
+                    return <div key={rowLabel + "-" + rIdx} className={row.highlight ? "chart-row is-highlight" : "chart-row"}>
+                        <span className="chart-lang">{rowLabel}</span>
+                        <div className="chart-track" aria-hidden="true">
+                            <div className="chart-fill" style={{ width: pct + "%" }} />
+                        </div>
+                        <span className="chart-val tnum">
+                            {formatted}{unit ? " " + unit : ""}{ratio !== "" && !compact ? " (" + ratio + ")" : ""}
+                        </span>
+                    </div>
+                })}
+            </div>
+
+            {(suite.note || env) && <div className="chart-note">
+                {suite.note && <span>{suite.note}</span>}
+                {env && <div>
+                    <button
+                        type="button"
+                        className="code-action-btn chart-env-btn"
+                        aria-expanded={showEnv}
+                        aria-controls={envPanelId}
+                        onClick={() => setShowEnv((prev) => !prev)}
+                    >
+                        <i className={showEnv ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"} aria-hidden="true" />
+                        <span>{showEnv
+                            ? (envHideLabel || "Hide test environment & caveats")
+                            : (envButtonLabel || "Test environment & fairness caveats")}</span>
+                    </button>
+                </div>}
+                {env && showEnv && <div id={envPanelId} className="chart-env-details">
+                    {envHardwareParts.length > 0 && <div className="tnum">Hardware: {envHardwareParts.join(" / ")}</div>}
+                    {envToolchain && <div>Toolchain: {envToolchain}</div>}
+                    {envRules.length > 0 && <ul>
+                        {envRules.map((r, idx) => <li key={idx}>{r}</li>)}
+                    </ul>}
+                </div>}
+            </div>}
+        </div>
+    </div>
+}

@@ -1,4 +1,4 @@
-// Syntax-highlighted CodeBlock with Copy button, optional line numbers, line highlights, async execution, and inline output pane.
+// Syntax-highlighted CodeBlock with Copy button, optional line numbers, line highlights, pre-verified output, async execution, and inline Run/Re-run/Reset/Clear controls.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton.upx'
 import { highlightCode, highlightLine } from '../utils/syntax.upx'
@@ -38,6 +38,8 @@ export func CodeBlock({
     code,
     title,
     lang,
+    output,
+    verifiedLabel,
     runnable,
     onExecute,
     actionLabel,
@@ -56,6 +58,8 @@ export func CodeBlock({
     const baseLine = typeof startLine === "number" && startLine > 0 ? startLine : 1
     const highlightMap = useMemo(() => parseHighlightLines(highlightLines), [highlightLines])
     const hasLineDecoration = Boolean(showLineNumbers) || Object.keys(highlightMap).length > 0
+    const hasVerifiedOutput = typeof output === "string" && output.length > 0
+    const canExecute = Boolean(runnable && onExecute)
 
     const highlighted = useMemo(() => {
         if !hasLineDecoration {
@@ -108,6 +112,9 @@ export func CodeBlock({
     const blockCls = className ? ("code-block " + className) : "code-block"
     const preCls = hasLineDecoration ? "code-pre has-lines" : "code-pre"
     const isShell = resolvedLang === "bash" || resolvedLang === "sh" || resolvedLang === "shell"
+    const runBtnText = running ? "Running..." : (runResult != null ? "Re-run" : "Run")
+    const runBtnIcon = running ? "ri-loader-4-line" : (runResult != null ? "ri-refresh-line" : "ri-play-fill")
+    const runBtnAria = running ? "Running code snippet" : (runResult != null ? "Re-run code snippet" : "Run code snippet")
 
     return <div className={blockCls}>
         <div className="code-header">
@@ -116,23 +123,24 @@ export func CodeBlock({
                 <span>{title || resolvedLang}</span>
             </span>
             <div className="code-actions">
-                {runnable && onExecute && <button
+                {canExecute && <button
                     type="button"
                     className="code-action-btn code-run-btn"
                     onClick={handleRun}
                     disabled={running}
                     aria-busy={running}
+                    aria-label={runBtnAria}
                 >
-                    <i className={running ? "ri-loader-4-line" : "ri-play-fill"} aria-hidden="true" />
-                    <span>{running ? "Running..." : "Run"}</span>
+                    <i className={runBtnIcon} aria-hidden="true" />
+                    <span>{runBtnText}</span>
                 </button>}
                 {actionLabel && onAction && <button
                     type="button"
-                    className="code-action-btn"
+                    className="code-action-btn code-pg-btn"
                     onClick={() => onAction(source)}
                 >
                     <i className="ri-external-link-line" aria-hidden="true" />
-                    <span>{actionLabel}</span>
+                    <span className="code-action-label-pg">{actionLabel}</span>
                 </button>}
                 <CopyButton text={source} className="code-action-btn" showText={true} label="Copy" copiedLabel="Copied" />
             </div>
@@ -140,7 +148,7 @@ export func CodeBlock({
         <pre className={preCls}>
             <code>{highlighted}</code>
         </pre>
-        {runResult != null && <div className="code-output" role="region" aria-label="Execution output" aria-live="polite">
+        {runResult != null && <div className="code-output code-output-live" role="region" aria-label="Execution output" aria-live="polite">
             <div className="code-output-bar">
                 <div className="code-output-meta">
                     <i className={runResult.ok ? "ri-terminal-line" : "ri-error-warning-line"} aria-hidden="true" />
@@ -150,18 +158,28 @@ export func CodeBlock({
                     </span>
                 </div>
                 <div className="code-actions">
-                    {onAction && <button type="button" className="code-action-btn" onClick={() => onAction(source)}>
+                    {canExecute && <button
+                        type="button"
+                        className="code-action-btn code-rerun-btn"
+                        onClick={handleRun}
+                        disabled={running}
+                        aria-label="Re-run code snippet"
+                    >
+                        <i className={running ? "ri-loader-4-line" : "ri-refresh-line"} aria-hidden="true" />
+                        <span>{running ? "Running..." : "Re-run"}</span>
+                    </button>}
+                    {onAction && <button type="button" className="code-action-btn code-open-btn" onClick={() => onAction(source)}>
                         <i className="ri-external-link-line" aria-hidden="true" />
                         <span>{actionLabel || "Open"}</span>
                     </button>}
                     <button
                         type="button"
-                        className="code-action-btn"
+                        className="code-action-btn code-reset-btn"
                         onClick={() => setRunResult(null)}
-                        aria-label="Clear output"
+                        aria-label={hasVerifiedOutput ? "Reset to verified output" : "Clear output"}
                     >
-                        <i className="ri-close-line" aria-hidden="true" />
-                        <span>Clear</span>
+                        <i className={hasVerifiedOutput ? "ri-restart-line" : "ri-close-line"} aria-hidden="true" />
+                        <span>{hasVerifiedOutput ? "Reset" : "Clear"}</span>
                     </button>
                 </div>
             </div>
@@ -169,6 +187,28 @@ export func CodeBlock({
                 {runResult.output}
                 {!runResult.ok && <div className="pg-error">{runResult.output ? "\n" : ""}Error: {runResult.error}</div>}
             </pre>
+        </div>}
+        {runResult == null && hasVerifiedOutput && <div className="code-output code-output-verified" role="region" aria-label="Verified compiler output">
+            <div className="code-output-bar">
+                <div className="code-output-meta">
+                    <i className="ri-check-double-line" aria-hidden="true" />
+                    <span>Output</span>
+                    <span className="code-output-time tnum">{verifiedLabel || "verified with up"}</span>
+                </div>
+                {canExecute && <div className="code-actions">
+                    <button
+                        type="button"
+                        className="code-action-btn code-run-inline-btn"
+                        onClick={handleRun}
+                        disabled={running}
+                        aria-label="Run code snippet"
+                    >
+                        <i className={running ? "ri-loader-4-line" : "ri-play-line"} aria-hidden="true" />
+                        <span>{running ? "Running..." : "Run"}</span>
+                    </button>
+                </div>}
+            </div>
+            <pre className="code-output-pre">{output}</pre>
         </div>}
     </div>
 }

@@ -100,6 +100,11 @@
   --accent-soft: rgba(16, 18, 22, 0.06);
   --accent-contrast: #ffffff;
 
+  /* Canonical monochrome chart bar tokens */
+  --bar-primary: #101216;
+  --bar-secondary: #a1a1aa;
+  --bar-track: #f0f0f2;
+
   --status-success: #27272a;
   --status-success-soft: rgba(16, 18, 22, 0.06);
   --status-warning: #3f3f46;
@@ -185,6 +190,10 @@
     --accent-soft: rgba(255, 255, 255, 0.08);
     --accent-contrast: #000000;
 
+    --bar-primary: #ffffff;
+    --bar-secondary: #52525b;
+    --bar-track: #18181b;
+
     --status-success: #e4e4e7;
     --status-success-soft: rgba(255, 255, 255, 0.08);
     --status-warning: #d4d4d8;
@@ -228,6 +237,10 @@ html[data-theme="light"],
   --accent-soft: rgba(16, 18, 22, 0.06);
   --accent-contrast: #ffffff;
 
+  --bar-primary: #101216;
+  --bar-secondary: #a1a1aa;
+  --bar-track: #f0f0f2;
+
   --status-success: #27272a;
   --status-success-soft: rgba(16, 18, 22, 0.06);
   --status-warning: #3f3f46;
@@ -269,6 +282,10 @@ html[data-theme="dark"],
   --accent: #ffffff;
   --accent-soft: rgba(255, 255, 255, 0.08);
   --accent-contrast: #000000;
+
+  --bar-primary: #ffffff;
+  --bar-secondary: #52525b;
+  --bar-track: #18181b;
 
   --status-success: #e4e4e7;
   --status-success-soft: rgba(255, 255, 255, 0.08);

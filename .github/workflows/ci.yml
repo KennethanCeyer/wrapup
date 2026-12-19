@@ -113,6 +113,9 @@ jobs:
       - name: Verify >=95% coverage
         run: npm run test:coverage
 
+      - name: Verify 100% individual website snippets
+        run: npm run test:snippets
+
       - name: Pack local wrapup tarball
         run: npm pack --silent
 

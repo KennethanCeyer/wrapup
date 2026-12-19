@@ -292,6 +292,15 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.wu-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
 .wu-bento-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

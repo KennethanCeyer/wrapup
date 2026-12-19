@@ -39,15 +39,15 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeGroup: {
                     syncKey: "wrapup-install-pm",
                     tabs: [
-                        { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" },
-                        { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add react react-dom\nupkg add wrapup@0.2.16" },
-                        { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add react react-dom\nbun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" }
+                        { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.17/wrapup-0.2.17.tgz" },
+                        { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add react react-dom\nupkg add wrapup@0.2.17" },
+                        { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add react react-dom\nbun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.17/wrapup-0.2.17.tgz" }
                     ]
                 },
                 output: {
                     label: "Expected Install Output",
                     meta: "Node.js 20+",
-                    text: "added 3 packages in 1.4s\nwrapup@0.2.16 — 56 components, 13 utilities, 9 CSS layers ready."
+                    text: "added 3 packages in 1.4s\nwrapup@0.2.17 — 57 components, 13 utilities, 9 CSS layers ready."
                 }
             },
             {
@@ -499,6 +499,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live tokenizeLine() inspection",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "keyword: \"export\"\nkeyword: \"func\"\ntype: \"App\"\nplain: \"() { \"\nkeyword: \"return\"\noperator: \"<\"\ntag: \"Docs\"\noperator: \"/>\"\nplain: \" }\"\n",
                 code: "import { tokenizeLine } from 'wrapup'\n\nconst tokens = tokenizeLine('export func App() { return <Docs /> }', 'upx')\nconsole.log(tokens)",
                 output: {
                     label: "Sample Token Stream (Click Run above for live execution)",
@@ -777,6 +779,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live chapterToMarkdown() runner",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "# Quick Demo\n\nSerialized from chapter data.\n\n## Run Check\n\n> **Tip**: Keep snippets copyable.\n\n```bash\nup build\n```\n\n**Output**\n\n```text\nBuilt 27 routes in 0.4s\n```\n\n## Related Docs\n\n- [Dark & Light Theming](/docs/theming) — Token overrides\n",
                 code: "import { chapterToMarkdown } from 'wrapup'\n\nconst md = chapterToMarkdown(chapter, '/docs')\nconsole.log(md)",
                 output: {
                     label: "Sample Markdown Export",
@@ -819,6 +823,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live BM25 runSearchQuery()",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "1. Typography (/docs/typography) — Docs / Design System\n2. Fluid Type Scale (/docs/typography) — Typography\n3. Tabular Numerals (.tnum) (/docs/typography) — Typography\n",
                 code: "import { buildDocsSearchIndex, runSearchQuery } from 'wrapup'\n\nconst index = buildDocsSearchIndex({ chapters: DOC_CHAPTERS, docsBasePath: '/docs' })\nconst hits = runSearchQuery(index, 'typgoraphy', 3)\nconsole.log(hits)",
                 output: {
                     label: "Top Ranked Matches",
@@ -853,6 +859,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Route matching helpers",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "normalizePath('/docs/theming/') => \"/docs/theming\"\nisRouteActive(p, '/docs/theming') => true\nisRouteActive(p, '/docs', { matchPrefix: true }) => true\n",
                 code: "import { normalizePath, isRouteActive } from 'wrapup'\n\nconst p = normalizePath('/docs/theming/')\nconsole.log(isRouteActive(p, '/docs/theming'))\nconsole.log(isRouteActive(p, '/docs', { matchPrefix: true }))",
                 output: {
                     label: "Route Evaluation Result",
@@ -887,6 +895,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live ecosystem catalog check",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "Total ecosystem sites: 23\nCurrent active site: wrapup (https://wrapup.uplang.dev)\n",
                 code: "import { getEcosystemSites } from 'wrapup'\n\nconst sites = getEcosystemSites('wrapup')\nconsole.log(sites.length, sites.find((s) => s.current))",
                 output: {
                     label: "Ecosystem Directory Snapshot",
@@ -933,6 +943,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live parseHighlightLines()",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "{\n  \"1\": true,\n  \"3\": true,\n  \"4\": true,\n  \"5\": true,\n  \"8\": true\n}\n",
                 code: "import { parseHighlightLines } from 'wrapup'\n\nconsole.log(parseHighlightLines('1, 3-5, 8'))",
                 output: {
                     label: "Parsed Highlight Map",
@@ -942,9 +954,63 @@ export const WRAPUP_DOC_CHAPTERS = [
                 apiParams: [
                     { name: "code", type: "string", required: true, description: "Raw source text highlighted via UpLight." },
                     { name: "lang", type: "string", defaultValue: "\"up\"", description: "Language grammar (`up`, `upx`, `js`, `ts`, `css`, `html`, `json`, `toml`, `bash`)." },
+                    { name: "output", type: "string", description: "Pre-verified stdout rendered inside `.code-output-verified` below the snippet." },
+                    { name: "verifiedLabel", type: "string", defaultValue: "\"verified with up\"", description: "Provenance tag displayed beside the verified check icon." },
                     { name: "showLineNumbers", type: "boolean", defaultValue: "false", description: "Renders tabular line numbers along the left gutter." },
                     { name: "highlightLines", type: "string | number[]", description: "Highlights specific lines or inclusive ranges (e.g. `\"2-4, 9\"`)." },
-                    { name: "runnable", type: "boolean", defaultValue: "false", description: "Shows the Run button when paired with `onExecute`." }
+                    { name: "runnable", type: "boolean", defaultValue: "false", description: "Shows inline Run / Re-run / Reset / Clear controls when paired with `onExecute`." }
+                ]
+            }
+        ]
+    },
+    {
+        slug: "benchmark-chart",
+        group: "Components",
+        title: "BenchmarkChart",
+        subtitle: "Canonical flat monochrome horizontal bar chart with --bar-* tokens",
+        description: "Share the exact flat monochrome horizontal bar chart across every official package: workload tab-strip, optional scope and metric toggles, tabular numerals, ratio badges, View Source button, and collapsible hardware provenance.",
+        related: [
+            { slug: "api-param-table" },
+            { slug: "color-palette" },
+            { slug: "code-block" }
+        ],
+        sections: [
+            {
+                id: "live-benchmark-chart",
+                heading: "Interactive Monochrome BenchmarkChart",
+                callouts: [
+                    {
+                        tone: "mental-model",
+                        title: "Canonical Bar Tokens",
+                        badge: "Tokens",
+                        body: "`BenchmarkChart` uses `--bar-primary` (`#101216` / `#ffffff`) for the highlighted target row, `--bar-secondary` (`#a1a1aa` / `#52525b`) for peers, and `--bar-track` (`#f0f0f2` / `#18181b`) for the full-width track — with zero drop shadows."
+                    },
+                    {
+                        tone: "comparison",
+                        title: "BenchmarkChart vs DataTable",
+                        badge: "Decision",
+                        body: "Use `BenchmarkChart` when comparing ranked quantitative workloads with a highlighted reference target; use `DataTable` for searchable multi-column records."
+                    }
+                ],
+                body: "Switch workload tabs with clicks or Arrow keys, toggle Time vs Peak RSS metrics, and expand the hardware provenance caveats below.",
+                widget: "benchmark-chart-preview"
+            },
+            {
+                id: "benchmark-chart-usage",
+                heading: "Usage & Props (Live Run)",
+                body: "Pass `suites` and optional `env` provenance to render a canonical benchmark panel. Click **Run** to verify ascending bar sort and relative ratio calculation.",
+                codeTitle: "Live BenchmarkChart sort & ratio check",
+                codeLang: "js",
+                runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "BenchmarkChart (SSR Pipeline, sorted asc, ms):\n  CSS 9-layer compaction: 18.4 ms (1.0x)\n  Entity leak audit (70+ HTML): 42.6 ms (2.3x)\n  uptrans emit-js (67 mods): 312.0 ms (17.0x)\n  Full SSR prerender: 486.0 ms (26.4x)\n",
+                code: "import { BenchmarkChart } from 'wrapup'\n\n<BenchmarkChart\n    suites={BENCH_SUITES}\n    env={BENCH_ENV}\n    showScopeFilter={true}\n/>",
+                apiParams: [
+                    { name: "suites", type: "BenchmarkSuite[]", required: true, description: "Array of workloads `{ id, label, title, rows, unitTime?, unitMem?, noMem?, metrics?, group?, sourceUrl?, note? }`." },
+                    { name: "env", type: "{ cpu?, ram?, os?, compiler?, rules? }", description: "Optional collapsible hardware and fairness provenance panel." },
+                    { name: "showScopeFilter", type: "boolean", defaultValue: "false", description: "Renders a group/scope tab strip above the workload bar when suites have multiple `group` values." },
+                    { name: "compact", type: "boolean", defaultValue: "false", description: "Hides relative ratio badges (e.g. `2.1x`) for narrow embeds." },
+                    { name: "syncHash", type: "boolean", defaultValue: "false", description: "Synchronizes the active workload tab with `window.location.hash`." }
                 ]
             }
         ]
@@ -1206,6 +1272,8 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live formatErrorMessage()",
                 codeLang: "js",
                 runnable: true,
+                verifiedLabel: "verified with wrapup 0.2.17",
+                codeOutput: "{\n  \"summary\": \"Build worker busy\",\n  \"detail\": null,\n  \"code\": 503\n}\n",
                 code: "import { formatErrorMessage } from 'wrapup'\n\nconst out = formatErrorMessage('{\"error\":{\"code\":503,\"message\":\"Build worker busy\"}}')\nconsole.log(out)",
                 output: {
                     label: "Unwrapped Error Object",

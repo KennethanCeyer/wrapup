@@ -10,6 +10,7 @@ const SSR_CASES = [
   ["APIParamTable", () => React.createElement(wrapup.APIParamTable, { params: [{ name: "id", type: "string", description: "Unique ID" }] }), /wu-api-table/],
   ["AttributionGallery", () => React.createElement(wrapup.AttributionGallery, null), /Powered by/],
   ["Badge", () => React.createElement(wrapup.Badge, { variant: "solid" }, "New"), /wu-badge/],
+  ["BenchmarkChart", () => React.createElement(wrapup.BenchmarkChart, { suites: [{ id: "s1", label: "Bench", title: "Latency", unitTime: "ms", rows: [{ lang: "up", time: 10, highlight: true }] }] }), /wu-benchmark-chart/],
   ["BottomNav", () => React.createElement(wrapup.BottomNav, { items: [{ id: "h", label: "Home", icon: "ri-home-line" }], activeId: "h" }), /wu-bottom-nav/],
   ["Callout", () => React.createElement(wrapup.Callout, { tone: "info", title: "Note", body: "Accessible" }), /wu-callout/],
   ["Checklist", () => React.createElement(wrapup.Checklist, { items: ["One", "Two"] }), /checklist-container/],

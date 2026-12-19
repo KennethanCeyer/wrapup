@@ -65,7 +65,7 @@ describe("Modular CSS & Design Token Integrity", () => {
     assert.deepEqual([...undefinedVars], [], `Undefined CSS custom properties referenced without fallback: ${[...undefinedVars].join(", ")}`);
   });
 
-  it("enforces zero drop-shadow policy and minmax(0, 1fr) grid discipline across every CSS layer", () => {
+  it("enforces zero drop-shadow policy and minmax(0, 1fr) grid discipline across every CSS layer and website CSS", () => {
     for (const layer of EXPECTED_LAYERS) {
       const css = fs.readFileSync(path.join(rootDir, "src", "styles", layer), "utf8");
       for (const m of css.matchAll(/box-shadow\s*:\s*([^;]+);/gi)) {
@@ -77,6 +77,34 @@ describe("Modular CSS & Design Token Integrity", () => {
         `Bare 1fr grid-template-columns found in src/styles/${layer}`
       );
     }
+
+    const siteCssPath = path.join(rootDir, "website", "src", "styles", "site.css");
+    if (fs.existsSync(siteCssPath)) {
+      const siteCss = fs.readFileSync(siteCssPath, "utf8");
+      for (const m of siteCss.matchAll(/box-shadow\s*:\s*([^;]+);/gi)) {
+        assert.equal(m[1].trim(), "none", `Disallowed box-shadow in website/src/styles/site.css: ${m[0]}`);
+      }
+    }
+  });
+
+  it("defines canonical monochrome chart bar tokens in Light and Dark themes", () => {
+    const tokensCss = fs.readFileSync(path.join(rootDir, "src", "styles", "tokens.css"), "utf8");
+    const lightBlock = tokensCss.match(/html\[data-theme="light"\][\s\S]*?\{([\s\S]*?)\n\}/);
+    const darkBlock = tokensCss.match(/html\[data-theme="dark"\][\s\S]*?\{([\s\S]*?)\n\}/);
+    const mediaDarkBlock = tokensCss.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*?:root:not\(\[data-theme="light"\]\)\s*\{([\s\S]*?)\n\s*\}/);
+    assert.ok(lightBlock && darkBlock && mediaDarkBlock, "Expected explicit light, dark, and prefers-color-scheme dark blocks");
+
+    assert.match(lightBlock[1], /--bar-primary:\s*#101216;/);
+    assert.match(lightBlock[1], /--bar-secondary:\s*#a1a1aa;/);
+    assert.match(lightBlock[1], /--bar-track:\s*#f0f0f2;/);
+
+    assert.match(darkBlock[1], /--bar-primary:\s*#ffffff;/);
+    assert.match(darkBlock[1], /--bar-secondary:\s*#52525b;/);
+    assert.match(darkBlock[1], /--bar-track:\s*#18181b;/);
+
+    assert.match(mediaDarkBlock[1], /--bar-primary:\s*#ffffff;/);
+    assert.match(mediaDarkBlock[1], /--bar-secondary:\s*#52525b;/);
+    assert.match(mediaDarkBlock[1], /--bar-track:\s*#18181b;/);
   });
 
   it("defines complete Light and Dark theme token parity in tokens.css", () => {
