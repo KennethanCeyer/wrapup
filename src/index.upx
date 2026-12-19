@@ -66,4 +66,5 @@ export { UPLIGHT_SYNTAX_TOKENS, getSyntaxTokenClass, tokenizeLine, highlightLine
 export { WRAPUP_ATTRIBUTION_URL, WRAPUP_ATTRIBUTION_TEXT, WRAPUP_ATTRIBUTION_PREFIX, WRAPUP_ATTRIBUTION_HANDLE, ATTRIBUTION_SNIPPETS, getAttributionSnippet } from './utils/attribution.upx'
 export { formatDuration } from './utils/duration.upx'
 export { DEFAULT_ERROR_MESSAGES, formatErrorMessage } from './utils/errorFormat.upx'
+export { resolveSiteId, resolveContentGroup, sanitizeSlug, normalizeEngine, sanitizeCapability, extractErrorLineNumber, sanitizeErrorSignature, classifyRunError, trackEvent, trackPageView, trackCodeRun } from './utils/analytics.upx'
 export { UPLIGHT_THEMES, UPLIGHT_DARK, UPLIGHT_LIGHT, UPLIGHT_DUSK, UPLIGHT_PAPER, getUpLightTheme, toTermrecTheme } from '@kennethanceyer/uplight'

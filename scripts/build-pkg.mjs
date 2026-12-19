@@ -253,6 +253,17 @@ export declare function getAttributionSnippet(id: string): { id: string; label: 
 export declare function formatDuration(seconds: number): string;
 export declare const DEFAULT_ERROR_MESSAGES: Record<string, string>;
 export declare function formatErrorMessage(raw: unknown, options?: { messages?: Partial<Record<string, string>>; maxInlineLength?: number }): { summary: string; detail: string | null; code: number | string | null };
+export declare function resolveSiteId(explicitSite?: string): string;
+export declare function resolveContentGroup(route?: string): string;
+export declare function sanitizeSlug(raw?: string, maxLen?: number): string;
+export declare function normalizeEngine(rawEngine?: string): string;
+export declare function sanitizeCapability(rawCap?: string): string;
+export declare function extractErrorLineNumber(rawError?: string, explicitLine?: number): number;
+export declare function sanitizeErrorSignature(rawError?: string): string;
+export declare function classifyRunError(rawError?: string, blockedCapability?: string): { category: string; code: string; signature: string; capability: string };
+export declare function trackEvent(name: string, params?: Record<string, any>): void;
+export declare function trackPageView(route?: string, meta?: { title?: string; site?: string }): void;
+export declare function trackCodeRun(info: Record<string, any>): void;
 `;
 
 const VERIFY_DTS = `export interface EntityViolation {

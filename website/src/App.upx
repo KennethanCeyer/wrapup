@@ -10,7 +10,8 @@ import {
     scrollToElementById,
     resolveInitialTheme,
     applyTheme,
-    toggleThemeValue
+    toggleThemeValue,
+    trackPageView
 } from 'wrapup'
 import { HomePage } from './pages/HomePage.upx'
 import { StoryboardPage } from './pages/StoryboardPage.upx'
@@ -166,7 +167,9 @@ export func App({ initialPath }) {
 
     useEffect(() => {
         if typeof document === "undefined" { return }
-        document.title = getRouteMeta(route).title
+        const meta = getRouteMeta(route)
+        document.title = meta.title
+        trackPageView(route, { title: meta.title, site: "wrapup" })
     }, [route])
 
     const toggleTheme = () => {

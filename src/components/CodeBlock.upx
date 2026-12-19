@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CopyButton } from './CopyButton.upx'
 import { highlightCode, highlightLine } from '../utils/syntax.upx'
+import { trackCodeRun, resolveSiteId } from '../utils/analytics.upx'
 
 export func parseHighlightLines(spec) {
     const set = {}
@@ -47,7 +48,11 @@ export func CodeBlock({
     showLineNumbers,
     highlightLines,
     startLine,
-    className
+    className,
+    gaSite,
+    gaSurface,
+    gaPreset,
+    gaTrackRun
 }) {
     const [running, setRunning] = useState(false)
     const [runResult, setRunResult] = useState(null)
@@ -87,26 +92,48 @@ export func CodeBlock({
         setRunResult(null)
     }, [source])
 
+    const resolvedGaSite = gaSite || resolveSiteId("")
+    const resolvedGaSurface = gaSurface || "code_block"
+
     const handleRun = async () => {
         if running || !onExecute { return }
         const seq = runSeqRef.current + 1
         runSeqRef.current = seq
         setRunning(true)
+        let finalRes = null
         try {
             const res = await onExecute(source)
             if runSeqRef.current !== seq { return }
+            finalRes = res
             setRunResult(res)
         } catch (err) {
             if runSeqRef.current !== seq { return }
-            setRunResult({
+            finalRes = {
                 ok: false,
                 output: "",
                 error: String(err && err.message ? err.message : err),
                 engine: "runtime",
                 elapsedMs: 0
-            })
+            }
+            setRunResult(finalRes)
         }
         setRunning(false)
+        if gaTrackRun !== false && finalRes != null {
+            trackCodeRun({
+                site: resolvedGaSite,
+                surface: resolvedGaSurface,
+                preset: gaPreset || title || resolvedLang || "snippet",
+                modified: false,
+                code: source,
+                ok: finalRes.ok,
+                engine: finalRes.engine,
+                elapsedMs: finalRes.elapsedMs,
+                error: finalRes.error,
+                errorLine: finalRes.errorLine,
+                blockedCapability: finalRes.blockedCapability,
+                fallbackReason: finalRes.fallbackReason
+            })
+        }
     }
 
     const blockCls = className ? ("code-block " + className) : "code-block"
@@ -130,6 +157,9 @@ export func CodeBlock({
                     disabled={running}
                     aria-busy={running}
                     aria-label={runBtnAria}
+                    data-ga-event="code_run"
+                    data-ga-site={resolvedGaSite}
+                    data-ga-surface={resolvedGaSurface}
                 >
                     <i className={runBtnIcon} aria-hidden="true" />
                     <span>{runBtnText}</span>
@@ -164,6 +194,9 @@ export func CodeBlock({
                         onClick={handleRun}
                         disabled={running}
                         aria-label="Re-run code snippet"
+                        data-ga-event="code_run"
+                        data-ga-site={resolvedGaSite}
+                        data-ga-surface={resolvedGaSurface}
                     >
                         <i className={running ? "ri-loader-4-line" : "ri-refresh-line"} aria-hidden="true" />
                         <span>{running ? "Running..." : "Re-run"}</span>
@@ -202,6 +235,9 @@ export func CodeBlock({
                         onClick={handleRun}
                         disabled={running}
                         aria-label="Run code snippet"
+                        data-ga-event="code_run"
+                        data-ga-site={resolvedGaSite}
+                        data-ga-surface={resolvedGaSurface}
                     >
                         <i className={running ? "ri-loader-4-line" : "ri-play-line"} aria-hidden="true" />
                         <span>{running ? "Running..." : "Run"}</span>
