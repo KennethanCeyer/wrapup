@@ -38,7 +38,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div className="wu-hero-copy">
-                        <p className="section-eyebrow">wrapup v{WRAPUP_VERSION}</p>
+                        <p className="section-eyebrow">{"wrapup v" + WRAPUP_VERSION}</p>
                         <h1 className="wu-hero-title">
                             Flat monochrome UI.<br />
                             <span className="wu-hero-role-line">
