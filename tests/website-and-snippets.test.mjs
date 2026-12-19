@@ -244,6 +244,40 @@ test("Built website dist assets and sitemap routes are complete (when website/di
   assert.match(tokensHtml, /ds-radii-grid/);
   assert.match(tokensHtml, /ds-wire-shell/);
 
+  // Verify Docs Standard v2 expanded single-concept chapters (26 chapters)
+  const docRoutes = locs.filter((r) => r.startsWith("/docs/"));
+  assert.ok(docRoutes.length >= 24, `expected >= 24 focused doc chapters, found ${docRoutes.length}`);
+  for (const requiredSlug of [
+    "/docs/getting-started",
+    "/docs/project-structure",
+    "/docs/css-and-layers",
+    "/docs/theming",
+    "/docs/testing-and-coverage",
+    "/docs/migration-guide",
+    "/docs/accessibility",
+    "/docs/docs-layout",
+    "/docs/code-block",
+    "/docs/code-group",
+    "/docs/callouts-and-editorial",
+    "/docs/api-param-table",
+    "/docs/file-tree",
+    "/docs/overlays-and-feedback",
+    "/docs/routing-and-tabs",
+  ]) {
+    assert.ok(locs.includes(requiredSlug), `sitemap must include ${requiredSlug}`);
+  }
+  for (const docRoute of docRoutes) {
+    const docHtml = fs.readFileSync(path.join(websiteDist, docRoute.replace(/^\/+/, ""), "index.html"), "utf8");
+    assert.match(docHtml, /docs-related-grid/, `Missing Related Docs grid on ${docRoute}`);
+  }
+  const docsLayoutHtml = fs.readFileSync(path.join(websiteDist, "docs", "docs-layout", "index.html"), "utf8");
+  assert.match(docsLayoutHtml, /docs-result/);
+  assert.match(docsLayoutHtml, /data-tone="mental-model"/);
+  assert.match(docsLayoutHtml, /code-run-btn/);
+
+  const codeGroupHtml = fs.readFileSync(path.join(websiteDist, "docs", "code-group", "index.html"), "utf8");
+  assert.match(codeGroupHtml, /wu-code-group/);
+
   for (const route of locs) {
     const htmlPath =
       route === "/"
@@ -284,6 +318,7 @@ test("Documentation and website copy contain zero leaked internal tooling commen
     path.join(rootDir, "docs", "COMPONENTS.md"),
     path.join(rootDir, "docs", "DOCS_PANEL_SPEC.md"),
     path.join(rootDir, "website", "src", "data", "docs.upx"),
+    path.join(rootDir, "website", "src", "components", "ComponentDocWidgets.upx"),
     path.join(rootDir, "website", "src", "data", "icons.upx"),
     path.join(rootDir, "website", "src", "data", "storyboard.upx"),
     path.join(rootDir, "website", "src", "pages", "IconsPage.upx"),

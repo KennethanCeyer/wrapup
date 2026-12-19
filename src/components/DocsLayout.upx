@@ -1,4 +1,4 @@
-// Unified 3-column DocsLayout with IntersectionObserver scroll-spy ToC, mobile chapters & ToC drawers, Copy as Markdown, CodeGroup/APIParamTable/FileTree support, and pager.
+// Unified 3-column DocsLayout with scroll-spy ToC, multi-callouts, execution output/result panels, demo cast/lightbox, Related Docs grid, mobile drawers, Copy as Markdown, and pager.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CodeBlock } from './CodeBlock.upx'
 import { CodeGroup } from './CodeGroup.upx'
@@ -7,12 +7,78 @@ import { CopyButton } from './CopyButton.upx'
 import { HeadingAnchor } from './HeadingAnchor.upx'
 import { APIParamTable } from './APIParamTable.upx'
 import { FileTree } from './FileTree.upx'
+import { ImageLightbox } from './ImageLightbox.upx'
+import { TermrecPlayer } from './TermrecPlayer.upx'
 import { renderInline } from '../utils/inlineMarkdown.upx'
 import { scrollToCurrentHash, scrollToElementById } from '../utils/router.upx'
 import { FOCUSABLE_SELECTOR, trapFocusKeyDown } from '../utils/focus.upx'
 
-export func chapterToMarkdown(chapter) {
+func normalizeSectionOutput(raw) {
+    if raw == null { return null }
+    if typeof raw === "string" {
+        return {
+            kind: "text",
+            label: "Output",
+            status: "ok",
+            text: raw
+        }
+    }
+    if typeof raw !== "object" { return null }
+    const status = raw.status || "ok"
+    if raw.headers && raw.rows {
+        return {
+            kind: "table",
+            label: raw.label || raw.title || "Result",
+            meta: raw.meta || "",
+            status: status,
+            headers: raw.headers,
+            rows: raw.rows,
+            caption: raw.caption || ""
+        }
+    }
+    if raw.json !== undefined {
+        const pretty = typeof raw.json === "string" ? raw.json : JSON.stringify(raw.json, null, 2)
+        return {
+            kind: "json",
+            label: raw.label || raw.title || "JSON Result",
+            meta: raw.meta || "",
+            status: status,
+            text: pretty,
+            caption: raw.caption || ""
+        }
+    }
+    if raw.widget || raw.render {
+        return {
+            kind: "preview",
+            label: raw.label || raw.title || "Live Result",
+            meta: raw.meta || "",
+            status: status,
+            widget: raw.widget || "",
+            render: raw.render || null,
+            caption: raw.caption || ""
+        }
+    }
+    return {
+        kind: raw.kind || "text",
+        label: raw.label || raw.title || "Output",
+        meta: raw.meta || "",
+        status: status,
+        text: raw.text != null ? String(raw.text) : (raw.content != null ? String(raw.content) : ""),
+        caption: raw.caption || ""
+    }
+}
+
+func formatCalloutMarkdown(callout) {
+    if !callout { return "" }
+    const prefix = callout.title ? ("**" + callout.title + "**" + (callout.body ? ": " : "")) : ""
+    const body = callout.body || ""
+    const text = (prefix + body).trim()
+    return text ? ("> " + text) : ""
+}
+
+export func chapterToMarkdown(chapter, docsBasePath) {
     if !chapter { return "" }
+    const base = docsBasePath || "/docs"
     const out = []
     if chapter.title { out.push("# " + chapter.title) }
     if chapter.description { out.push("", chapter.description) }
@@ -20,6 +86,16 @@ export func chapterToMarkdown(chapter) {
     for (let i = 0; i < secs.length; i = i + 1) {
         const sec = secs[i]
         if sec.heading { out.push("", "## " + sec.heading) }
+        if sec.callout {
+            const line = formatCalloutMarkdown(sec.callout)
+            if line { out.push("", line) }
+        }
+        if sec.callouts && sec.callouts.length > 0 {
+            for (let c = 0; c < sec.callouts.length; c = c + 1) {
+                const line = formatCalloutMarkdown(sec.callouts[c])
+                if line { out.push("", line) }
+            }
+        }
         if sec.body { out.push("", sec.body) }
         if sec.paragraphs {
             for (let p = 0; p < sec.paragraphs.length; p = p + 1) {
@@ -47,6 +123,23 @@ export func chapterToMarkdown(chapter) {
                 out.push("", "```" + (tab.lang || "bash"), "# " + tab.label, tab.code || "", "```")
             }
         }
+        const normOut = normalizeSectionOutput(sec.output != null ? sec.output : sec.result)
+        if normOut {
+            if normOut.kind === "table" {
+                out.push("", "**" + normOut.label + "**", "")
+                out.push("| " + normOut.headers.join(" | ") + " |")
+                out.push("| " + normOut.headers.map(() => "---").join(" | ") + " |")
+                for (let r = 0; r < normOut.rows.length; r = r + 1) {
+                    out.push("| " + normOut.rows[r].join(" | ") + " |")
+                }
+            } else if normOut.kind === "json" {
+                out.push("", "**" + normOut.label + "**", "", "```json", normOut.text, "```")
+            } else if normOut.kind === "preview" {
+                out.push("", "> **" + normOut.label + "**" + (normOut.caption ? (": " + normOut.caption) : ""))
+            } else if normOut.text {
+                out.push("", "**" + normOut.label + "**", "", "```text", normOut.text, "```")
+            }
+        }
         if sec.table && sec.table.headers && sec.table.rows {
             out.push("")
             out.push("| " + sec.table.headers.join(" | ") + " |")
@@ -57,6 +150,20 @@ export func chapterToMarkdown(chapter) {
         }
         if sec.note {
             out.push("", "> " + sec.note)
+        }
+    }
+    if chapter.related && chapter.related.length > 0 {
+        out.push("", "## Related Docs", "")
+        for (let r = 0; r < chapter.related.length; r = r + 1) {
+            const rel = chapter.related[r]
+            const relHref = rel.href || (rel.slug ? (base + "/" + rel.slug) : "")
+            const relTitle = rel.title || rel.slug || relHref
+            const relDesc = rel.description ? (" — " + rel.description) : ""
+            if relHref {
+                out.push("- [" + relTitle + "](" + relHref + ")" + relDesc)
+            } else {
+                out.push("- **" + relTitle + "**" + relDesc)
+            }
         }
     }
     return out.join("\n").trim() + "\n"
@@ -72,21 +179,26 @@ export func DocsLayout({
     onExecuteCode,
     onOpenPlayground,
     renderWidget,
+    renderCast,
+    mountTermrecPlayer,
     sidebarFooter,
     editUrl,
     issueUrl,
     filterPlaceholder,
     copyAsMarkdown,
+    relatedTitle,
     asMain,
     mainId
 }) {
     const [query, setQuery] = useState("")
     const [mobileChaptersOpen, setMobileChaptersOpen] = useState(false)
     const [mobileTocOpen, setMobileTocOpen] = useState(false)
+    const [lightboxItem, setLightboxItem] = useState(null)
     const mobileToggleRef = useRef(null)
     const mobileDrawerRef = useRef(null)
     const mobileTocToggleRef = useRef(null)
     const mobileTocDrawerRef = useRef(null)
+    const lightboxTriggerRef = useRef(null)
     const idPrefix = useId()
 
     const list = chapters || []
@@ -241,7 +353,29 @@ export func DocsLayout({
         })
     }, [list, query])
 
-    const markdownSource = useMemo(() => (showCopyMarkdown ? chapterToMarkdown(chapter) : ""), [showCopyMarkdown, chapter])
+    const resolvedRelated = useMemo(() => {
+        if !chapter || !chapter.related || chapter.related.length === 0 { return [] }
+        const bySlug = {}
+        for (let i = 0; i < list.length; i = i + 1) {
+            bySlug[list[i].slug] = list[i]
+        }
+        return chapter.related.map((rel, idx) => {
+            const matched = rel.slug ? bySlug[rel.slug] : null
+            const href = rel.href || (rel.slug ? (base + "/" + rel.slug) : "")
+            const isExternal = Boolean(href) && !href.startsWith("/")
+            return {
+                key: rel.slug || rel.href || ("rel-" + idx),
+                slug: rel.slug || "",
+                href: href,
+                isExternal: isExternal,
+                group: rel.group || (matched ? matched.group : ""),
+                title: rel.title || (matched ? matched.title : rel.slug),
+                description: rel.description || (matched ? (matched.subtitle || matched.description || "") : "")
+            }
+        })
+    }, [chapter, list, base])
+
+    const markdownSource = useMemo(() => (showCopyMarkdown ? chapterToMarkdown(chapter, base) : ""), [showCopyMarkdown, chapter, base])
 
     if !chapter { return null }
 
@@ -252,6 +386,23 @@ export func DocsLayout({
         setMobileChaptersOpen(false)
         setMobileTocOpen(false)
         if navigate { navigate(base + "/" + targetSlug) }
+    }
+
+    const goRelated = (e, item) => {
+        if item.isExternal { return }
+        if navigate && item.href {
+            e.preventDefault()
+            setMobileChaptersOpen(false)
+            setMobileTocOpen(false)
+            navigate(item.href)
+        }
+    }
+
+    const closeLightbox = () => {
+        setLightboxItem(null)
+        if lightboxTriggerRef.current && lightboxTriggerRef.current.focus {
+            lightboxTriggerRef.current.focus()
+        }
     }
 
     const jumpToSection = (e, secId) => {
@@ -269,6 +420,117 @@ export func DocsLayout({
     const resolvedEditUrl = chapter.editUrl || editUrl || ""
     const resolvedIssueUrl = chapter.issueUrl || issueUrl || ""
     const sections = chapter.sections || []
+
+    const renderSectionResult = (sec) => {
+        const res = normalizeSectionOutput(sec.output != null ? sec.output : sec.result)
+        if !res { return null }
+        const isErr = res.status === "error"
+        const iconCls = isErr
+            ? "ri-error-warning-line"
+            : (res.kind === "preview" ? "ri-eye-line" : (res.kind === "table" ? "ri-table-line" : "ri-terminal-line"))
+        const resultCls = isErr ? "docs-result is-error" : "docs-result"
+
+        return <div className={resultCls} role="region" aria-label={res.label}>
+            <div className="docs-result-bar">
+                <div className="docs-result-meta">
+                    <i className={iconCls} aria-hidden="true" />
+                    <span className="docs-result-label">{res.label}</span>
+                    {res.meta && <span className="docs-result-tag tnum">{res.meta}</span>}
+                </div>
+                {(res.kind === "text" || res.kind === "json") && res.text && <CopyButton
+                    text={res.text}
+                    className="code-action-btn"
+                    showText={true}
+                    label="Copy"
+                    copiedLabel="Copied"
+                />}
+            </div>
+            {res.kind === "table" && <div className="docs-result-table-wrap">
+                <table className="docs-table docs-result-table">
+                    <thead>
+                        <tr>
+                            {res.headers.map((h) => <th key={h}>{h}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {res.rows.map((r, rIdx) => <tr key={rIdx}>
+                            {r.map((cell, cIdx) => <td key={cIdx}>
+                                {cIdx === 0 ? <code className="inline-code">{cell}</code> : renderInline(String(cell), navigate)}
+                            </td>)}
+                        </tr>)}
+                    </tbody>
+                </table>
+            </div>}
+            {res.kind === "preview" && <div className="docs-result-preview">
+                {res.render ? res.render(sec) : (res.widget && renderWidget ? renderWidget(res.widget, sec) : null)}
+            </div>}
+            {(res.kind === "text" || res.kind === "json") && <pre className="docs-result-pre"><code>{res.text}</code></pre>}
+            {res.caption && <div className="docs-result-caption">{renderInline(res.caption, navigate)}</div>}
+        </div>
+    }
+
+    const renderSectionDemo = (sec) => {
+        if !sec.demo { return null }
+        const demo = sec.demo
+        const imgSrc = demo.src || (theme === "dark" ? (demo.dark || demo.light) : (demo.light || demo.dark)) || ""
+        const hasCast = Boolean(demo.cast)
+        const zoomable = Boolean(imgSrc) && demo.zoomable !== false
+
+        let castNode = null
+        if hasCast {
+            if renderCast {
+                castNode = renderCast(demo.cast, sec)
+            } else if mountTermrecPlayer {
+                castNode = <TermrecPlayer
+                    cast={demo.cast}
+                    mountPlayer={mountTermrecPlayer}
+                    title={demo.title || sec.heading}
+                    autoplay={demo.autoplay}
+                    loop={demo.loop}
+                />
+            } else {
+                castNode = <pre className="docs-demo-cast-fallback">
+                    <code>{typeof demo.cast === "string" ? demo.cast : (demo.title || "Terminal recording")}</code>
+                </pre>
+            }
+        }
+
+        const altText = demo.alt || sec.heading
+
+        return <figure className="docs-demo">
+            {hasCast && <div className="docs-demo-frame is-cast">{castNode}</div>}
+            {imgSrc && <div className="docs-demo-frame">
+                {zoomable
+                    ? <button
+                        type="button"
+                        className="docs-demo-zoom-btn"
+                        aria-label={"Zoom preview: " + altText}
+                        onClick={(e) => {
+                            lightboxTriggerRef.current = e.currentTarget
+                            setLightboxItem({ src: imgSrc, alt: altText, caption: demo.caption || "" })
+                        }}
+                    >
+                        <img
+                            src={imgSrc}
+                            alt={altText}
+                            className="docs-demo-img"
+                            loading="lazy"
+                        />
+                        <span className="docs-demo-zoom-hint" aria-hidden="true">
+                            <i className="ri-zoom-in-line" />
+                            <span>Zoom</span>
+                        </span>
+                    </button>
+                    : <img
+                        src={imgSrc}
+                        alt={altText}
+                        className="docs-demo-img"
+                        loading="lazy"
+                    />}
+            </div>}
+            {demo.caption && <figcaption className="docs-demo-caption">{renderInline(demo.caption, navigate)}</figcaption>}
+        </figure>
+    }
 
     const articleBody = <>
         <div className="docs-article-top">
@@ -291,11 +553,25 @@ export func DocsLayout({
             {sec.callout && <Callout
                 tone={sec.callout.tone || "info"}
                 title={sec.callout.title}
+                badge={sec.callout.badge}
                 body={sec.callout.body}
                 href={sec.callout.href}
                 linkLabel={sec.callout.linkLabel}
                 navigate={navigate}
             />}
+
+            {sec.callouts && sec.callouts.length > 0 && <div className="docs-callouts-stack">
+                {sec.callouts.map((co, coIdx) => <Callout
+                    key={co.id || ("co-" + coIdx)}
+                    tone={co.tone || "info"}
+                    title={co.title}
+                    badge={co.badge}
+                    body={co.body}
+                    href={co.href}
+                    linkLabel={co.linkLabel}
+                    navigate={navigate}
+                />)}
+            </div>}
 
             {sec.body && <p>{renderInline(sec.body, navigate)}</p>}
             {sec.paragraphs && sec.paragraphs.map((para, pIdx) => <p key={pIdx}>{renderInline(para, navigate)}</p>)}
@@ -321,17 +597,7 @@ export func DocsLayout({
                 title={sec.fileTree.title}
             />}
 
-            {sec.demo && <figure className="docs-demo">
-                <div className="docs-demo-frame">
-                    <img
-                        src={theme === "dark" ? sec.demo.dark : sec.demo.light}
-                        alt={sec.demo.alt || sec.heading}
-                        className="docs-demo-img"
-                        loading="lazy"
-                    />
-                </div>
-                {sec.demo.caption && <figcaption className="docs-demo-caption">{renderInline(sec.demo.caption, navigate)}</figcaption>}
-            </figure>}
+            {renderSectionDemo(sec)}
 
             {sec.codeGroup && <CodeGroup
                 tabs={sec.codeGroup.tabs}
@@ -350,6 +616,8 @@ export func DocsLayout({
                 actionLabel={sec.actionLabel || (sec.runnable && onOpenPlayground ? "Playground" : undefined)}
                 onAction={onOpenPlayground ? () => onOpenPlayground(sec.code, sec) : undefined}
             />}
+
+            {renderSectionResult(sec)}
 
             {sec.note && <Callout tone="note" body={sec.note} navigate={navigate} />}
 
@@ -386,6 +654,27 @@ export func DocsLayout({
             </a>}
         </div>}
 
+        {resolvedRelated.length > 0 && <section className="docs-related" aria-label={relatedTitle || "Related Docs"}>
+            <h2 className="docs-related-title">{relatedTitle || "Related Docs"}</h2>
+            <div className="docs-related-grid">
+                {resolvedRelated.map((item) => <a
+                    key={item.key}
+                    href={item.href || "#"}
+                    className="docs-related-card"
+                    target={item.isExternal ? "_blank" : undefined}
+                    rel={item.isExternal ? "noopener noreferrer" : undefined}
+                    onClick={(e) => goRelated(e, item)}
+                >
+                    {item.group && <span className="docs-related-card-eyebrow">{item.group}</span>}
+                    <div className="docs-related-card-top">
+                        <span className="docs-related-card-title">{item.title}</span>
+                        <i className={item.isExternal ? "ri-arrow-right-up-line" : "ri-arrow-right-line"} aria-hidden="true" />
+                    </div>
+                    {item.description && <p className="docs-related-card-desc">{item.description}</p>}
+                </a>)}
+            </div>
+        </section>}
+
         <nav className="docs-pager" aria-label="Chapter pagination">
             {prevCh ? <button type="button" className="docs-pager-btn" onClick={() => goDoc(prevCh.slug)}>
                 <span className="docs-pager-dir">Previous</span>
@@ -396,6 +685,8 @@ export func DocsLayout({
                 <span className="docs-pager-title">{nextCh.title}</span>
             </button> : <span />}
         </nav>
+
+        <ImageLightbox item={lightboxItem} onClose={closeLightbox} />
     </>
 
     return <div className="docs-shell">

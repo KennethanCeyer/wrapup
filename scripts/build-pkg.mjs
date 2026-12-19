@@ -108,7 +108,7 @@ export declare function SiteHeaderActions(props: Record<string, any>): ReactNode
 export declare function SiteHeaderMobileDrawer(props: Record<string, any>): ReactNode;
 export declare function SiteFooter(props: Record<string, any>): ReactNode;
 export declare function DocsLayout(props: Record<string, any>): ReactNode;
-export declare function chapterToMarkdown(chapter: Record<string, any> | null | undefined): string;
+export declare function chapterToMarkdown(chapter: Record<string, any> | null | undefined, docsBasePath?: string): string;
 export declare function HeadingAnchor(props: Record<string, any>): ReactNode;
 export declare function slugifyHeading(text?: string): string;
 export declare function PoweredByWrapup(props: Record<string, any>): ReactNode;

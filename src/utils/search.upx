@@ -337,6 +337,14 @@ export func buildDocsSearchIndex(options) {
         for (let j = 0; j < sections.length; j = j + 1) {
             const sec = sections[j]
             let blob = (sec.heading || "") + " " + (sec.body || "") + " " + (sec.note || "") + " " + (sec.codeTitle || "")
+            if sec.callout {
+                blob = blob + " " + (sec.callout.title || "") + " " + (sec.callout.body || "")
+            }
+            if sec.callouts {
+                for (let c = 0; c < sec.callouts.length; c = c + 1) {
+                    blob = blob + " " + (sec.callouts[c].title || "") + " " + (sec.callouts[c].body || "")
+                }
+            }
             if sec.paragraphs {
                 blob = blob + " " + sec.paragraphs.join(" ")
             }
@@ -352,6 +360,12 @@ export func buildDocsSearchIndex(options) {
                 for (let r = 0; r < sec.table.rows.length; r = r + 1) {
                     blob = blob + " " + sec.table.rows[r].join(" ")
                 }
+            }
+            const rawRes = sec.output != null ? sec.output : sec.result
+            if typeof rawRes === "string" {
+                blob = blob + " " + rawRes
+            } else if rawRes && typeof rawRes === "object" {
+                blob = blob + " " + (rawRes.label || rawRes.title || "") + " " + (rawRes.text || rawRes.content || "") + " " + (rawRes.caption || "")
             }
             const excerptSource = sec.body || (sec.paragraphs && sec.paragraphs[0]) || (sec.bullets && sec.bullets[0]) || sec.note || ch.description || ""
             const secTitle = sec.heading || sec.id

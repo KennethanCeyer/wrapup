@@ -1,4 +1,4 @@
-// Flat monochrome callout and note panel.
+// Flat monochrome callout and multi-perspective admonition panel.
 import { renderInline } from '../utils/inlineMarkdown.upx'
 
 const TONE_ICONS = {
@@ -6,22 +6,35 @@ const TONE_ICONS = {
     note: "ri-sticky-note-line",
     tip: "ri-lightbulb-line",
     warning: "ri-alert-line",
-    danger: "ri-error-warning-line"
+    danger: "ri-error-warning-line",
+    "mental-model": "ri-compass-3-line",
+    pitfall: "ri-bug-line",
+    comparison: "ri-scales-3-line"
 }
 
-export func Callout({ tone, title, body, href, linkLabel, navigate, children, className }) {
+const TONE_CLASSES = {
+    warning: "wu-callout-warning",
+    danger: "wu-callout-danger",
+    tip: "wu-callout-tip",
+    "mental-model": "wu-callout-mental-model",
+    pitfall: "wu-callout-pitfall",
+    comparison: "wu-callout-comparison"
+}
+
+export func Callout({ tone, title, badge, body, href, linkLabel, navigate, children, className }) {
     const resolvedTone = tone || "info"
     const icon = TONE_ICONS[resolvedTone] || TONE_ICONS.info
+    const toneCls = TONE_CLASSES[resolvedTone] || ""
     let cls = "wu-callout"
-    if resolvedTone === "warning" { cls = cls + " wu-callout-warning" }
-    else if resolvedTone === "danger" { cls = cls + " wu-callout-danger" }
+    if toneCls { cls = cls + " " + toneCls }
     if className { cls = cls + " " + className }
 
-    return <div className={cls} role="note">
+    return <div className={cls} data-tone={resolvedTone} role="note">
         <i className={icon} aria-hidden="true" />
         <div className="wu-callout-content">
-            {title && <div className="wu-callout-head">
-                <strong>{title}</strong>
+            {(title || badge) && <div className="wu-callout-head">
+                {title && <strong>{title}</strong>}
+                {badge && <span className="wu-callout-badge">{badge}</span>}
             </div>}
             {body && <div className="wu-callout-body">{renderInline(body, navigate)}</div>}
             {children}

@@ -13,7 +13,7 @@ import {
 } from 'wrapup'
 import { STORYBOARD_ITEMS } from '../data/storyboard.upx'
 
-const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.15/wrapup-0.2.15.tgz"
+const INSTALL_CMD = "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz"
 
 const HERO_CODE = "import 'wrapup/styles.css'\nimport { SiteHeader, DocsLayout, SiteFooter } from 'wrapup'\n\nexport func App({ route, navigate, theme, toggleTheme }) {\n    return <>\n        <SiteHeader\n            brand={{ name: \"mysite\", badge: \"v1.0\", href: \"/\" }}\n            navItems={[{ label: \"Docs\", href: \"/docs\", isDocs: true }]}\n            docsChapters={CHAPTERS}\n            route={route}\n            navigate={navigate}\n            theme={theme}\n            toggleTheme={toggleTheme}\n        />\n        <DocsLayout chapters={CHAPTERS} activeSlug=\"intro\" navigate={navigate} theme={theme} />\n        <SiteFooter brandName=\"mysite\" metaText=\"Apache-2.0\" navigate={navigate} />\n    </>\n}"
 
@@ -29,7 +29,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
             <div className="wu-hero-inner">
                 <div className="wu-hero-grid">
                     <div className="wu-hero-copy">
-                        <p className="section-eyebrow">wrapup v0.2.15</p>
+                        <p className="section-eyebrow">wrapup v0.2.16</p>
                         <h1 className="wu-hero-title">
                             Flat monochrome UI.<br />
                             <span className="wu-hero-role-line">
@@ -320,33 +320,38 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                 <div className="wu-index-grid">
                     <div className="wu-index-col">
                         <p className="wu-index-head">Design System</p>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/design-principles")}>Principles & Surfaces</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/design-principles")}>Surfaces & Elevation</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/typography")}>Typography</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/color-palette")}>Color & Syntax</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/color-palette")}>Color & UpLight Syntax</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/design-tokens")}>Spacing, Grid & Radii</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/accessibility")}>Accessibility & Keyboard</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/icons")}>Icon Catalog →</button>
                     </div>
                     <div className="wu-index-col">
                         <p className="wu-index-head">Navigation & Docs</p>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/site-header")}>SiteHeader & Navigation</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/docs-panel-spec")}>Docs Mega-Panel</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/site-header")}>SiteHeader</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/docs-panel-spec")}>DocsMegaPanel</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/docs-layout")}>DocsLayout & ToC</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/search-modal")}>Search & Indexing</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/site-footer")}>SiteFooter & Ecosystem</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/search-modal")}>Search & CommandK</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/routing-and-tabs")}>Routing, Tabs & Switchers</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/site-footer")}>SiteFooter & Attribution</button>
                     </div>
                     <div className="wu-index-col">
                         <p className="wu-index-head">Components</p>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/content-components")}>Editorial & Code</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/media-and-motion")}>Media & Motion</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/code-block")}>CodeBlock & Live Run</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/code-group")}>CodeGroup</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/api-param-table")}>APIParamTable & DataTable</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/overlays-and-feedback")}>Dialogs, Drawers & Toasts</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/app-mobile-ui")}>App & Mobile UI</button>
                         <button type="button" className="wu-index-link is-strong" onClick={() => navigate("/storyboard")}>Interactive Storyboard →</button>
                     </div>
                     <div className="wu-index-col">
                         <p className="wu-index-head">Guides & Specs</p>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/docs/getting-started")}>Quick Start</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/project-structure")}>Project Structure & CSS</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/theming")}>Theming & Customization</button>
-                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/migration-guide")}>Migration Guide</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/project-structure")}>Project Structure</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/css-and-layers")}>CSS & Modular Layers</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/theming")}>Dark & Light Theming</button>
+                        <button type="button" className="wu-index-link" onClick={() => navigate("/docs/testing-and-coverage")}>Testing & Entity Guard</button>
                         <button type="button" className="wu-index-link" onClick={() => navigate("/reference")}>API Reference</button>
                     </div>
                 </div>

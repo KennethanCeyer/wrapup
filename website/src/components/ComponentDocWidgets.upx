@@ -1,0 +1,639 @@
+import { useState } from 'react'
+import {
+    Accordion,
+    ActionButton,
+    AlertCard,
+    AnimatedRoles,
+    APIParamTable,
+    Badge,
+    BottomSheet,
+    Callout,
+    Checklist,
+    CodeBlock,
+    CodeGroup,
+    DataTable,
+    Dialog,
+    DocsMegaPanel,
+    Drawer,
+    DropdownMenu,
+    FileChip,
+    FileTree,
+    ImageLightbox,
+    LanguageSwitcher,
+    Popover,
+    PoweredByWrapup,
+    SegmentedControl,
+    Skeleton,
+    StatusBadge,
+    StatusPill,
+    Steps,
+    StepSlider,
+    Tabs,
+    Toast,
+    Tooltip,
+    groupEcosystemSites,
+    getEcosystemSites,
+    renderSearchHighlight,
+    rovingIndex,
+    runSearchQuery
+} from 'wrapup'
+
+const CSS_LAYERS_META = [
+    { file: "tokens.css", scope: "Design Tokens + UpLight", desc: "Light/Dark surfaces, typography scale, 4px spacing, radii, focus ring, z-index, and UpLight syntax variables." },
+    { file: "reset.css", scope: "Base Reset & A11y", desc: "Box-sizing, skip-link, global :focus-visible ring, prefers-reduced-motion, and CJK keep-all typography." },
+    { file: "layout.css", scope: "Shells & Responsive Guards", desc: "Panels, tables, SiteFooter, AttributionGallery, ShowcaseMarquee, and 320px-1024px mobile breakpoints." },
+    { file: "typography.css", scope: "Code & Markdown", desc: "CodeBlock, CodeGroup, inline code wrapping, UpLight .tok-* classes, and MarkdownRenderer prose." },
+    { file: "navigation.css", scope: "Header & Navigation", desc: "SiteHeader 64px sticky bar, 2px active route indicator, DocsMegaPanel, Tabs, and mobile drawers." },
+    { file: "docs.css", scope: "Docs Standard v2", desc: "3-column DocsLayout, scroll-spy ToC, Callout perspectives, Result panels, Related Docs grid, FileTree, APIParamTable." },
+    { file: "overlays.css", scope: "Dialogs & Floating UI", desc: "SearchModal, CommandK, Dialog, Drawer, Popover, Tooltip, DropdownMenu, BottomSheet, ImageLightbox, Toast." },
+    { file: "data-display.css", scope: "App & Data Primitives", desc: "DataTable with mobile card fallback, SegmentedControl, StatusBadge, StepSlider, AlertCard, Skeleton, ActionButton." },
+    { file: "motion.css", scope: "Keyframes & Transitions", desc: "Role reveal, marquee keyframes, skeleton pulse, and reduced-motion suppression." }
+]
+
+export func CssLayersPreviewWidget() {
+    const [selected, setSelected] = useState("docs.css")
+    const current = CSS_LAYERS_META.find((l) => l.file === selected) || CSS_LAYERS_META[0]
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">9 Modular CSS Layers (Click any layer)</span>
+            <span className="ds-panel-label tnum">wrapup/styles/*.css</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-pill-row" role="tablist" aria-label="CSS layer modules">
+                {CSS_LAYERS_META.map((layer) => <button
+                    key={layer.file}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected === layer.file}
+                    className={selected === layer.file ? "ds-copy-chip is-active" : "ds-copy-chip"}
+                    onClick={() => setSelected(layer.file)}
+                >{layer.file}</button>)}
+            </div>
+            <div className="doc-layer-detail">
+                <div className="doc-layer-detail-top">
+                    <strong>{current.scope}</strong>
+                    <code className="inline-code">{"import 'wrapup/styles/" + current.file + "'"}</code>
+                </div>
+                <p className="doc-live-caption">{current.desc}</p>
+            </div>
+        </div>
+    </div>
+}
+
+export func A11yFocusPreviewWidget() {
+    const [focusIdx, setFocusIdx] = useState(0)
+    const items = ["Skip Link", "Focus Trap", "Roving Index", "44px Target"]
+
+    const onKey = (e) => {
+        const next = rovingIndex(focusIdx, items.length, e.key, null, "horizontal")
+        if next !== focusIdx {
+            e.preventDefault()
+            setFocusIdx(next)
+        }
+    }
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Live Roving Focus & Keyboard Ring (Use ArrowLeft / ArrowRight / Home / End)</span>
+            <span className="ds-panel-label tnum">Active: {items[focusIdx]}</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-pill-row" role="toolbar" aria-label="Accessibility primitives" onKeyDown={onKey}>
+                {items.map((lbl, idx) => <button
+                    key={lbl}
+                    type="button"
+                    tabIndex={idx === focusIdx ? 0 : -1}
+                    className={idx === focusIdx ? "wu-btn-primary doc-a11y-btn" : "wu-btn-secondary doc-a11y-btn"}
+                    onClick={() => setFocusIdx(idx)}
+                >{lbl}</button>)}
+            </div>
+            <p className="doc-live-caption">
+                Every interactive control shares <code>--wu-focus-ring-width: 2px</code>, <code>--wu-touch-target-min: 44px</code> on touch devices, and <code>prefers-reduced-motion: reduce</code> guards.
+            </p>
+        </div>
+    </div>
+}
+
+export func SiteHeaderPreviewWidget() {
+    const [activeRoute, setActiveRoute] = useState("/docs")
+    const links = [
+        { label: "Overview", href: "/" },
+        { label: "Docs", href: "/docs" },
+        { label: "Reference", href: "/reference" }
+    ]
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Active Route Indicator (2px Flat Monochrome Underline)</span>
+            <span className="ds-panel-label tnum">route = {activeRoute}</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-mini-header">
+                <span className="doc-mini-brand">
+                    <strong>wrapup</strong>
+                    <span className="brand-badge">v0.2</span>
+                </span>
+                <nav className="doc-mini-nav" aria-label="Header route preview">
+                    {links.map((lk) => <button
+                        key={lk.href}
+                        type="button"
+                        className={activeRoute === lk.href ? "nav-link is-active" : "nav-link"}
+                        aria-current={activeRoute === lk.href ? "page" : undefined}
+                        onClick={() => setActiveRoute(lk.href)}
+                    >{lk.label}</button>)}
+                </nav>
+            </div>
+        </div>
+    </div>
+}
+
+export func DocsMegaPreviewWidget({ navigate }) {
+    const [cols, setCols] = useState("3")
+    const sampleColumns = cols === "2"
+        ? [
+            { heading: "Getting Started", wide: true, items: [{ slug: "getting-started", title: "Quick Start", subtitle: "Install in 60s", href: "/docs/getting-started" }, { slug: "theming", title: "Theming", subtitle: "Token overrides", href: "/docs/theming" }] },
+            { heading: "Components", items: [{ slug: "code-block", title: "CodeBlock", subtitle: "UpLight + Run", href: "/docs/code-block" }, { slug: "file-tree", title: "FileTree", subtitle: "WAI-ARIA tree", href: "/docs/file-tree" }] }
+        ]
+        : [
+            { heading: "Getting Started", wide: cols === "3", items: [{ slug: "getting-started", title: "Quick Start", subtitle: "Install & SSR", href: "/docs/getting-started" }, { slug: "css-and-layers", title: "CSS Layers", subtitle: "9 modular files", href: "/docs/css-and-layers" }] },
+            { heading: "Design System", items: [{ slug: "typography", title: "Typography", subtitle: "Fluid scale", href: "/docs/typography" }, { slug: "icons", title: "Icons", subtitle: "Remix Icon v4.6", href: "/docs/icons" }] },
+            { heading: "Components", items: [{ slug: "code-group", title: "CodeGroup", subtitle: "Synced tabs", href: "/docs/code-group" }, { slug: "api-param-table", title: "APIParamTable", subtitle: "Prop matrix", href: "/docs/api-param-table" }] }
+        ]
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">DocsMegaPanel Inline Preview</span>
+            <div className="ds-seg" role="group" aria-label="Mega panel column count">
+                <button type="button" className={cols === "2" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setCols("2")}>2 Cols</button>
+                <button type="button" className={cols === "3" ? "ds-seg-btn is-active" : "ds-seg-btn"} onClick={() => setCols("3")}>3 Cols</button>
+            </div>
+        </div>
+        <div className="doc-mega-preview-stage">
+            <DocsMegaPanel
+                open={true}
+                columns={sampleColumns}
+                activeSlug="getting-started"
+                onSelect={(e, href) => {
+                    e.preventDefault()
+                    if navigate { navigate(href) }
+                }}
+            />
+        </div>
+    </div>
+}
+
+export func DocsLayoutV2PreviewWidget() {
+    const [tone, setTone] = useState("mental-model")
+    const tones = ["mental-model", "tip", "pitfall", "comparison", "warning", "danger"]
+    const copyMap = {
+        "mental-model": { title: "Mental Model", badge: "Concept", body: "Think of each DocsLayout chapter as a pure data object rendered into a 3-column shell, ToC, search index, and Markdown export." },
+        tip: { title: "Ergonomic Tip", badge: "Best Practice", body: "Pair short prose paragraphs with an explicit Result panel so readers verify expected output without leaving the page." },
+        pitfall: { title: "Common Pitfall", badge: "Watch Out", body: "Never write raw HTML entity codes inside JS text nodes. Use direct UTF-8 characters like em-dashes and arrows instead." },
+        comparison: { title: "CodeBlock vs CodeGroup", badge: "Decision", body: "Use CodeBlock for single runnable snippets; use CodeGroup when offering synchronized package-manager or language tabs." },
+        warning: { title: "SSR Guard Required", badge: "SSR", body: "Guard `window` and `document` inside `useEffect` so static pre-rendering succeeds cleanly in Node.js." },
+        danger: { title: "Breaking CSS Override", badge: "Avoid", body: "Redefining `.docs-shell` grid columns with bare `1fr` causes horizontal overflow on 320px viewports." }
+    }
+    const active = copyMap[tone] || copyMap["mental-model"]
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Docs Standard v2 Callout Tone Switcher</span>
+            <span className="ds-panel-label tnum">{'tone="' + tone + '"'}</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-pill-row">
+                {tones.map((t) => <button
+                    key={t}
+                    type="button"
+                    className={tone === t ? "ds-copy-chip is-active" : "ds-copy-chip"}
+                    onClick={() => setTone(t)}
+                >{t}</button>)}
+            </div>
+            <Callout tone={tone} title={active.title} badge={active.badge} body={active.body} />
+        </div>
+    </div>
+}
+
+const SAMPLE_SEARCH_DOCS = [
+    { id: "d1", kind: "chapter", title: "Typography", crumb: "Docs / Design System", excerpt: "Gilroy, Pretendard Variable, Roboto Mono, fluid clamp() type scale, and .tnum.", searchText: "typography gilroy pretendard roboto mono font scale tnum", path: "/docs/typography" },
+    { id: "d2", kind: "chapter", title: "CodeGroup", crumb: "Docs / Components", excerpt: "Synchronized multi-tab code blocks with localStorage persistence.", searchText: "codegroup synchronized tabs upkg npm brew localstorage", path: "/docs/code-group" },
+    { id: "d3", kind: "chapter", title: "Accessibility & Keyboard", crumb: "Docs / Design System", excerpt: "Skip-to-content links, focus traps, rovingIndex, and 44px mobile touch targets.", searchText: "accessibility keyboard focus trap skip link rovingindex aria", path: "/docs/accessibility" },
+    { id: "d4", kind: "chapter", title: "DocsLayout & ToC", crumb: "Docs / Navigation & Docs", excerpt: "Scroll-spy ToC, multi-callouts, execution result panels, and Related Docs cards.", searchText: "docslayout toc scroll spy callouts output result related docs markdown", path: "/docs/docs-layout" },
+    { id: "d5", kind: "chapter", title: "Dialogs, Drawers & Toasts", crumb: "Docs / Components", excerpt: "WAI-ARIA Dialog, Drawer, Popover, Tooltip, DropdownMenu, and queued ToastStack.", searchText: "dialog drawer popover tooltip dropdownmenu toast overlay modal", path: "/docs/overlays-and-feedback" }
+]
+
+export func SearchLivePreviewWidget({ navigate }) {
+    const [q, setQ] = useState("typgoraphy")
+    const hits = runSearchQuery(SAMPLE_SEARCH_DOCS, q, 5)
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Live BM25 + Typo-Tolerant Search Playground</span>
+            <span className="ds-panel-label tnum">{hits.length} result(s)</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-search-demo-row">
+                <input
+                    type="search"
+                    className="wu-datatable-input"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="Try 'typgoraphy', 'focsu', or 'codegroup'..."
+                    aria-label="Test BM25 search query"
+                />
+                <div className="doc-pill-row">
+                    {["typgoraphy", "focsu", "codegroup", "related"].map((sample) => <button
+                        key={sample}
+                        type="button"
+                        className={q === sample ? "ds-copy-chip is-active" : "ds-copy-chip"}
+                        onClick={() => setQ(sample)}
+                    >{sample}</button>)}
+                </div>
+            </div>
+            <div className="doc-search-hits">
+                {hits.length === 0
+                    ? <p className="doc-live-caption">{'No matching chapters for "' + q + '".'}</p>
+                    : hits.map((h) => <button
+                        key={h.id}
+                        type="button"
+                        className="doc-search-hit-row"
+                        onClick={() => { if navigate { navigate(h.path) } }}
+                    >
+                        <div className="doc-search-hit-top">
+                            <strong>{renderSearchHighlight(h.title, q)}</strong>
+                            <span className="tnum">{h.crumb}</span>
+                        </div>
+                        <span className="doc-search-hit-excerpt">{renderSearchHighlight(h.excerpt, q)}</span>
+                    </button>)}
+            </div>
+        </div>
+    </div>
+}
+
+export func TabsSwitchersPreviewWidget() {
+    const [tab, setTab] = useState("upx")
+    const [lang, setLang] = useState("en")
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Live Tabs & LanguageSwitcher</span>
+            <LanguageSwitcher
+                languages={[
+                    { code: "en", label: "English" },
+                    { code: "ko", label: "Korean" },
+                    { code: "ja", label: "Japanese" }
+                ]}
+                current={lang}
+                onChange={setLang}
+            />
+        </div>
+        <div className="doc-live-pad">
+            <Tabs
+                tabs={[
+                    { id: "upx", label: "UPX", icon: "ri-code-s-slash-line" },
+                    { id: "html", label: "HTML", icon: "ri-html5-line" },
+                    { id: "md", label: "Markdown", icon: "ri-markdown-line" },
+                    { id: "locked", label: "Disabled", disabled: true }
+                ]}
+                activeId={tab}
+                onChange={setTab}
+                ariaLabel="Interactive tab preview"
+            />
+            <p className="doc-live-caption" style={{ marginTop: "12px" }}>
+                Selected tab: <code>{tab}</code> / Active locale: <code>{lang}</code>. Arrow keys skip disabled tabs automatically.
+            </p>
+        </div>
+    </div>
+}
+
+export func SiteFooterPreviewWidget() {
+    const [variant, setVariant] = useState("badge")
+    const groups = groupEcosystemSites(getEcosystemSites("wrapup"))
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">PoweredByWrapup Variants & Ecosystem Directory</span>
+            <div className="ds-seg" role="group" aria-label="Attribution lockup variant">
+                {["inline", "badge", "pill", "block"].map((v) => <button
+                    key={v}
+                    type="button"
+                    className={variant === v ? "ds-seg-btn is-active" : "ds-seg-btn"}
+                    onClick={() => setVariant(v)}
+                >{v}</button>)}
+            </div>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-footer-lockup-box">
+                <PoweredByWrapup variant={variant} showArrow={true} />
+            </div>
+            <div className="doc-eco-summary">
+                {groups.map((g) => <span key={g.id} className="ds-copy-chip tnum">
+                    {g.label}: {g.items.length} sites
+                </span>)}
+            </div>
+        </div>
+    </div>
+}
+
+export func CodeBlockPreviewWidget() {
+    const [lineNums, setLineNums] = useState(true)
+    const [hl, setHl] = useState("2-3")
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Interactive Line Numbers & Highlight Ranges</span>
+            <div className="doc-pill-row">
+                <button type="button" className={lineNums ? "ds-copy-chip is-active" : "ds-copy-chip"} onClick={() => setLineNums((v) => !v)}>
+                    {lineNums ? "Line Numbers: On" : "Line Numbers: Off"}
+                </button>
+                <button type="button" className={hl === "2-3" ? "ds-copy-chip is-active" : "ds-copy-chip"} onClick={() => setHl(hl === "2-3" ? "" : "2-3")}>
+                    {hl ? "Highlight: 2-3" : "Highlight: Off"}
+                </button>
+            </div>
+        </div>
+        <div className="doc-live-pad">
+            <CodeBlock
+                title="hello.up"
+                lang="up"
+                showLineNumbers={lineNums}
+                highlightLines={hl}
+                code={"func greet(name: str) -> str {\n    return \"Hello, \" + name\n}\n\nfunc main() {\n    print(greet(\"wrapup\"))\n}"}
+                runnable={true}
+                onExecute={async () => ({ ok: true, output: "Hello, wrapup\n", engine: "upx preview", elapsedMs: 1 })}
+            />
+        </div>
+    </div>
+}
+
+export func CodeGroupPreviewWidget() {
+    return <div className="ds-stack-gap">
+        <CodeGroup
+            syncKey="docs-demo-pm"
+            tabs={[
+                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add wrapup@0.2.16" },
+                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" },
+                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.16/wrapup-0.2.16.tgz" }
+            ]}
+        />
+        <CodeGroup
+            syncKey="docs-demo-pm"
+            tabs={[
+                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg run build" },
+                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm run build" },
+                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun run build" }
+            ]}
+        />
+    </div>
+}
+
+export func EditorialPreviewWidget() {
+    return <div className="ds-stack-gap">
+        <Steps
+            items={[
+                { title: "Structure sections cleanly", badge: "Step 1", text: "Provide `heading`, `callouts`, `code`, and `output` on each section." },
+                { title: "Verify entity hygiene", badge: "Step 2", text: "Run `verifyNoLiteralEntities(distDir)` automatically at build time." }
+            ]}
+        />
+        <Accordion
+            items={[
+                { id: "a1", title: "Why grid-template-rows animation?", meta: "Zero JS measure", body: "Animating `0fr -> 1fr` avoids hardcoded `max-height` jumps and disables cleanly under `prefers-reduced-motion`." },
+                { id: "a2", title: "Keyboard support", meta: "WAI-ARIA APG", body: "Supports ArrowDown, ArrowUp, Home, and End roving focus across triggers." }
+            ]}
+            defaultOpenIds={["a1"]}
+        />
+        <Checklist
+            items={[
+                "Zero drop shadows across every surface",
+                "WCAG AAA high-contrast ink in Light and Dark mode",
+                "SSR-safe in Node.js with zero DOM assumptions"
+            ]}
+        />
+    </div>
+}
+
+export func DataTablePreviewWidget() {
+    return <div className="ds-stack-gap">
+        <DataTable
+            caption="Modular CSS Layer Budget"
+            searchable={true}
+            searchPlaceholder="Filter layers..."
+            columns={[
+                { key: "layer", label: "Layer", sortable: true, mono: true },
+                { key: "category", label: "Scope", sortable: true },
+                { key: "status", label: "Status", render: (val) => <StatusPill tone="completed" label={val} /> }
+            ]}
+            rows={[
+                { id: "1", layer: "tokens.css", category: "Design Tokens + UpLight", status: "Stable" },
+                { id: "2", layer: "docs.css", category: "Docs Standard v2", status: "Stable" },
+                { id: "3", layer: "overlays.css", category: "WAI-ARIA Primitives", status: "Stable" },
+                { id: "4", layer: "data-display.css", category: "DataTable & App UI", status: "Stable" }
+            ]}
+            initialSortKey="layer"
+        />
+        <APIParamTable
+            title="APIParamTable Sample"
+            params={[
+                { name: "columns", type: "DataTableColumn[]", required: true, description: "Column keys, labels, sortability, and optional `render` cell formatters." },
+                { name: "cardFallback", type: "boolean", defaultValue: "true", description: "Transforms rows into stacked mobile cards below `640px`." }
+            ]}
+        />
+    </div>
+}
+
+export func FileTreePreviewWidget() {
+    const [picked, setPicked] = useState("src/styles/docs.css")
+
+    return <div className="ds-stack-gap">
+        <FileTree
+            title="wrapup package layout"
+            selectedId={picked}
+            onSelect={(node, id) => setPicked(id)}
+            nodes={[
+                {
+                    name: "src",
+                    type: "dir",
+                    children: [
+                        {
+                            name: "components",
+                            type: "dir",
+                            children: [
+                                { name: "DocsLayout.upx", badge: "v2", note: "3-column docs shell" },
+                                { name: "CodeGroup.upx", note: "Synced tabs" }
+                            ]
+                        },
+                        {
+                            name: "styles",
+                            type: "dir",
+                            children: [
+                                { name: "tokens.css", note: "Color, type, spacing" },
+                                { name: "docs.css", highlighted: true, note: "Callouts, results, related" }
+                            ]
+                        }
+                    ]
+                },
+                { name: "package.json", note: "ESM + CSS exports" }
+            ]}
+        />
+        <p className="doc-live-caption">Selected node: <code>{picked}</code> (use ArrowUp/Down/Left/Right, Home, End, Enter).</p>
+    </div>
+}
+
+export func OverlaysPreviewWidget() {
+    const [dialogOpen, setDialogOpen] = useState(false)
+    const [drawerOpen, setDrawerOpen] = useState(false)
+    const [toastMsg, setToastMsg] = useState("")
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Live WAI-ARIA Overlay & Feedback Primitives</span>
+            <div className="doc-pill-row">
+                <Badge variant="solid" tone="online" label="Focus Trapped" />
+                <Badge variant="outline" mono={true} label="ESC Restore" />
+            </div>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-pill-row">
+                <ActionButton variant="primary" size="sm" label="Open Dialog" onClick={() => setDialogOpen(true)} />
+                <ActionButton variant="secondary" size="sm" label="Open Drawer" onClick={() => setDrawerOpen(true)} />
+                <Popover
+                    trigger={<ActionButton variant="secondary" size="sm" label="Toggle Popover" />}
+                    content={<div><strong>Popover Panel</strong><p style={{ margin: "6px 0 0", fontSize: "13px" }}>Auto-flips near viewport edges and closes on Escape or outside click.</p></div>}
+                />
+                <Tooltip content="Focus or hover to inspect">
+                    <ActionButton variant="secondary" size="sm" label="Hover Tooltip" />
+                </Tooltip>
+                <DropdownMenu
+                    trigger={<ActionButton variant="secondary" size="sm" label="Menu" icon="ri-more-2-fill" />}
+                    items={[
+                        { id: "copy", label: "Copy Link", shortcut: "C", onSelect: () => setToastMsg("Copied link to clipboard") },
+                        { id: "sep", separator: true },
+                        { id: "del", label: "Archive", danger: true, onSelect: () => setToastMsg("Archived sample item") }
+                    ]}
+                />
+                <ActionButton variant="secondary" size="sm" label="Show Toast" onClick={() => setToastMsg("Saved documentation preferences")} />
+            </div>
+            <div className="doc-skeleton-row">
+                <Skeleton variant="text" lines={2} />
+            </div>
+        </div>
+
+        <Dialog
+            open={dialogOpen}
+            onClose={() => setDialogOpen(false)}
+            title="Accessible Dialog"
+            description="Tab and Shift+Tab cycle strictly inside this modal. Pressing Escape closes it and restores focus to the trigger."
+            footer={<ActionButton variant="primary" size="sm" label="Got it" onClick={() => setDialogOpen(false)} />}
+        >
+            <p style={{ margin: 0, fontSize: "14px" }}>Zero box-shadow; crisp 1px strong border with backdrop dimming.</p>
+        </Dialog>
+
+        <Drawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            side="right"
+            title="Slide-Over Drawer"
+            description="Supports right, left, top, and bottom placements."
+            footer={<ActionButton variant="secondary" size="sm" label="Close" onClick={() => setDrawerOpen(false)} />}
+        >
+            <p style={{ margin: 0, fontSize: "14px" }}>Ideal for inspector panels, filter sheets, and mobile navigation.</p>
+        </Drawer>
+
+        <Toast
+            message={toastMsg}
+            open={Boolean(toastMsg)}
+            onClose={() => setToastMsg("")}
+        />
+    </div>
+}
+
+export func MediaMotionPreviewWidget() {
+    const [zoomItem, setZoomItem] = useState(null)
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">AnimatedRoles & Lightbox Motion Discipline</span>
+            <span className="ds-panel-label tnum">prefers-reduced-motion aware</span>
+        </div>
+        <div className="doc-live-pad">
+            <div className="doc-roles-stage">
+                <span>Built for </span>
+                <strong><AnimatedRoles roles={["Docs Portals.", "Design Systems.", "Terminal Demos."]} /></strong>
+            </div>
+            <div className="doc-pill-row" style={{ marginTop: "12px" }}>
+                <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    icon="ri-zoom-in-line"
+                    label="Preview ImageLightbox"
+                    onClick={() => setZoomItem({ src: "/og-image.png", alt: "wrapup Open Graph preview", caption: "Click backdrop or press Escape to close ImageLightbox." })}
+                />
+            </div>
+        </div>
+        <ImageLightbox item={zoomItem} onClose={() => setZoomItem(null)} />
+    </div>
+}
+
+export func AppMobilePreviewWidget() {
+    const [seg, setSeg] = useState("balanced")
+    const [effort, setEffort] = useState("high")
+    const [sheetOpen, setSheetOpen] = useState(false)
+
+    return <div className="ds-panel">
+        <div className="ds-panel-bar">
+            <span className="ds-panel-label">Mobile & PWA Interactive Primitives</span>
+            <StatusBadge tone="running" label="Safe-Area Ready" dot={true} />
+        </div>
+        <div className="doc-live-pad ds-stack-gap">
+            <SegmentedControl
+                ariaLabel="Mobile density selector"
+                value={seg}
+                onChange={setSeg}
+                options={[
+                    { value: "compact", label: "Compact" },
+                    { value: "balanced", label: "Balanced" },
+                    { value: "airy", label: "Airy" }
+                ]}
+            />
+            <StepSlider
+                label="Reasoning Effort"
+                value={effort}
+                onChange={setEffort}
+                options={["off", "low", "medium", "high", "max"]}
+            />
+            <AlertCard
+                title="Connection Retrying"
+                rawError='{"error":{"code":503,"message":"Upstream build worker busy"}}'
+                retryLabel="Retry"
+                onRetry={() => {}}
+            />
+            <div className="doc-pill-row">
+                <FileChip name="DocsLayout.upx" />
+                <ActionButton variant="primary" size="sm" label="Open BottomSheet" onClick={() => setSheetOpen(true)} />
+            </div>
+        </div>
+        <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Mobile Settings Sheet">
+            <p style={{ margin: 0, fontSize: "14px" }}>Includes iOS safe-area inset padding, Escape dismissal, and Tab focus trapping.</p>
+        </BottomSheet>
+    </div>
+}
+
+export func ComponentDocWidget({ widgetId, theme, navigate }) {
+    if widgetId === "css-layers-preview" { return <CssLayersPreviewWidget /> }
+    if widgetId === "a11y-focus-preview" { return <A11yFocusPreviewWidget /> }
+    if widgetId === "site-header-preview" { return <SiteHeaderPreviewWidget /> }
+    if widgetId === "docs-mega-preview" { return <DocsMegaPreviewWidget navigate={navigate} /> }
+    if widgetId === "docs-layout-v2-preview" { return <DocsLayoutV2PreviewWidget /> }
+    if widgetId === "search-live-preview" { return <SearchLivePreviewWidget navigate={navigate} /> }
+    if widgetId === "tabs-switchers-preview" { return <TabsSwitchersPreviewWidget /> }
+    if widgetId === "site-footer-preview" { return <SiteFooterPreviewWidget /> }
+    if widgetId === "code-block-preview" { return <CodeBlockPreviewWidget /> }
+    if widgetId === "code-group-preview" { return <CodeGroupPreviewWidget /> }
+    if widgetId === "editorial-preview" { return <EditorialPreviewWidget /> }
+    if widgetId === "datatable-preview" { return <DataTablePreviewWidget /> }
+    if widgetId === "filetree-preview" { return <FileTreePreviewWidget /> }
+    if widgetId === "overlays-preview" { return <OverlaysPreviewWidget /> }
+    if widgetId === "media-motion-preview" { return <MediaMotionPreviewWidget /> }
+    if widgetId === "app-mobile-preview" { return <AppMobilePreviewWidget /> }
+    return null
+}

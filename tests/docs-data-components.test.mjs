@@ -412,3 +412,187 @@ describe("DocsLayout Scroll-Spy, Mobile ToC Drawer & Copy as Markdown", () => {
     teardownDom();
   });
 });
+
+describe("DocsLayout Standard v2 (Related Docs, Output/Result Panels, Multi-Callouts, Demo Cast & Lightbox)", () => {
+  const v2Chapters = [
+    {
+      slug: "docs-v2",
+      group: "Guides",
+      title: "Docs v2 Foundation",
+      subtitle: "Rich callouts, results, cast demos, and related docs",
+      description: "Full demonstration of Docs Standard v2.",
+      related: [
+        { slug: "target-guide" },
+        { slug: "custom-ref", title: "External Spec", description: "Read upstream spec", href: "https://uplang.dev", group: "External" },
+        { title: "Inline Only", description: "No href fallback" },
+      ],
+      sections: [
+        {
+          id: "perspectives",
+          heading: "Multi-Perspective Callouts",
+          callout: { tone: "info", title: "Primary Note", badge: "Core", body: "Single callout stays compatible." },
+          callouts: [
+            { tone: "mental-model", title: "Mental Model", badge: "Concept", body: "Think of DocsLayout as a data-driven renderer." },
+            { tone: "tip", title: "Tip", body: "Split dense pages into focused chapters." },
+            { tone: "pitfall", title: "Pitfall", body: "Do not hardcode HTML entities inside JS strings." },
+            { tone: "comparison", title: "When to use what", body: "Use CodeGroup for tabbed variants, CodeBlock for runnable snippets." },
+          ],
+          body: "Structured explanations help readers scan fast.",
+        },
+        {
+          id: "outputs",
+          heading: "Execution Outputs & Result Panels",
+          code: "print('ok')",
+          codeLang: "up",
+          output: "ok\n",
+        },
+        {
+          id: "json-output",
+          heading: "Structured JSON Output",
+          result: { label: "Parsed Config", meta: "2 ms", json: { ok: true, count: 3 }, caption: "Serialized output" },
+        },
+        {
+          id: "table-output",
+          heading: "Tabular Result",
+          output: { label: "Benchmark", headers: ["Metric", "Value"], rows: [["SSR", "1.2ms"]], status: "error" },
+        },
+        {
+          id: "preview-output",
+          heading: "Visual Result Preview",
+          output: { label: "Live Preview", widget: "mini-preview", caption: "Rendered via renderWidget" },
+        },
+        {
+          id: "render-output",
+          heading: "Inline Render Output",
+          result: { label: "Custom Render", render: () => React.createElement("span", { className: "inline-res" }, "Custom!") },
+        },
+        {
+          id: "demo-media",
+          heading: "Single Src Lightbox & Cast Demo",
+          demo: {
+            src: "/demo-single.png",
+            alt: "Single source preview",
+            caption: "Click image to zoom",
+            cast: '{"version": 2}',
+            title: "build.cast",
+          },
+        },
+        {
+          id: "demo-static",
+          heading: "Non-Zoomable Demo",
+          demo: { light: "/l.png", alt: "Static", zoomable: false },
+        },
+      ],
+    },
+    {
+      slug: "target-guide",
+      group: "Design System",
+      title: "Target Guide",
+      subtitle: "Auto-resolved from chapters",
+      description: "Target description.",
+      sections: [{ id: "t1", heading: "Intro", body: "Hello" }],
+    },
+  ];
+
+  it("chapterToMarkdown serializes callout, callouts, string/json/table/preview outputs, and related docs", () => {
+    const md = chapterToMarkdown(v2Chapters[0], "/docs");
+    assert.match(md, /> \*\*Primary Note\*\*: Single callout stays compatible\./);
+    assert.match(md, /> \*\*Mental Model\*\*: Think of DocsLayout as a data-driven renderer\./);
+    assert.match(md, /```text\nok\n\n```/);
+    assert.match(md, /```json\n\{\n  "ok": true,\n  "count": 3\n\}\n```/);
+    assert.match(md, /\| Metric \| Value \|/);
+    assert.match(md, /> \*\*Live Preview\*\*: Rendered via renderWidget/);
+    assert.match(md, /## Related Docs/);
+    assert.match(md, /- \[target-guide\]\(\/docs\/target-guide\)/);
+    assert.match(md, /- \[External Spec\]\(https:\/\/uplang\.dev\) — Read upstream spec/);
+    assert.match(md, /- \*\*Inline Only\*\* — No href fallback/);
+  });
+
+  it("renders multi-callouts, all result panel kinds, demo cast/lightbox with focus restore, and Related Docs cards", async () => {
+    setupDom();
+    const navigated = [];
+    const castCalls = [];
+
+    const view = await mountComponent(
+      React.createElement(DocsLayout, {
+        chapters: v2Chapters,
+        activeSlug: "docs-v2",
+        navigate: (p) => navigated.push(p),
+        renderWidget: (id) => React.createElement("div", { className: "res-widget-" + id }, "Widget:" + id),
+        renderCast: (cast) => {
+          castCalls.push(cast);
+          return React.createElement("div", { className: "custom-cast" }, "CastPlayer");
+        },
+      })
+    );
+
+    // Multi-callouts rendered with proper data-tone attributes
+    assert.ok(view.container.querySelector('.wu-callout[data-tone="mental-model"]'));
+    assert.ok(view.container.querySelector('.wu-callout[data-tone="tip"]'));
+    assert.ok(view.container.querySelector('.wu-callout[data-tone="pitfall"]'));
+    assert.ok(view.container.querySelector('.wu-callout[data-tone="comparison"]'));
+    assert.ok(view.container.querySelector(".wu-callout-badge"));
+
+    // Output / Result panels (text, json, table+error, preview widget, inline render)
+    const results = view.container.querySelectorAll(".docs-result");
+    assert.equal(results.length, 5);
+    assert.ok(view.container.querySelector(".docs-result.is-error"));
+    assert.ok(view.container.querySelector(".res-widget-mini-preview"));
+    assert.ok(view.container.querySelector(".inline-res"));
+
+    // Demo cast rendered via renderCast
+    assert.equal(castCalls.length, 1);
+    assert.ok(view.container.querySelector(".docs-demo-frame.is-cast .custom-cast"));
+
+    // Click zoomable single-src demo image -> opens ImageLightbox -> Escape closes & restores focus
+    const zoomBtn = view.container.querySelector(".docs-demo-zoom-btn");
+    assert.ok(zoomBtn);
+    assert.ok(zoomBtn.querySelector("img[src='/demo-single.png']"));
+    await fireClick(zoomBtn);
+    assert.ok(view.container.querySelector(".lightbox-backdrop"));
+    await fireKeyDown(window, "Escape");
+    await waitMs(10);
+    assert.equal(view.container.querySelector(".lightbox-backdrop"), null);
+    assert.equal(document.activeElement, zoomBtn);
+
+    // Non-zoomable demo renders raw img without button
+    assert.ok(view.container.querySelector("img[src='/l.png']"));
+
+    // Related Docs auto-resolves title/group/description from sibling chapter and navigates on click
+    const relatedCards = view.container.querySelectorAll(".docs-related-card");
+    assert.equal(relatedCards.length, 3);
+    assert.match(relatedCards[0].textContent, /Target Guide/);
+    assert.match(relatedCards[0].textContent, /Design System/);
+    assert.equal(relatedCards[1].getAttribute("target"), "_blank");
+    await fireClick(relatedCards[0]);
+    assert.deepEqual(navigated, ["/docs/target-guide"]);
+
+    await view.unmount();
+
+    // Test mountTermrecPlayer path and fallback cast path
+    let mountedCast = false;
+    const vMount = await mountComponent(
+      React.createElement(DocsLayout, {
+        chapters: v2Chapters,
+        activeSlug: "docs-v2",
+        mountTermrecPlayer: () => {
+          mountedCast = true;
+          return { destroy() {}, setTheme() {} };
+        },
+      })
+    );
+    assert.equal(mountedCast, true);
+    assert.ok(vMount.container.querySelector(".termrec-player-mount"));
+    await vMount.unmount();
+
+    const fallbackHtml = renderSSR(
+      React.createElement(DocsLayout, {
+        chapters: v2Chapters,
+        activeSlug: "docs-v2",
+      })
+    );
+    assert.match(fallbackHtml, /docs-demo-cast-fallback/);
+    assert.match(fallbackHtml, /docs-related-grid/);
+    teardownDom();
+  });
+});
