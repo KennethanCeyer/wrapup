@@ -350,7 +350,7 @@ function main() {
   fs.mkdirSync(distDir, { recursive: true });
 
   console.log(`[wrapup] emitting ESM modules via ${uptrans}`);
-  execFileSync(uptrans, ["emit-js", "src", "-o", "dist", "--no-check"], {
+  execFileSync(uptrans, ["emit-js", "src", "-o", "dist"], {
     cwd: rootDir,
     stdio: "inherit",
   });

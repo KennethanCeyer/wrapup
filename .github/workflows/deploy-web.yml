@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UP_VERSION: "0.4.2"
-  UPTRANS_VERSION: "0.2.2"
+  UP_VERSION: "0.5.0"
+  UPTRANS_VERSION: "0.3.0"
 
 jobs:
   deploy:
@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.4.2
+      - name: Install standalone up v0.5.0
         shell: bash
         run: |
           set -euo pipefail

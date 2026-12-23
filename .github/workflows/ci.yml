@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.4.2"
-  UPTRANS_VERSION: "0.2.2"
+  UP_VERSION: "0.5.0"
+  UPTRANS_VERSION: "0.3.0"
 
 jobs:
   build-and-test:
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.4.2 (Unix)
+      - name: Install standalone up v0.5.0 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -52,7 +52,7 @@ jobs:
           "$HOME/.local/bin/up" version --verbose
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.4.2 (Windows)
+      - name: Install standalone up v0.5.0 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:

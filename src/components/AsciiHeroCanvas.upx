@@ -27,7 +27,8 @@ export func AsciiHeroCanvas({ theme, cellSize, className }) {
             if ctx.setTransform { ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
         }
 
-        const draw = (t) => {
+        let draw = null
+        draw = (t) => {
             const rect = canvas.getBoundingClientRect()
             const w = rect.width
             const h = rect.height

@@ -192,14 +192,6 @@ export func StoryboardPage({ componentId, navigate, theme }) {
         if theme { setStageTheme(theme) }
     }, [theme])
 
-    useEffect(() => {
-        setSheetOpen(false)
-        setToastMsg("")
-        setChipMsg("")
-        setModalOpen(false)
-        setLightboxOpen(false)
-    }, [item.id])
-
     // Live interactive state per component story
     const [megaOpen, setMegaOpen] = useState(true)
     const [megaColsMode, setMegaColsMode] = useState("3-wide")
@@ -229,6 +221,14 @@ export func StoryboardPage({ componentId, navigate, theme }) {
     const [toastMsg, setToastMsg] = useState("")
     const [btnLoading, setBtnLoading] = useState(false)
     const [chipMsg, setChipMsg] = useState("")
+
+    useEffect(() => {
+        setSheetOpen(false)
+        setToastMsg("")
+        setChipMsg("")
+        setModalOpen(false)
+        setLightboxOpen(false)
+    }, [item.id])
 
     const q = filter.trim().toLowerCase()
     const filteredItems = STORYBOARD_ITEMS.filter((it) => {
@@ -515,7 +515,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 lang="up"
                 code={'func main() {\n    const target = "wrapup"\n    print("Hello from " + target)\n}'}
                 output={"Hello from wrapup\n"}
-                verifiedLabel="verified with up 0.4.2"
+                verifiedLabel="verified with up 0.5.0"
                 runnable={true}
                 onExecute={async () => ({ ok: true, output: "Hello from wrapup\n", engine: "upx VM", elapsedMs: 2 })}
                 actionLabel="Inspect Docs"
