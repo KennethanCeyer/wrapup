@@ -157,13 +157,12 @@ async function main() {
       "index.html",
       "--public-dir",
       "public",
-      "--no-check",
     ],
     { cwd: rootDir, stdio: "inherit" }
   );
 
   console.log(`[wrapup-web] emitting SSR modules`);
-  execFileSync(bundlerBin, ["emit-js", "src", "-o", ".ssr", "--no-check"], {
+  execFileSync(bundlerBin, ["emit-js", "src", "-o", ".ssr"], {
     cwd: rootDir,
     stdio: "inherit",
   });

@@ -66,7 +66,7 @@ const tmpEmitDir = fs.mkdtempSync(path.join(rootDir, ".tmp-snippets-"));
 const uptransBin = findBin("uptrans");
 assert.ok(uptransBin, "uptrans binary must be available to verify website snippets");
 
-execFileSync(uptransBin, ["emit-js", "website/src", "-o", path.relative(rootDir, tmpEmitDir), "--no-check"], {
+execFileSync(uptransBin, ["emit-js", "website/src", "-o", path.relative(rootDir, tmpEmitDir)], {
   cwd: rootDir,
   stdio: ["ignore", "pipe", "pipe"],
 });

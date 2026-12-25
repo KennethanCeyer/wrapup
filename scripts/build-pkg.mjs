@@ -95,60 +95,60 @@ export interface SiteNavItem {
 }
 
 export declare function buildDocsMegaColumns(
-  chapters?: any[],
+  chapters?: unknown[],
   groups?: string[],
   docsBasePath?: string,
   extraLinks?: DocsMegaItem[]
 ): DocsMegaColumn[];
 
-export declare function DocsMegaPanel(props: Record<string, any>): ReactNode;
-export declare function SiteHeader(props: Record<string, any>): ReactNode;
-export declare function SiteHeaderNav(props: Record<string, any>): ReactNode;
-export declare function SiteHeaderActions(props: Record<string, any>): ReactNode;
-export declare function SiteHeaderMobileDrawer(props: Record<string, any>): ReactNode;
-export declare function SiteFooter(props: Record<string, any>): ReactNode;
-export declare function DocsLayout(props: Record<string, any>): ReactNode;
-export declare function chapterToMarkdown(chapter: Record<string, any> | null | undefined, docsBasePath?: string): string;
-export declare function HeadingAnchor(props: Record<string, any>): ReactNode;
+export declare function DocsMegaPanel(props: Record<string, unknown>): ReactNode;
+export declare function SiteHeader(props: Record<string, unknown>): ReactNode;
+export declare function SiteHeaderNav(props: Record<string, unknown>): ReactNode;
+export declare function SiteHeaderActions(props: Record<string, unknown>): ReactNode;
+export declare function SiteHeaderMobileDrawer(props: Record<string, unknown>): ReactNode;
+export declare function SiteFooter(props: Record<string, unknown>): ReactNode;
+export declare function DocsLayout(props: Record<string, unknown>): ReactNode;
+export declare function chapterToMarkdown(chapter: Record<string, unknown> | null | undefined, docsBasePath?: string): string;
+export declare function HeadingAnchor(props: Record<string, unknown>): ReactNode;
 export declare function slugifyHeading(text?: string): string;
-export declare function PoweredByWrapup(props: Record<string, any>): ReactNode;
-export declare function AttributionGallery(props: Record<string, any>): ReactNode;
-export declare function Accordion(props: Record<string, any>): ReactNode;
-export declare function CodeBlock(props: Record<string, any>): ReactNode;
+export declare function PoweredByWrapup(props: Record<string, unknown>): ReactNode;
+export declare function AttributionGallery(props: Record<string, unknown>): ReactNode;
+export declare function Accordion(props: Record<string, unknown>): ReactNode;
+export declare function CodeBlock(props: Record<string, unknown>): ReactNode;
 export declare function parseHighlightLines(spec?: string | number[]): Record<number, boolean>;
-export declare function CodeGroup(props: Record<string, any>): ReactNode;
-export declare function CopyButton(props: Record<string, any>): ReactNode;
-export declare function Callout(props: Record<string, any>): ReactNode;
-export declare function Tabs(props: Record<string, any>): ReactNode;
-export declare function SearchModal(props: Record<string, any>): ReactNode;
-export declare function CommandK(props: Record<string, any>): ReactNode;
-export declare function Dialog(props: Record<string, any>): ReactNode;
-export declare function Drawer(props: Record<string, any>): ReactNode;
-export declare function Popover(props: Record<string, any>): ReactNode;
-export declare function Tooltip(props: Record<string, any>): ReactNode;
-export declare function DropdownMenu(props: Record<string, any>): ReactNode;
-export declare function SearchInput(props: Record<string, any>): ReactNode;
-export declare function HeaderSearch(props: Record<string, any>): ReactNode;
-export declare function ScrollToTop(props: Record<string, any>): ReactNode;
-export declare function ThemeSwitcher(props: Record<string, any>): ReactNode;
-export declare function LanguageSwitcher(props: Record<string, any>): ReactNode;
-export declare function TableOfContents(props: Record<string, any>): ReactNode;
-export declare function Checklist(props: Record<string, any>): ReactNode;
-export declare function Steps(props: Record<string, any>): ReactNode;
-export declare function FileTree(props: Record<string, any>): ReactNode;
-export declare function APIParamTable(props: Record<string, any>): ReactNode;
-export declare function DataTable(props: Record<string, any>): ReactNode;
-export declare function BenchmarkChart(props: Record<string, any>): ReactNode;
-export declare function Skeleton(props: Record<string, any>): ReactNode;
-export declare function MarkdownRenderer(props: Record<string, any>): ReactNode;
-export declare function ImageLightbox(props: Record<string, any>): ReactNode;
-export declare function ThemeAsset(props: Record<string, any>): ReactNode;
-export declare function AsciiHeroCanvas(props: Record<string, any>): ReactNode;
-export declare function AmbientHeroCanvas(props: Record<string, any>): ReactNode;
-export declare function AnimatedRoles(props: Record<string, any>): ReactNode;
-export declare function ShowcaseMarquee(props: Record<string, any>): ReactNode;
-export declare function TermrecPlayer(props: Record<string, any>): ReactNode;
-export declare function resolveTermrecTheme(themeOverride?: string | Record<string, any> | null): {
+export declare function CodeGroup(props: Record<string, unknown>): ReactNode;
+export declare function CopyButton(props: Record<string, unknown>): ReactNode;
+export declare function Callout(props: Record<string, unknown>): ReactNode;
+export declare function Tabs(props: Record<string, unknown>): ReactNode;
+export declare function SearchModal(props: Record<string, unknown>): ReactNode;
+export declare function CommandK(props: Record<string, unknown>): ReactNode;
+export declare function Dialog(props: Record<string, unknown>): ReactNode;
+export declare function Drawer(props: Record<string, unknown>): ReactNode;
+export declare function Popover(props: Record<string, unknown>): ReactNode;
+export declare function Tooltip(props: Record<string, unknown>): ReactNode;
+export declare function DropdownMenu(props: Record<string, unknown>): ReactNode;
+export declare function SearchInput(props: Record<string, unknown>): ReactNode;
+export declare function HeaderSearch(props: Record<string, unknown>): ReactNode;
+export declare function ScrollToTop(props: Record<string, unknown>): ReactNode;
+export declare function ThemeSwitcher(props: Record<string, unknown>): ReactNode;
+export declare function LanguageSwitcher(props: Record<string, unknown>): ReactNode;
+export declare function TableOfContents(props: Record<string, unknown>): ReactNode;
+export declare function Checklist(props: Record<string, unknown>): ReactNode;
+export declare function Steps(props: Record<string, unknown>): ReactNode;
+export declare function FileTree(props: Record<string, unknown>): ReactNode;
+export declare function APIParamTable(props: Record<string, unknown>): ReactNode;
+export declare function DataTable(props: Record<string, unknown>): ReactNode;
+export declare function BenchmarkChart(props: Record<string, unknown>): ReactNode;
+export declare function Skeleton(props: Record<string, unknown>): ReactNode;
+export declare function MarkdownRenderer(props: Record<string, unknown>): ReactNode;
+export declare function ImageLightbox(props: Record<string, unknown>): ReactNode;
+export declare function ThemeAsset(props: Record<string, unknown>): ReactNode;
+export declare function AsciiHeroCanvas(props: Record<string, unknown>): ReactNode;
+export declare function AmbientHeroCanvas(props: Record<string, unknown>): ReactNode;
+export declare function AnimatedRoles(props: Record<string, unknown>): ReactNode;
+export declare function ShowcaseMarquee(props: Record<string, unknown>): ReactNode;
+export declare function TermrecPlayer(props: Record<string, unknown>): ReactNode;
+export declare function resolveTermrecTheme(themeOverride?: string | Record<string, unknown> | null): {
   name: string;
   mode: "dark" | "light";
   bg: string;
@@ -171,31 +171,31 @@ export {
   toTermrecTheme,
 } from "@kennethanceyer/uplight";
 
-export declare function BottomSheet(props: Record<string, any>): ReactNode;
-export declare function SegmentedControl(props: Record<string, any>): ReactNode;
-export declare function StatusBadge(props: Record<string, any>): ReactNode;
-export declare function Badge(props: Record<string, any>): ReactNode;
-export declare function StatusPill(props: Record<string, any>): ReactNode;
-export declare function StepSlider(props: Record<string, any>): ReactNode;
-export declare function StepLevelBars(props: Record<string, any>): ReactNode;
-export declare function AlertCard(props: Record<string, any>): ReactNode;
-export declare function LiveActivityFold(props: Record<string, any>): ReactNode;
-export declare function LiveRunIndicator(props: Record<string, any>): ReactNode;
-export declare function BottomNav(props: Record<string, any>): ReactNode;
-export declare function EmptyState(props: Record<string, any>): ReactNode;
-export declare function Toast(props: Record<string, any>): ReactNode;
-export declare function ToastStack(props: Record<string, any>): ReactNode;
-export declare function ToastProvider(props: Record<string, any>): ReactNode;
-export declare function useToast(): { toasts: any[]; push: (input: string | Record<string, any>) => string; dismiss: (id: string) => void; clear: () => void };
-export declare function ActionButton(props: Record<string, any>): ReactNode;
-export declare function FileChip(props: Record<string, any>): ReactNode;
+export declare function BottomSheet(props: Record<string, unknown>): ReactNode;
+export declare function SegmentedControl(props: Record<string, unknown>): ReactNode;
+export declare function StatusBadge(props: Record<string, unknown>): ReactNode;
+export declare function Badge(props: Record<string, unknown>): ReactNode;
+export declare function StatusPill(props: Record<string, unknown>): ReactNode;
+export declare function StepSlider(props: Record<string, unknown>): ReactNode;
+export declare function StepLevelBars(props: Record<string, unknown>): ReactNode;
+export declare function AlertCard(props: Record<string, unknown>): ReactNode;
+export declare function LiveActivityFold(props: Record<string, unknown>): ReactNode;
+export declare function LiveRunIndicator(props: Record<string, unknown>): ReactNode;
+export declare function BottomNav(props: Record<string, unknown>): ReactNode;
+export declare function EmptyState(props: Record<string, unknown>): ReactNode;
+export declare function Toast(props: Record<string, unknown>): ReactNode;
+export declare function ToastStack(props: Record<string, unknown>): ReactNode;
+export declare function ToastProvider(props: Record<string, unknown>): ReactNode;
+export declare function useToast(): { toasts: unknown[]; push: (input: string | Record<string, unknown>) => string; dismiss: (id: string) => void; clear: () => void };
+export declare function ActionButton(props: Record<string, unknown>): ReactNode;
+export declare function FileChip(props: Record<string, unknown>): ReactNode;
 
 export declare const FOCUSABLE_SELECTOR: string;
-export declare function getFocusableElements(container: any): any[];
-export declare function focusFirstElement(container: any, fallback?: any): any;
-export declare function trapFocusKeyDown(e: any, container: any): boolean;
+export declare function getFocusableElements(container: unknown): unknown[];
+export declare function focusFirstElement(container: unknown, fallback?: unknown): unknown;
+export declare function trapFocusKeyDown(e: unknown, container: unknown): boolean;
 export declare function rovingIndex(currentIdx: number, length: number, key: string, isDisabled?: ((idx: number) => boolean) | null, orientation?: "horizontal" | "vertical"): number;
-export declare function computeCollisionPosition(triggerRect: any, floatingRect: any, options?: Record<string, any>): { placement: string; flipped: boolean; top: number; left: number };
+export declare function computeCollisionPosition(triggerRect: unknown, floatingRect: unknown, options?: Record<string, unknown>): { placement: string; flipped: boolean; top: number; left: number };
 
 export declare function renderInline(text: string, navigate?: (path: string) => void): ReactNode;
 export declare function generatePattern(theme: string, seed: string): string;
@@ -236,9 +236,9 @@ export declare function editDistanceWithin1(a?: string, b?: string): boolean;
 export declare function makeSearchSnippet(text?: string, query?: string): string;
 export declare function highlightSearchSnippet(text?: string, query?: string): Array<{ text: string; match: boolean }>;
 export declare function renderSearchHighlight(text?: string, query?: string): ReactNode;
-export declare function buildDocsSearchIndex(options?: Record<string, any>): any[];
-export declare function scoreSearchEntry(item: any, q: string, tokens?: string[], stats?: Record<string, any>): number;
-export declare function runSearchQuery(items: any[], rawQuery?: string, limit?: number): any[];
+export declare function buildDocsSearchIndex(options?: Record<string, unknown>): unknown[];
+export declare function scoreSearchEntry(item: unknown, q: string, tokens?: string[], stats?: Record<string, unknown>): number;
+export declare function runSearchQuery(items: unknown[], rawQuery?: string, limit?: number): unknown[];
 export declare const UPLIGHT_SYNTAX_TOKENS: Record<string, { className: string; cssVar: string; tokenVar: string }>;
 export declare function getSyntaxTokenClass(role: string): string;
 export declare function tokenizeLine(line: string, lang?: string, state?: { mode: string }): Array<{ text: string; role: string }>;
