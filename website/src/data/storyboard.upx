@@ -359,7 +359,7 @@ export const STORYBOARD_ITEMS = [
         testingGuide: [
             "Test pre-verified output rendering, live Run -> Re-run -> Reset transitions, error object (ok: false), rejected promise catch handling, Clear action, and code prop reset."
         ],
-        code: "import { CodeBlock } from 'wrapup'\n\n<CodeBlock\n    title=\"hello.up\"\n    lang=\"up\"\n    code={'func main() { print(\"ok\") }'}\n    output=\"ok\\n\"\n    verifiedLabel=\"verified with up 0.5.0\"\n    runnable={true}\n    onExecute={runCode}\n/>"
+        code: "import { CodeBlock } from 'wrapup'\n\n<CodeBlock\n    title=\"hello.up\"\n    lang=\"up\"\n    code={'func main() { print(\"ok\") }'}\n    output=\"ok\\n\"\n    verifiedLabel=\"verified with up 0.5.2\"\n    runnable={true}\n    onExecute={runCode}\n/>"
     },
     {
         id: "benchmark-chart",

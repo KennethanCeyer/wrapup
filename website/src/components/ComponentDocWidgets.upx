@@ -362,7 +362,7 @@ export func CodeBlockPreviewWidget() {
                 highlightLines={hl}
                 code={"func greet(name: str) -> str {\n    return \"Hello, \" + name\n}\n\nfunc main() {\n    print(greet(\"wrapup\"))\n}"}
                 output={"Hello, wrapup\n"}
-                verifiedLabel="verified with up 0.5.0"
+                verifiedLabel="verified with up 0.5.2"
                 runnable={true}
                 onExecute={async () => ({ ok: true, output: "Hello, wrapup\n", engine: "upx preview", elapsedMs: 1 })}
             />

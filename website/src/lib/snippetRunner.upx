@@ -5,10 +5,10 @@ export const WRAPUP_VERSION = "0.2.17"
 export const VERIFIED_LABEL = "verified with wrapup " + WRAPUP_VERSION
 
 export const SAMPLE_BENCHMARK_ENV = {
-    cpu: "x86_64 Linux Runner (Node.js 22 + uptrans 0.3.0)",
+    cpu: "x86_64 Linux Runner (Node.js 22 + uptrans 0.3.2)",
     ram: "16 GiB RAM",
     os: "Ubuntu 24.04 LTS",
-    compiler: "uptrans 0.3.0 + wrapup 0.2.17 modular CSS pipeline",
+    compiler: "uptrans 0.3.2 + wrapup 0.2.17 modular CSS pipeline",
     rules: [
         "Every bar uses canonical flat monochrome tokens (--bar-primary, --bar-secondary, --bar-track) with zero drop shadows.",
         "Tab strips support keyboard navigation (ArrowLeft, ArrowRight, Home, End) and horizontal scroll on narrow mobile viewports.",
