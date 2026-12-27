@@ -10,7 +10,7 @@ export func Tabs({ tabs, activeId, onChange, ariaLabel, className }) {
 
     const findNextEnabled = (startIdx, step) => {
         const len = list.length
-        for (let i = 0; i < len; i = i + 1) {
+        for (let i = 0; i < len; i += 1) {
             const candidate = (startIdx + step * i + len * len) % len
             if !list[candidate].disabled {
                 return candidate

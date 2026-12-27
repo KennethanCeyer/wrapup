@@ -5,10 +5,10 @@ import { STORYBOARD_ITEMS } from './data/storyboard.upx'
 
 export func getPrerenderRoutes() {
     const paths = ["/", "/storyboard", "/icons", "/docs", "/reference", "/attribution"]
-    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
+    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i += 1) {
         paths.push("/docs/" + WRAPUP_DOC_CHAPTERS[i].slug)
     }
-    for (let i = 0; i < STORYBOARD_ITEMS.length; i = i + 1) {
+    for (let i = 0; i < STORYBOARD_ITEMS.length; i += 1) {
         paths.push("/storyboard/" + STORYBOARD_ITEMS[i].id)
     }
     return paths.map((p) => {

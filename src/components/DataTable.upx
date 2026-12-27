@@ -34,7 +34,7 @@ export func DataTable({
         let out = dataRows
         if q !== "" {
             out = dataRows.filter((row) => {
-                for (let i = 0; i < cols.length; i = i + 1) {
+                for (let i = 0; i < cols.length; i += 1) {
                     const val = row[cols[i].key]
                     if val != null && String(val).toLowerCase().indexOf(q) >= 0 {
                         return true

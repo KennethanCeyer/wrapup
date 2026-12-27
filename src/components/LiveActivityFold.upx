@@ -191,8 +191,8 @@ export func LiveActivityFold({
     }
 
     let failedCount = 0
-    for (let i = 0; i < list.length; i = i + 1) {
-        if list[i].state === "failed" { failedCount = failedCount + 1 }
+    for (let i = 0; i < list.length; i += 1) {
+        if list[i].state === "failed" { failedCount += 1 }
     }
 
     const foldCls = className ? ("wu-activity-fold think-fold " + className) : "wu-activity-fold think-fold"

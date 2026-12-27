@@ -31,7 +31,7 @@ export func DropdownMenu({
     }
 
     const firstEnabledIndex = () => {
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             if !isItemDisabled(i) { return i }
         }
         return -1
@@ -126,7 +126,7 @@ export func DropdownMenu({
         // Single-character typeahead
         if e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey {
             const ch = e.key.toLowerCase()
-            for (let step = 1; step <= list.length; step = step + 1) {
+            for (let step = 1; step <= list.length; step += 1) {
                 const idx = (activeIdx + step) % list.length
                 if !isItemDisabled(idx) && String(list[idx].label || "").toLowerCase().startsWith(ch) {
                     focusMenuItem(idx)

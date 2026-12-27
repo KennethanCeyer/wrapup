@@ -5,7 +5,7 @@ export const PATTERN_COUNT = 20
 export func hashPatternSeed(seed) {
     let hash = 0
     const s = String(seed || "")
-    for (let i = 0; i < s.length; i = i + 1) {
+    for (let i = 0; i < s.length; i += 1) {
         const ch = s.charCodeAt(i)
         hash = ((hash << 5) - hash) + ch
         hash = hash | 0

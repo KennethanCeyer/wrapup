@@ -137,7 +137,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 body: "Export `getPrerenderRoutes()` and `renderRoute(path)` from `src/ssr.upx` so your build script emits static HTML files and `sitemap.xml` for every route.",
                 codeTitle: "src/ssr.upx",
                 codeLang: "upx",
-                code: "import { renderToString } from 'react-dom/server'\nimport { App, getRouteMeta } from './App.upx'\nimport { DOC_CHAPTERS } from './data/docs.upx'\n\nexport func getPrerenderRoutes() {\n    const paths = [\"/\", \"/docs\"]\n    for (let i = 0; i < DOC_CHAPTERS.length; i = i + 1) {\n        paths.push(\"/docs/\" + DOC_CHAPTERS[i].slug)\n    }\n    return paths.map((p) => ({ path: p, ...getRouteMeta(p) }))\n}\n\nexport func renderRoute(routePath) {\n    return renderToString(<App initialPath={routePath} />)\n}",
+                code: "import { renderToString } from 'react-dom/server'\nimport { App, getRouteMeta } from './App.upx'\nimport { DOC_CHAPTERS } from './data/docs.upx'\n\nexport func getPrerenderRoutes() {\n    const paths = [\"/\", \"/docs\"]\n    for (let i = 0; i < DOC_CHAPTERS.length; i += 1) {\n        paths.push(\"/docs/\" + DOC_CHAPTERS[i].slug)\n    }\n    return paths.map((p) => ({ path: p, ...getRouteMeta(p) }))\n}\n\nexport func renderRoute(routePath) {\n    return renderToString(<App initialPath={routePath} />)\n}",
                 output: {
                     label: "Static Build Output",
                     meta: "website/dist/",
@@ -1309,7 +1309,7 @@ const WRAPUP_DOC_ALIASES = {
 
 export func findWrapupDocChapter(slug) {
     const resolved = WRAPUP_DOC_ALIASES[slug] || slug
-    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i = i + 1) {
+    for (let i = 0; i < WRAPUP_DOC_CHAPTERS.length; i += 1) {
         if WRAPUP_DOC_CHAPTERS[i].slug === resolved {
             return WRAPUP_DOC_CHAPTERS[i]
         }

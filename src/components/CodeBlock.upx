@@ -8,14 +8,14 @@ export func parseHighlightLines(spec) {
     const set = {}
     if !spec { return set }
     if Array.isArray(spec) {
-        for (let i = 0; i < spec.length; i = i + 1) {
+        for (let i = 0; i < spec.length; i += 1) {
             const n = Number(spec[i])
             if n > 0 { set[n] = true }
         }
         return set
     }
     const parts = String(spec).split(",")
-    for (let i = 0; i < parts.length; i = i + 1) {
+    for (let i = 0; i < parts.length; i += 1) {
         const part = parts[i].trim()
         if part === "" { continue }
         const dash = part.indexOf("-")
@@ -23,7 +23,7 @@ export func parseHighlightLines(spec) {
             const start = Number(part.slice(0, dash).trim())
             const end = Number(part.slice(dash + 1).trim())
             if start > 0 && end >= start {
-                for (let n = start; n <= end; n = n + 1) {
+                for (let n = start; n <= end; n += 1) {
                     set[n] = true
                 }
             }

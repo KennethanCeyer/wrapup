@@ -23,7 +23,7 @@ describe("CodeBlock verified output & Run / Re-run / Reset / Clear lifecycle", (
         lang: "up",
         code: 'func main() { print("ok") }',
         output: "ok\n",
-        verifiedLabel: "verified with up 0.4.2",
+        verifiedLabel: "verified with up 0.5.4",
         runnable: true,
         actionLabel: "Playground",
         onAction: (src) => onActionCalls.push(src),
@@ -42,7 +42,7 @@ describe("CodeBlock verified output & Run / Re-run / Reset / Clear lifecycle", (
     // Default state: pre-verified output pane
     const verifiedPane = view.container.querySelector(".code-output-verified");
     assert.ok(verifiedPane, "Expected .code-output-verified pane");
-    assert.match(verifiedPane.textContent, /verified with up 0\.4\.2/);
+    assert.match(verifiedPane.textContent, /verified with up 0\.5\.4/);
     assert.match(verifiedPane.querySelector(".code-output-pre").textContent, /^ok\n$/);
     assert.equal(view.container.querySelector(".code-output-live"), null);
 
@@ -197,7 +197,7 @@ describe("BenchmarkChart canonical flat monochrome horizontal bar component", ()
     cpu: "Intel Xeon 8 vCPU",
     ram: "32 GiB RAM",
     os: "Ubuntu 24.04",
-    compiler: "up 0.4.2 -O3",
+    compiler: "up 0.5.4 -O3",
     rules: ["Isolated runner", "Page cache dropped"],
   };
 
@@ -249,7 +249,7 @@ describe("BenchmarkChart canonical flat monochrome horizontal bar component", ()
     const envDetails = view.container.querySelector(".chart-env-details");
     assert.ok(envDetails);
     assert.match(envDetails.textContent, /Intel Xeon 8 vCPU \/ 32 GiB RAM \/ Ubuntu 24\.04/);
-    assert.match(envDetails.textContent, /up 0\.4\.2 -O3/);
+    assert.match(envDetails.textContent, /up 0\.5\.4 -O3/);
     assert.match(envDetails.textContent, /Page cache dropped/);
 
     // Keyboard navigation on workload tablist: ArrowRight -> throughput (higherIsBetter descending)

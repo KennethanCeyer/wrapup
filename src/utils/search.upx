@@ -23,12 +23,12 @@ export func tokenizeSearchText(text) {
         }
     }
 
-    for (let i = 0; i < rawWords.length; i = i + 1) {
+    for (let i = 0; i < rawWords.length; i += 1) {
         const w = rawWords[i]
         pushTok(w)
         // Extract CJK/Hangul bigrams so compound words match partial phrases cleanly
         if RE_CJK_CHAR.test(w) && w.length >= 2 {
-            for (let j = 0; j < w.length - 1; j = j + 1) {
+            for (let j = 0; j < w.length - 1; j += 1) {
                 const bg = w.slice(j, j + 2)
                 if RE_CJK_CHAR.test(bg) {
                     pushTok(bg)
@@ -50,15 +50,15 @@ export func editDistanceWithin1(a, b) {
 
     if len1 === len2 {
         let diffs = 0
-        for (let i = 0; i < len1; i = i + 1) {
+        for (let i = 0; i < len1; i += 1) {
             if s1[i] !== s2[i] {
                 // Allow single adjacent transposition (Damerau-Levenshtein = 1)
                 if diffs === 0 && i + 1 < len1 && s1[i] === s2[i + 1] && s1[i + 1] === s2[i] {
                     diffs = 1
-                    i = i + 1
+                    i += 1
                     continue
                 }
-                diffs = diffs + 1
+                diffs += 1
                 if diffs > 1 { return false }
             }
         }
@@ -72,12 +72,12 @@ export func editDistanceWithin1(a, b) {
     let skipped = false
     while i < shorter.length && j < longer.length {
         if shorter[i] === longer[j] {
-            i = i + 1
-            j = j + 1
+            i += 1
+            j += 1
         } else {
             if skipped { return false }
             skipped = true
-            j = j + 1
+            j += 1
         }
     }
     return true
@@ -92,20 +92,20 @@ func buildTermFreq(text) {
     const wordSeen = {}
     let total = 0
 
-    for (let i = 0; i < rawWords.length; i = i + 1) {
+    for (let i = 0; i < rawWords.length; i += 1) {
         const w = rawWords[i]
         freq[w] = (freq[w] || 0) + 1
-        total = total + 1
+        total += 1
         if !wordSeen[w] {
             wordSeen[w] = true
             words.push(w)
         }
         if RE_CJK_CHAR.test(w) && w.length >= 2 {
-            for (let j = 0; j < w.length - 1; j = j + 1) {
+            for (let j = 0; j < w.length - 1; j += 1) {
                 const bg = w.slice(j, j + 2)
                 if RE_CJK_CHAR.test(bg) {
                     freq[bg] = (freq[bg] || 0) + 1
-                    total = total + 1
+                    total += 1
                     if !wordSeen[bg] {
                         wordSeen[bg] = true
                         words.push(bg)
@@ -139,14 +139,14 @@ func computeCorpusStats(items) {
     let sumBody = 0
     const df = {}
 
-    for (let i = 0; i < n; i = i + 1) {
+    for (let i = 0; i < n; i += 1) {
         const it = ensureEntryMeta(items[i])
         sumTitle = sumTitle + it._titleTf.len
         sumCrumb = sumCrumb + it._crumbTf.len
         sumBody = sumBody + it._bodyTf.len
         const seen = {}
         const allWords = it._titleTf.words.concat(it._crumbTf.words).concat(it._bodyTf.words)
-        for (let j = 0; j < allWords.length; j = j + 1) {
+        for (let j = 0; j < allWords.length; j += 1) {
             const w = allWords[j]
             if !seen[w] {
                 seen[w] = true
@@ -175,7 +175,7 @@ func fieldBm25(tfObj, token, avgLen, idf) {
     let prefixHits = 0
     let fuzzyHits = 0
     const words = tfObj.words
-    for (let i = 0; i < words.length; i = i + 1) {
+    for (let i = 0; i < words.length; i += 1) {
         const w = words[i]
         if w.startsWith(token) || (token.length >= 2 && RE_CJK_CHAR.test(token) && w.indexOf(token) >= 0) {
             prefixHits = prefixHits + (tfObj.freq[w] || 1)
@@ -203,7 +203,7 @@ export func makeSearchSnippet(text, query) {
     let idx = lower.indexOf(qLow)
     if idx < 0 {
         const toks = tokenizeSearchText(qLow)
-        for (let i = 0; i < toks.length; i = i + 1) {
+        for (let i = 0; i < toks.length; i += 1) {
             const pos = lower.indexOf(toks[i])
             if pos >= 0 {
                 idx = pos
@@ -232,7 +232,7 @@ export func highlightSearchSnippet(text, query) {
 
     const lower = raw.toLowerCase()
     const ranges = []
-    for (let t = 0; t < terms.length; t = t + 1) {
+    for (let t = 0; t < terms.length; t += 1) {
         const term = terms[t]
         let pos = 0
         while pos < lower.length {
@@ -249,7 +249,7 @@ export func highlightSearchSnippet(text, query) {
 
     ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1])
     const merged = []
-    for (let i = 0; i < ranges.length; i = i + 1) {
+    for (let i = 0; i < ranges.length; i += 1) {
         const cur = ranges[i]
         if merged.length === 0 || cur[0] > merged[merged.length - 1][1] {
             merged.push([cur[0], cur[1]])
@@ -260,7 +260,7 @@ export func highlightSearchSnippet(text, query) {
 
     const segments = []
     let cursor = 0
-    for (let i = 0; i < merged.length; i = i + 1) {
+    for (let i = 0; i < merged.length; i += 1) {
         const seg = merged[i]
         if seg[0] > cursor {
             segments.push({ text: raw.slice(cursor, seg[0]), match: false })
@@ -291,7 +291,7 @@ export func buildDocsSearchIndex(options) {
     const presets = opts.presets || []
     const docsBasePath = opts.docsBasePath || "/docs"
 
-    for (let i = 0; i < pages.length; i = i + 1) {
+    for (let i = 0; i < pages.length; i += 1) {
         const pg = pages[i]
         const title = pg.title || ""
         const crumb = pg.crumb || "Page"
@@ -312,7 +312,7 @@ export func buildDocsSearchIndex(options) {
         })
     }
 
-    for (let i = 0; i < chapters.length; i = i + 1) {
+    for (let i = 0; i < chapters.length; i += 1) {
         const ch = chapters[i]
         const chPath = docsBasePath + "/" + ch.slug
         const chTitle = ch.title || ch.slug
@@ -334,14 +334,14 @@ export func buildDocsSearchIndex(options) {
         })
 
         const sections = ch.sections || []
-        for (let j = 0; j < sections.length; j = j + 1) {
+        for (let j = 0; j < sections.length; j += 1) {
             const sec = sections[j]
             let blob = (sec.heading || "") + " " + (sec.body || "") + " " + (sec.note || "") + " " + (sec.codeTitle || "")
             if sec.callout {
                 blob = blob + " " + (sec.callout.title || "") + " " + (sec.callout.body || "")
             }
             if sec.callouts {
-                for (let c = 0; c < sec.callouts.length; c = c + 1) {
+                for (let c = 0; c < sec.callouts.length; c += 1) {
                     blob = blob + " " + (sec.callouts[c].title || "") + " " + (sec.callouts[c].body || "")
                 }
             }
@@ -352,12 +352,12 @@ export func buildDocsSearchIndex(options) {
                 blob = blob + " " + sec.bullets.join(" ")
             }
             if sec.steps {
-                for (let k = 0; k < sec.steps.length; k = k + 1) {
+                for (let k = 0; k < sec.steps.length; k += 1) {
                     blob = blob + " " + (sec.steps[k].title || "") + " " + (sec.steps[k].text || "")
                 }
             }
             if sec.table && sec.table.rows {
-                for (let r = 0; r < sec.table.rows.length; r = r + 1) {
+                for (let r = 0; r < sec.table.rows.length; r += 1) {
                     blob = blob + " " + sec.table.rows[r].join(" ")
                 }
             }
@@ -386,7 +386,7 @@ export func buildDocsSearchIndex(options) {
         }
     }
 
-    for (let p = 0; p < presets.length; p = p + 1) {
+    for (let p = 0; p < presets.length; p += 1) {
         const preset = presets[p]
         const presetTitle = preset.label || preset.title || ("Preset " + (p + 1))
         const presetCrumb = preset.crumb || "Playground Preset"
@@ -406,7 +406,7 @@ export func buildDocsSearchIndex(options) {
         })
     }
 
-    for (let i = 0; i < items.length; i = i + 1) {
+    for (let i = 0; i < items.length; i += 1) {
         ensureEntryMeta(items[i])
     }
     return items
@@ -433,7 +433,7 @@ export func scoreSearchEntry(item, q, tokens, stats) {
     let totalBm25 = 0
     let matchedPrimary = 0
 
-    for (let i = 0; i < gateTokens.length; i = i + 1) {
+    for (let i = 0; i < gateTokens.length; i += 1) {
         const tok = gateTokens[i]
         const df = dfMap[tok] || 1
         const idf = Math.log(1 + (corpusN - df + 0.5) / (df + 0.5)) + 0.5
@@ -448,12 +448,12 @@ export func scoreSearchEntry(item, q, tokens, stats) {
         if tokScore === 0 && RE_CJK_CHAR.test(tok) && tok.length >= 2 {
             const subBigrams = tokenizeSearchText(tok)
             let bgHits = 0
-            for (let g = 0; g < subBigrams.length; g = g + 1) {
+            for (let g = 0; g < subBigrams.length; g += 1) {
                 const bg = subBigrams[g]
                 if bg === tok { continue }
                 if it._titleTf.freq[bg] { bgHits = bgHits + 3 }
-                else if it._crumbTf.freq[bg] { bgHits = bgHits + 1.5 }
-                else if it._bodyTf.freq[bg] { bgHits = bgHits + 1 }
+                else if it._crumbTf.freq[bg] { bgHits += 1.5 }
+                else if it._bodyTf.freq[bg] { bgHits += 1 }
             }
             if bgHits > 0 && (subBigrams.length <= 2 || bgHits >= 2) {
                 tokScore = bgHits * idf * 0.65
@@ -470,7 +470,7 @@ export func scoreSearchEntry(item, q, tokens, stats) {
         if tokScore <= 0 {
             return 0
         }
-        matchedPrimary = matchedPrimary + 1
+        matchedPrimary += 1
         totalBm25 = totalBm25 + tokScore
     }
 
@@ -497,7 +497,7 @@ export func runSearchQuery(items, rawQuery, limit) {
     if q === "" {
         const featured = []
         const featuredLimit = maxItems < 10 ? maxItems : 10
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             const it = list[i]
             if it.kind === "chapter" || it.kind === "page" {
                 featured.push(it)
@@ -510,7 +510,7 @@ export func runSearchQuery(items, rawQuery, limit) {
     const stats = computeCorpusStats(list)
     const tokens = tokenizeSearchText(q)
     const scored = []
-    for (let i = 0; i < list.length; i = i + 1) {
+    for (let i = 0; i < list.length; i += 1) {
         const it = list[i]
         const sc = scoreSearchEntry(it, q, tokens, stats)
         if sc > 0 {
@@ -521,7 +521,7 @@ export func runSearchQuery(items, rawQuery, limit) {
 
     const out = []
     const count = scored.length < maxItems ? scored.length : maxItems
-    for (let i = 0; i < count; i = i + 1) {
+    for (let i = 0; i < count; i += 1) {
         out.push(scored[i].item)
     }
     return out

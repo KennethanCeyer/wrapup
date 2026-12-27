@@ -43,7 +43,7 @@ export func CodeGroup({
     const tabRefs = useRef({})
 
     const hasTabId = (id) => {
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             if (list[i].id || list[i].label) === id { return true }
         }
         return false
@@ -84,7 +84,7 @@ export func CodeGroup({
 
     let activeTab = list[0]
     let activeIdx = 0
-    for (let i = 0; i < list.length; i = i + 1) {
+    for (let i = 0; i < list.length; i += 1) {
         const tid = list[i].id || list[i].label
         if tid === activeId {
             activeTab = list[i]

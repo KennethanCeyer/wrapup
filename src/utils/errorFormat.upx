@@ -18,7 +18,7 @@ export func formatErrorMessage(raw, options) {
     let extracted = raw == null ? "" : String(raw).trim()
     let code = null
 
-    for (let depth = 0; depth < 3; depth = depth + 1) {
+    for (let depth = 0; depth < 3; depth += 1) {
         if !extracted.startsWith("{") { break }
         try {
             const parsed = JSON.parse(extracted)

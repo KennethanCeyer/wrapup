@@ -28,7 +28,7 @@ export const UP_ECOSYSTEM_SITES = [
 
 func findCanonicalSite(label) {
     const key = String(label || "").toLowerCase()
-    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i = i + 1) {
+    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i += 1) {
         if UP_ECOSYSTEM_SITES[i].label.toLowerCase() === key {
             return UP_ECOSYSTEM_SITES[i]
         }
@@ -61,7 +61,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
 
     let isUpEcosystem = false
     const inputMap = {}
-    for (let i = 0; i < input.length; i = i + 1) {
+    for (let i = 0; i < input.length; i += 1) {
         const item = input[i]
         if !item || !item.label { continue }
         const key = String(item.label).toLowerCase()
@@ -88,7 +88,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
 
     const merged = []
     const seen = {}
-    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i = i + 1) {
+    for (let i = 0; i < UP_ECOSYSTEM_SITES.length; i += 1) {
         const canon = UP_ECOSYSTEM_SITES[i]
         const key = canon.label.toLowerCase()
         const custom = inputMap[key]
@@ -103,7 +103,7 @@ export func resolveEcosystemSites(sites, currentLabel) {
         })
     }
 
-    for (let i = 0; i < input.length; i = i + 1) {
+    for (let i = 0; i < input.length; i += 1) {
         const item = input[i]
         if !item || !item.label { continue }
         const key = String(item.label).toLowerCase()
@@ -127,7 +127,7 @@ export func splitEcosystemSites(sites) {
     const list = Array.isArray(sites) ? sites : []
     const core = []
     const upPackages = []
-    for (let i = 0; i < list.length; i = i + 1) {
+    for (let i = 0; i < list.length; i += 1) {
         const item = list[i]
         if !item || !item.label { continue }
         if String(item.label).toLowerCase().startsWith("up.") {
@@ -149,7 +149,7 @@ export func groupEcosystemSites(sites, defaultLabel) {
     const custom = []
     let hasStructured = false
 
-    for (let i = 0; i < list.length; i = i + 1) {
+    for (let i = 0; i < list.length; i += 1) {
         const item = list[i]
         if !item || !item.label { continue }
         const lbl = String(item.label).toLowerCase()

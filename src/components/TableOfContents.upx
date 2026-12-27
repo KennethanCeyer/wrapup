@@ -29,7 +29,7 @@ export func TableOfContents({ headings, endElementId, maxH3Threshold, className 
             const MIN_H = 38
             const containerHeight = (containerRef.current && containerRef.current.clientHeight) || 480
             const elements = []
-            for (let i = 0; i < filteredHeadings.length; i = i + 1) {
+            for (let i = 0; i < filteredHeadings.length; i += 1) {
                 const el = document.getElementById(filteredHeadings[i].slug)
                 if el { elements.push(el) }
             }
@@ -67,7 +67,7 @@ export func TableOfContents({ headings, endElementId, maxH3Threshold, className 
                 return { level: h.level, text: h.text, slug: h.slug, top: rawTop }
             })
 
-            for (let i = 1; i < nextItems.length; i = i + 1) {
+            for (let i = 1; i < nextItems.length; i += 1) {
                 if nextItems[i].top < nextItems[i - 1].top + MIN_H {
                     nextItems[i].top = nextItems[i - 1].top + MIN_H
                 }
@@ -98,7 +98,7 @@ export func TableOfContents({ headings, endElementId, maxH3Threshold, className 
             const sy = window.scrollY || 0
             const fromTop = sy + 140
             let current = ""
-            for (let i = 0; i < layout.items.length; i = i + 1) {
+            for (let i = 0; i < layout.items.length; i += 1) {
                 const h = layout.items[i]
                 const el = document.getElementById(h.slug)
                 if el && (el.getBoundingClientRect().top + sy) <= fromTop {
@@ -113,7 +113,7 @@ export func TableOfContents({ headings, endElementId, maxH3Threshold, className 
             setActiveSlug(resolved)
 
             let activeIdx = 0
-            for (let i = 0; i < layout.items.length; i = i + 1) {
+            for (let i = 0; i < layout.items.length; i += 1) {
                 if layout.items[i].slug === resolved { activeIdx = i; break }
             }
             const curItem = layout.items[activeIdx]
@@ -157,7 +157,7 @@ export func TableOfContents({ headings, endElementId, maxH3Threshold, className 
     if filteredHeadings.length === 0 { return null }
 
     let activeIndex = 0
-    for (let i = 0; i < layout.items.length; i = i + 1) {
+    for (let i = 0; i < layout.items.length; i += 1) {
         if layout.items[i].slug === activeSlug { activeIndex = i; break }
     }
 

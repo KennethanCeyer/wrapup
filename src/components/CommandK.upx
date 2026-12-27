@@ -115,7 +115,7 @@ export func CommandK({
     const combinedPool = useMemo(() => {
         const base = (items || []).slice()
         const actList = actions || []
-        for (let i = 0; i < actList.length; i = i + 1) {
+        for (let i = 0; i < actList.length; i += 1) {
             const act = actList[i]
             base.push({
                 id: act.id || ("action-" + i),
@@ -145,9 +145,9 @@ export func CommandK({
         if qTrim === "" {
             // 1. Recent visits
             const recentItems = []
-            for (let i = 0; i < recentIds.length; i = i + 1) {
+            for (let i = 0; i < recentIds.length; i += 1) {
                 const rid = recentIds[i]
-                for (let j = 0; j < combinedPool.length; j = j + 1) {
+                for (let j = 0; j < combinedPool.length; j += 1) {
                     if combinedPool[j].id === rid && !seenIds[rid] {
                         seenIds[rid] = true
                         recentItems.push(combinedPool[j])
@@ -157,13 +157,13 @@ export func CommandK({
             }
             if recentItems.length > 0 {
                 groups.push({ label: "Recent", items: recentItems })
-                for (let i = 0; i < recentItems.length; i = i + 1) { flat.push(recentItems[i]) }
+                for (let i = 0; i < recentItems.length; i += 1) { flat.push(recentItems[i]) }
             }
 
             // 2. Actions & featured pages grouped
             const buckets = {}
             const bucketOrder = []
-            for (let i = 0; i < combinedPool.length; i = i + 1) {
+            for (let i = 0; i < combinedPool.length; i += 1) {
                 const it = combinedPool[i]
                 if seenIds[it.id] { continue }
                 if it.kind !== "action" && it.kind !== "chapter" && it.kind !== "page" { continue }
@@ -177,10 +177,10 @@ export func CommandK({
                     seenIds[it.id] = true
                 }
             }
-            for (let i = 0; i < bucketOrder.length; i = i + 1) {
+            for (let i = 0; i < bucketOrder.length; i += 1) {
                 const lbl = bucketOrder[i]
                 groups.push({ label: lbl, items: buckets[lbl] })
-                for (let j = 0; j < buckets[lbl].length; j = j + 1) { flat.push(buckets[lbl][j]) }
+                for (let j = 0; j < buckets[lbl].length; j += 1) { flat.push(buckets[lbl][j]) }
             }
             return { groups: groups, flat: flat }
         }
@@ -188,7 +188,7 @@ export func CommandK({
         const matched = runSearchQuery(combinedPool, qTrim, 16)
         const buckets = {}
         const bucketOrder = []
-        for (let i = 0; i < matched.length; i = i + 1) {
+        for (let i = 0; i < matched.length; i += 1) {
             const it = matched[i]
             const grp = resolveGroupLabel(it)
             if !buckets[grp] {
@@ -197,10 +197,10 @@ export func CommandK({
             }
             buckets[grp].push(it)
         }
-        for (let i = 0; i < bucketOrder.length; i = i + 1) {
+        for (let i = 0; i < bucketOrder.length; i += 1) {
             const lbl = bucketOrder[i]
             groups.push({ label: lbl, items: buckets[lbl] })
-            for (let j = 0; j < buckets[lbl].length; j = j + 1) { flat.push(buckets[lbl][j]) }
+            for (let j = 0; j < buckets[lbl].length; j += 1) { flat.push(buckets[lbl][j]) }
         }
         return { groups: groups, flat: flat }
     }, [isOpen, query, combinedPool, recentIds])
@@ -332,7 +332,7 @@ export func CommandK({
                     <p className="search-section-label">{grp.label}</p>
                     {grp.items.map((item) => {
                         const myIdx = runningIndex
-                        runningIndex = runningIndex + 1
+                        runningIndex += 1
                         const isAct = myIdx === activeIdx
                         const preview = qTrim !== "" && item.fullText
                             ? makeSearchSnippet(item.fullText, qTrim)

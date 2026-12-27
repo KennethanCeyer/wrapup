@@ -48,7 +48,7 @@ export func StepSlider({
 
     const items = rawList.map(normalizeOption)
     let index = 0
-    for (let i = 0; i < items.length; i = i + 1) {
+    for (let i = 0; i < items.length; i += 1) {
         if items[i].id === value {
             index = i
             break
@@ -140,7 +140,7 @@ export func StepLevelBars({ value, options, bars, className }) {
     const rawList = options || []
     const barCount = bars || 4
     let pos = -1
-    for (let i = 0; i < rawList.length; i = i + 1) {
+    for (let i = 0; i < rawList.length; i += 1) {
         const id = typeof rawList[i] === "string" ? rawList[i] : String(rawList[i].id)
         if id === value {
             pos = i
@@ -152,7 +152,7 @@ export func StepLevelBars({ value, options, bars, className }) {
         : Math.ceil((barCount * (pos + 1)) / rawList.length)
 
     const levels = []
-    for (let lvl = 1; lvl <= barCount; lvl = lvl + 1) {
+    for (let lvl = 1; lvl <= barCount; lvl += 1) {
         levels.push(lvl)
     }
 

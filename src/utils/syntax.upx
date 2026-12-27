@@ -80,7 +80,7 @@ func tokenizeShellLine(s) {
         const ch = s[i]
         if ch === " " || ch === "\t" {
             let j = i + 1
-            while j < n && (s[j] === " " || s[j] === "\t") { j = j + 1 }
+            while j < n && (s[j] === " " || s[j] === "\t") { j += 1 }
             out.push({ text: s.slice(i, j), role: "" })
             i = j
             continue
@@ -93,8 +93,8 @@ func tokenizeShellLine(s) {
             let j = i + 1
             while j < n {
                 if s[j] === "\\" && ch === "\"" { j = j + 2; continue }
-                if s[j] === ch { j = j + 1; break }
-                j = j + 1
+                if s[j] === ch { j += 1; break }
+                j += 1
             }
             out.push({ text: s.slice(i, j), role: "string" })
             expectCmd = false
@@ -105,15 +105,15 @@ func tokenizeShellLine(s) {
             if i + 1 < n && (s[i + 1] === " " || s[i + 1] === "\t") {
                 out.push({ text: "$", role: "operator" })
                 expectCmd = true
-                i = i + 1
+                i += 1
                 continue
             }
             let j = i + 1
             if j < n && s[j] === "{" {
-                while j < n && s[j] !== "}" { j = j + 1 }
-                if j < n { j = j + 1 }
+                while j < n && s[j] !== "}" { j += 1 }
+                if j < n { j += 1 }
             } else {
-                while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
+                while j < n && RE_IDENT_CONT.test(s[j]) { j += 1 }
             }
             out.push({ text: s.slice(i, j), role: "property" })
             expectCmd = false
@@ -122,7 +122,7 @@ func tokenizeShellLine(s) {
         }
         if ch === "|" || ch === ";" || ch === "&" || ch === ">" {
             let j = i + 1
-            if j < n && s[j] === ch { j = j + 1 }
+            if j < n && s[j] === ch { j += 1 }
             out.push({ text: s.slice(i, j), role: "operator" })
             expectCmd = ch !== ">"
             i = j
@@ -130,7 +130,7 @@ func tokenizeShellLine(s) {
         }
         if ch === "-" && i + 1 < n && RE_FLAG_CONT.test(s[i + 1]) {
             let j = i + 1
-            while j < n && RE_FLAG_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_FLAG_CONT.test(s[j]) { j += 1 }
             out.push({ text: s.slice(i, j), role: "decorator" })
             expectCmd = false
             i = j
@@ -138,7 +138,7 @@ func tokenizeShellLine(s) {
         }
         let j = i + 1
         while j < n && s[j] !== " " && s[j] !== "\t" && s[j] !== "|" && s[j] !== ";" && s[j] !== "&" && s[j] !== ">" && s[j] !== "\"" && s[j] !== "'" {
-            j = j + 1
+            j += 1
         }
         const word = s.slice(i, j)
         const eqIdx = word.indexOf("=")
@@ -181,9 +181,9 @@ func tokenizeConfigLine(s) {
         }
         if !seenSep && RE_IDENT_START.test(ch) {
             let j = i + 1
-            while j < n && RE_FLAG_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_FLAG_CONT.test(s[j]) { j += 1 }
             let k = j
-            while k < n && s[k] === " " { k = k + 1 }
+            while k < n && s[k] === " " { k += 1 }
             if k < n && (s[k] === "=" || s[k] === ":") {
                 out.push({ text: s.slice(i, j), role: "property" })
                 i = j
@@ -193,15 +193,15 @@ func tokenizeConfigLine(s) {
         if ch === "=" || ch === ":" {
             seenSep = true
             out.push({ text: ch, role: "operator" })
-            i = i + 1
+            i += 1
             continue
         }
         if ch === "\"" || ch === "'" {
             let j = i + 1
             while j < n {
                 if s[j] === "\\" { j = j + 2; continue }
-                if s[j] === ch { j = j + 1; break }
-                j = j + 1
+                if s[j] === ch { j += 1; break }
+                j += 1
             }
             out.push({ text: s.slice(i, j), role: "string" })
             i = j
@@ -209,21 +209,21 @@ func tokenizeConfigLine(s) {
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
-            while j < n && RE_NUM_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_NUM_CONT.test(s[j]) { j += 1 }
             out.push({ text: s.slice(i, j), role: "number" })
             i = j
             continue
         }
         if RE_IDENT_START.test(ch) {
             let j = i + 1
-            while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_IDENT_CONT.test(s[j]) { j += 1 }
             const word = s.slice(i, j)
             out.push({ text: word, role: LITERALS.has(word) ? "number" : "variable" })
             i = j
             continue
         }
         out.push({ text: ch, role: "" })
-        i = i + 1
+        i += 1
     }
     return out
 }
@@ -299,13 +299,13 @@ export func tokenizeLine(line, lang, state) {
             let j = i + 1
             while j < n {
                 if s[j] === "\\" { j = j + 2; continue }
-                if s[j] === ch { j = j + 1; break }
-                j = j + 1
+                if s[j] === ch { j += 1; break }
+                j += 1
             }
             let role = "string"
             if isJson && ch === "\"" {
                 let k = j
-                while k < n && s[k] === " " { k = k + 1 }
+                while k < n && s[k] === " " { k += 1 }
                 if k < n && s[k] === ":" { role = "property" }
             }
             out.push({ text: s.slice(i, j), role: role })
@@ -314,10 +314,10 @@ export func tokenizeLine(line, lang, state) {
         }
         if allowTags && ch === "<" {
             let j = i + 1
-            if j < n && s[j] === "/" { j = j + 1 }
+            if j < n && s[j] === "/" { j += 1 }
             if j < n && RE_IDENT_START.test(s[j]) {
                 const startTag = j
-                while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
+                while j < n && RE_IDENT_CONT.test(s[j]) { j += 1 }
                 out.push({ text: s.slice(i, startTag), role: "operator" })
                 out.push({ text: s.slice(startTag, j), role: "tag" })
                 i = j
@@ -326,21 +326,21 @@ export func tokenizeLine(line, lang, state) {
         }
         if ch === "@" {
             let j = i + 1
-            while j < n && RE_ANN_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_ANN_CONT.test(s[j]) { j += 1 }
             out.push({ text: s.slice(i, j), role: "decorator" })
             i = j
             continue
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
-            while j < n && RE_NUM_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_NUM_CONT.test(s[j]) { j += 1 }
             out.push({ text: s.slice(i, j), role: "number" })
             i = j
             continue
         }
         if RE_IDENT_START.test(ch) {
             let j = i + 1
-            while j < n && RE_IDENT_CONT.test(s[j]) { j = j + 1 }
+            while j < n && RE_IDENT_CONT.test(s[j]) { j += 1 }
             const word = s.slice(i, j)
             const prevCh = i > 0 ? s[i - 1] : ""
             const nextCh = j < n ? s[j] : ""
@@ -363,7 +363,7 @@ export func tokenizeLine(line, lang, state) {
         if RE_OP_CHAR.test(ch) {
             let j = i + 1
             while j < n && RE_OP_CHAR.test(s[j]) && !(allowSlashCmt && s[j] === "/" && j + 1 < n && s[j + 1] === "/") && !(allowBlockCmt && s[j] === "/" && j + 1 < n && s[j + 1] === "*") {
-                j = j + 1
+                j += 1
             }
             out.push({ text: s.slice(i, j), role: "operator" })
             i = j
@@ -371,7 +371,7 @@ export func tokenizeLine(line, lang, state) {
         }
         let j = i + 1
         while j < n && !RE_IDENT_START.test(s[j]) && !(s[j] >= "0" && s[j] <= "9") && !RE_OP_CHAR.test(s[j]) && s[j] !== "\"" && s[j] !== "'" && s[j] !== "`" && s[j] !== "#" && s[j] !== "@" {
-            j = j + 1
+            j += 1
         }
         out.push({ text: s.slice(i, j), role: "" })
         i = j

@@ -83,7 +83,7 @@ export func chapterToMarkdown(chapter, docsBasePath) {
     if chapter.title { out.push("# " + chapter.title) }
     if chapter.description { out.push("", chapter.description) }
     const secs = chapter.sections || []
-    for (let i = 0; i < secs.length; i = i + 1) {
+    for (let i = 0; i < secs.length; i += 1) {
         const sec = secs[i]
         if sec.heading { out.push("", "## " + sec.heading) }
         if sec.callout {
@@ -91,26 +91,26 @@ export func chapterToMarkdown(chapter, docsBasePath) {
             if line { out.push("", line) }
         }
         if sec.callouts && sec.callouts.length > 0 {
-            for (let c = 0; c < sec.callouts.length; c = c + 1) {
+            for (let c = 0; c < sec.callouts.length; c += 1) {
                 const line = formatCalloutMarkdown(sec.callouts[c])
                 if line { out.push("", line) }
             }
         }
         if sec.body { out.push("", sec.body) }
         if sec.paragraphs {
-            for (let p = 0; p < sec.paragraphs.length; p = p + 1) {
+            for (let p = 0; p < sec.paragraphs.length; p += 1) {
                 out.push("", sec.paragraphs[p])
             }
         }
         if sec.steps {
             out.push("")
-            for (let s = 0; s < sec.steps.length; s = s + 1) {
+            for (let s = 0; s < sec.steps.length; s += 1) {
                 out.push(String(s + 1) + ". **" + sec.steps[s].title + "** — " + (sec.steps[s].text || ""))
             }
         }
         if sec.bullets {
             out.push("")
-            for (let b = 0; b < sec.bullets.length; b = b + 1) {
+            for (let b = 0; b < sec.bullets.length; b += 1) {
                 out.push("- " + sec.bullets[b])
             }
         }
@@ -118,7 +118,7 @@ export func chapterToMarkdown(chapter, docsBasePath) {
             out.push("", "```" + (sec.codeLang || "up"), sec.code, "```")
         }
         if sec.codeGroup && sec.codeGroup.tabs {
-            for (let t = 0; t < sec.codeGroup.tabs.length; t = t + 1) {
+            for (let t = 0; t < sec.codeGroup.tabs.length; t += 1) {
                 const tab = sec.codeGroup.tabs[t]
                 out.push("", "```" + (tab.lang || "bash"), "# " + tab.label, tab.code || "", "```")
             }
@@ -129,7 +129,7 @@ export func chapterToMarkdown(chapter, docsBasePath) {
                 out.push("", "**" + normOut.label + "**", "")
                 out.push("| " + normOut.headers.join(" | ") + " |")
                 out.push("| " + normOut.headers.map(() => "---").join(" | ") + " |")
-                for (let r = 0; r < normOut.rows.length; r = r + 1) {
+                for (let r = 0; r < normOut.rows.length; r += 1) {
                     out.push("| " + normOut.rows[r].join(" | ") + " |")
                 }
             } else if normOut.kind === "json" {
@@ -144,7 +144,7 @@ export func chapterToMarkdown(chapter, docsBasePath) {
             out.push("")
             out.push("| " + sec.table.headers.join(" | ") + " |")
             out.push("| " + sec.table.headers.map(() => "---").join(" | ") + " |")
-            for (let r = 0; r < sec.table.rows.length; r = r + 1) {
+            for (let r = 0; r < sec.table.rows.length; r += 1) {
                 out.push("| " + sec.table.rows[r].join(" | ") + " |")
             }
         }
@@ -154,7 +154,7 @@ export func chapterToMarkdown(chapter, docsBasePath) {
     }
     if chapter.related && chapter.related.length > 0 {
         out.push("", "## Related Docs", "")
-        for (let r = 0; r < chapter.related.length; r = r + 1) {
+        for (let r = 0; r < chapter.related.length; r += 1) {
             const rel = chapter.related[r]
             const relHref = rel.href || (rel.slug ? (base + "/" + rel.slug) : "")
             const relTitle = rel.title || rel.slug || relHref
@@ -211,7 +211,7 @@ export func DocsLayout({
 
     let chapter = list[0] || null
     let curIdx = 0
-    for (let i = 0; i < list.length; i = i + 1) {
+    for (let i = 0; i < list.length; i += 1) {
         if list[i].slug === activeSlug {
             chapter = list[i]
             curIdx = i
@@ -230,7 +230,7 @@ export func DocsLayout({
         let initialActive = firstSectionId
         const hashId = window.location && window.location.hash ? window.location.hash.slice(1) : ""
         if hashId {
-            for (let i = 0; i < chapter.sections.length; i = i + 1) {
+            for (let i = 0; i < chapter.sections.length; i += 1) {
                 if chapter.sections[i].id === hashId {
                     initialActive = hashId
                     break
@@ -244,13 +244,13 @@ export func DocsLayout({
         if typeof window.IntersectionObserver === "function" {
             const visibleMap = {}
             observer = new window.IntersectionObserver((entries) => {
-                for (let i = 0; i < entries.length; i = i + 1) {
+                for (let i = 0; i < entries.length; i += 1) {
                     const entry = entries[i]
                     if entry.target && entry.target.id {
                         visibleMap[entry.target.id] = entry.isIntersecting
                     }
                 }
-                for (let i = 0; i < chapter.sections.length; i = i + 1) {
+                for (let i = 0; i < chapter.sections.length; i += 1) {
                     const sid = chapter.sections[i].id
                     if visibleMap[sid] {
                         setActiveSectionId(sid)
@@ -259,7 +259,7 @@ export func DocsLayout({
                 }
             }, { rootMargin: "-84px 0px -65% 0px", threshold: 0 })
 
-            for (let i = 0; i < chapter.sections.length; i = i + 1) {
+            for (let i = 0; i < chapter.sections.length; i += 1) {
                 const el = document.getElementById(chapter.sections[i].id)
                 if el { observer.observe(el) }
             }
@@ -267,7 +267,7 @@ export func DocsLayout({
 
         const onScroll = () => {
             let current = chapter.sections[0].id
-            for (let i = 0; i < chapter.sections.length; i = i + 1) {
+            for (let i = 0; i < chapter.sections.length; i += 1) {
                 const el = document.getElementById(chapter.sections[i].id)
                 if el && el.getBoundingClientRect {
                     if el.getBoundingClientRect().top <= 140 {
@@ -328,7 +328,7 @@ export func DocsLayout({
         if groups && groups.length > 0 { return groups }
         const derived = []
         const seen = {}
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             const g = list[i].group || "Documentation"
             if !seen[g] {
                 seen[g] = true
@@ -346,7 +346,7 @@ export func DocsLayout({
             if String(ch.subtitle || "").toLowerCase().indexOf(q) >= 0 { return true }
             if String(ch.description || "").toLowerCase().indexOf(q) >= 0 { return true }
             const secs = ch.sections || []
-            for (let i = 0; i < secs.length; i = i + 1) {
+            for (let i = 0; i < secs.length; i += 1) {
                 if String(secs[i].heading || "").toLowerCase().indexOf(q) >= 0 { return true }
             }
             return false
@@ -356,7 +356,7 @@ export func DocsLayout({
     const resolvedRelated = useMemo(() => {
         if !chapter || !chapter.related || chapter.related.length === 0 { return [] }
         const bySlug = {}
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             bySlug[list[i].slug] = list[i]
         }
         return chapter.related.map((rel, idx) => {

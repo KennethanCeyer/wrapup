@@ -7,7 +7,7 @@ export func buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks) {
 
     if grpList.length === 0 {
         const seen = {}
-        for (let i = 0; i < list.length; i = i + 1) {
+        for (let i = 0; i < list.length; i += 1) {
             const g = list[i].group || "Documentation"
             if !seen[g] {
                 seen[g] = true
@@ -17,7 +17,7 @@ export func buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks) {
     }
 
     const columns = []
-    for (let i = 0; i < grpList.length; i = i + 1) {
+    for (let i = 0; i < grpList.length; i += 1) {
         const grp = grpList[i]
         const items = list
             .filter((ch) => (ch.group || "Documentation") === grp)
@@ -39,7 +39,7 @@ export func buildDocsMegaColumns(chapters, groups, docsBasePath, extraLinks) {
 
     if extraLinks && extraLinks.length > 0 && columns.length > 0 {
         const lastCol = columns[columns.length - 1]
-        for (let i = 0; i < extraLinks.length; i = i + 1) {
+        for (let i = 0; i < extraLinks.length; i += 1) {
             lastCol.items.push(extraLinks[i])
         }
     }

@@ -32,7 +32,7 @@ export func renderInline(text, navigate) {
             if end > i + 1 {
                 flush()
                 parts.push(<code key={"c" + key} className="wu-inline-code inline-code">{s.slice(i + 1, end)}</code>)
-                key = key + 1
+                key += 1
                 i = end + 1
                 continue
             }
@@ -42,7 +42,7 @@ export func renderInline(text, navigate) {
             if end > i + 2 {
                 flush()
                 parts.push(<strong key={"b" + key}>{s.slice(i + 2, end)}</strong>)
-                key = key + 1
+                key += 1
                 i = end + 2
                 continue
             }
@@ -57,7 +57,7 @@ export func renderInline(text, navigate) {
                     const href = s.slice(closeBracket + 2, closeParen).trim()
                     if !isSafeUrl(href) {
                         parts.push(label)
-                        key = key + 1
+                        key += 1
                         i = closeParen + 1
                         continue
                     }
@@ -83,14 +83,14 @@ export func renderInline(text, navigate) {
                             className="wu-inline-link inline-link"
                         >{label}</a>)
                     }
-                    key = key + 1
+                    key += 1
                     i = closeParen + 1
                     continue
                 }
             }
         }
         buf = buf + ch
-        i = i + 1
+        i += 1
     }
 
     flush()

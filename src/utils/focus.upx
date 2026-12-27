@@ -51,7 +51,7 @@ export func rovingIndex(currentIdx, length, key, isDisabled, orientation) {
     const prevKey = isHoriz ? "ArrowLeft" : "ArrowUp"
 
     const findEnabled = (start, step) => {
-        for (let i = 0; i < length; i = i + 1) {
+        for (let i = 0; i < length; i += 1) {
             const idx = (start + step * i + length * length) % length
             if !isDisabled || !isDisabled(idx) { return idx }
         }

@@ -15,7 +15,7 @@ export func Skeleton({
 
     if mode === "text" && typeof lines === "number" && lines > 1 {
         const items = []
-        for (let i = 0; i < lines; i = i + 1) {
+        for (let i = 0; i < lines; i += 1) {
             items.push(i)
         }
         return <div

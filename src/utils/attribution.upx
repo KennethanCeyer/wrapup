@@ -65,7 +65,7 @@ export const ATTRIBUTION_SNIPPETS = [
 ]
 
 export func getAttributionSnippet(id) {
-    for (let i = 0; i < ATTRIBUTION_SNIPPETS.length; i = i + 1) {
+    for (let i = 0; i < ATTRIBUTION_SNIPPETS.length; i += 1) {
         if ATTRIBUTION_SNIPPETS[i].id === id {
             return ATTRIBUTION_SNIPPETS[i]
         }
