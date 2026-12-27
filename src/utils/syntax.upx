@@ -63,12 +63,12 @@ const SLASH_COMMENT_LANGS = new Set([
 
 const TAG_LANGS = new Set(["upx", "jsx", "tsx", "html", "xml"])
 
-const RE_IDENT_START = new RegExp("[A-Za-z_]")
-const RE_IDENT_CONT = new RegExp("[A-Za-z0-9_]")
-const RE_ANN_CONT = new RegExp("[A-Za-z0-9_.-]")
-const RE_NUM_CONT = new RegExp("[0-9._xXa-fA-FeE]")
-const RE_FLAG_CONT = new RegExp("[A-Za-z0-9_.-]")
-const RE_OP_CHAR = new RegExp("[=+\\-*/%!&|^~<>?:]")
+const RE_IDENT_START = /[A-Za-z_]/
+const RE_IDENT_CONT = /[A-Za-z0-9_]/
+const RE_ANN_CONT = /[A-Za-z0-9_.-]/
+const RE_NUM_CONT = /[0-9._xXa-fA-FeE]/
+const RE_FLAG_CONT = /[A-Za-z0-9_.-]/
+const RE_OP_CHAR = /[=+\-*\/%!&|^~<>?:]/
 
 func tokenizeShellLine(s) {
     const out = []

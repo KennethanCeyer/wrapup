@@ -1,8 +1,8 @@
 // Superscript text formatting and JSX rendering helpers for (^note) and ^(note).
 
-const RE_SUP_PAREN = new RegExp("\\s*\\(\\^([^)]+)\\)", "g")
-const RE_SUP_CARET = new RegExp("\\s*\\^\\(([^)]+)\\)", "g")
-const RE_SUP_RENDER = new RegExp("(?:\\s*)\\(\\^([^)]+)\\)|\\^\\(([^)]+)\\)", "g")
+const RE_SUP_PAREN = /\s*\(\^([^)]+)\)/g
+const RE_SUP_CARET = /\s*\^\(([^)]+)\)/g
+const RE_SUP_RENDER = /(?:\s*)\(\^([^)]+)\)|\^\(([^)]+)\)/g
 
 export func formatPlainSuperscriptText(text) {
     if !text { return "" }

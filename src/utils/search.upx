@@ -1,8 +1,8 @@
 // Weighted BM25 full-text search engine with Korean/English bigram+prefix tokenization, edit-distance <= 1 typo tolerance, and safe snippet highlighting.
 
-const RE_MULTI_WS = new RegExp("\\s+", "g")
-const RE_TOKEN_SPLIT = new RegExp("[^A-Za-z0-9_\\uAC00-\\uD7AF\\u3130-\\u318F\\u3040-\\u30FF\\u4E00-\\u9FFF]+", "g")
-const RE_CJK_CHAR = new RegExp("[\\uAC00-\\uD7AF\\u3130-\\u318F\\u3040-\\u30FF\\u4E00-\\u9FFF]")
+const RE_MULTI_WS = /\s+/g
+const RE_TOKEN_SPLIT = /[^A-Za-z0-9_\uAC00-\uD7AF\u3130-\u318F\u3040-\u30FF\u4E00-\u9FFF]+/g
+const RE_CJK_CHAR = /[\uAC00-\uD7AF\u3130-\u318F\u3040-\u30FF\u4E00-\u9FFF]/
 
 export func cleanSearchText(s) {
     if !s { return "" }

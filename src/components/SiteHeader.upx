@@ -6,7 +6,7 @@ import { SiteHeaderActions } from './SiteHeaderActions.upx'
 import { SiteHeaderMobileDrawer } from './SiteHeaderMobileDrawer.upx'
 import { focusFirstElement } from '../utils/focus.upx'
 
-const RE_APPLE_PLATFORM = new RegExp("Mac|iPhone|iPad|iPod", "i")
+const RE_APPLE_PLATFORM = /Mac|iPhone|iPad|iPod/i
 
 export func SiteHeader({
     brand,
