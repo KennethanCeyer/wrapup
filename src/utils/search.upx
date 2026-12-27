@@ -451,7 +451,7 @@ export func scoreSearchEntry(item, q, tokens, stats) {
             for (let g = 0; g < subBigrams.length; g += 1) {
                 const bg = subBigrams[g]
                 if bg === tok { continue }
-                if it._titleTf.freq[bg] { bgHits = bgHits + 3 }
+                if it._titleTf.freq[bg] { bgHits += 3 }
                 else if it._crumbTf.freq[bg] { bgHits += 1.5 }
                 else if it._bodyTf.freq[bg] { bgHits += 1 }
             }
