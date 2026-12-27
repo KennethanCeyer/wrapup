@@ -699,6 +699,11 @@ describe("App & Mobile UI Components", () => {
     // Mobile responsiveness & Storyboard parity guards
     assert.ok(stylesCss.includes("overflow-x: clip"), "styles.css must guard horizontal overflow with clip");
     assert.ok(stylesCss.includes(".site-header > .docs-mega-panel"), "mobile media query must only hide header-attached DocsMegaPanel, not inline previews");
+    const iNavBase = stylesCss.indexOf(".nav-links {");
+    const iDocsBase = stylesCss.indexOf(".docs-shell {");
+    const iMedia1024 = stylesCss.indexOf("@media (max-width: 1024px)");
+    const iMedia768 = stylesCss.indexOf("@media (max-width: 768px)");
+    assert.ok(iNavBase >= 0 && iDocsBase >= 0 && iMedia1024 > iDocsBase && iMedia768 > iNavBase && iMedia768 > iDocsBase, "responsive @media queries in layout.css must appear after navigation.css and docs.css base rules");
     assert.ok(siteCss.includes(".sb-stage-frame .docs-mega-panel"), "site.css must define inline DocsMegaPanel preview container");
     assert.ok(siteCss.includes(".sb-mobile-bar"), "site.css must provide collapsible mobile Storyboard catalog picker");
     assert.ok(siteCss.includes("min-width: 0"), "site.css grids must enforce min-width: 0 to prevent mobile overflow");

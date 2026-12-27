@@ -366,12 +366,12 @@ function main() {
 
   const CSS_LAYERS = [
     "reset.css",
-    "layout.css",
     "typography.css",
     "navigation.css",
     "docs.css",
     "overlays.css",
     "data-display.css",
+    "layout.css",
     "motion.css",
   ];
 

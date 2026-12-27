@@ -1,6 +1,6 @@
 [package]
 name = "wrapup"
-version = "0.2.19"
+version = "0.2.20"
 description = "Flat monochrome UI component framework for .upx and uptrans web applications."
 license = "Apache-2.0"
 homepage = "https://wrapup.uplang.dev"
@@ -8,4 +8,4 @@ repository = "https://github.com/KennethanCeyer/wrapup"
 entry = "src/index.upx"
 
 [toolchain]
-up = "0.5.9"
+up = "0.5.10"

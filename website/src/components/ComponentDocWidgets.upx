@@ -362,7 +362,7 @@ export func CodeBlockPreviewWidget() {
                 highlightLines={hl}
                 code={"func greet(name: str) -> str {\n    return \"Hello, \" + name\n}\n\nfunc main() {\n    print(greet(\"wrapup\"))\n}"}
                 output={"Hello, wrapup\n"}
-                verifiedLabel="verified with up 0.5.9"
+                verifiedLabel="verified with up 0.5.10"
                 runnable={true}
                 onExecute={async () => ({ ok: true, output: "Hello, wrapup\n", engine: "upx preview", elapsedMs: 1 })}
             />
@@ -375,9 +375,9 @@ export func CodeGroupPreviewWidget() {
         <CodeGroup
             syncKey="docs-demo-pm"
             tabs={[
-                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add wrapup@0.2.19" },
-                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.19/wrapup-0.2.19.tgz" },
-                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.19/wrapup-0.2.19.tgz" }
+                { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add wrapup@0.2.20" },
+                { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.20/wrapup-0.2.20.tgz" },
+                { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.20/wrapup-0.2.20.tgz" }
             ]}
         />
         <CodeGroup
