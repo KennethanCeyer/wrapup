@@ -261,9 +261,9 @@ export declare function sanitizeCapability(rawCap?: string): string;
 export declare function extractErrorLineNumber(rawError?: string, explicitLine?: number): number;
 export declare function sanitizeErrorSignature(rawError?: string): string;
 export declare function classifyRunError(rawError?: string, blockedCapability?: string): { category: string; code: string; signature: string; capability: string };
-export declare function trackEvent(name: string, params?: Record<string, any>): void;
+export declare function trackEvent(name: string, params?: Record<string, unknown>): void;
 export declare function trackPageView(route?: string, meta?: { title?: string; site?: string }): void;
-export declare function trackCodeRun(info: Record<string, any>): void;
+export declare function trackCodeRun(info: Record<string, unknown>): void;
 `;
 
 const VERIFY_DTS = `export interface EntityViolation {

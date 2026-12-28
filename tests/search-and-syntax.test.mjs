@@ -176,4 +176,20 @@ describe("UpLight Syntax Token Schema Alignment", () => {
     assert.match(rendered, /class="tok-cmt"/);
     assert.match(rendered, /class="tok-var"/);
   });
+
+  it("highlights up v0.5.12 keywords/types and emits zero-any dist/index.d.ts", () => {
+    const kws = tokenizeLine("priv abstract freeze assert drop distinct join left cross groupby having skip", "up");
+    for (const kw of ["priv", "abstract", "freeze", "assert", "drop", "distinct", "join", "left", "cross", "groupby", "having", "skip"]) {
+      assert.ok(kws.some((t) => t.role === "keyword" && t.text === kw), `missing keyword token for ${kw}`);
+    }
+    const tys = tokenizeLine("x: uint64, y: ByteBuf, z: Frozen<DateTime>, c: Chan<Json>", "up");
+    for (const ty of ["uint64", "ByteBuf", "Frozen", "DateTime", "Chan", "Json"]) {
+      assert.ok(tys.some((t) => t.role === "type" && t.text === ty), `missing type token for ${ty}`);
+    }
+    const dtsPath = path.join(rootDir, "dist", "index.d.ts");
+    if (fs.existsSync(dtsPath)) {
+      const dts = fs.readFileSync(dtsPath, "utf8");
+      assert.ok(!dts.includes("Record<string, any>"), "dist/index.d.ts must not contain Record<string, any>");
+    }
+  });
 });

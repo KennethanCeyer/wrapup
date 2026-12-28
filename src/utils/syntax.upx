@@ -21,10 +21,12 @@ export func getSyntaxTokenClass(role) {
 
 const KEYWORDS = new Set([
     "func", "fn", "function", "class", "struct", "interface", "trait", "impl", "enum", "type",
-    "import", "use", "from", "as", "export", "const", "let", "var", "mut", "pub", "return",
+    "import", "use", "from", "as", "export", "const", "let", "var", "mut", "pub", "priv", "prot", "return",
     "if", "else", "elif", "for", "in", "of", "while", "loop", "break", "continue",
     "match", "switch", "case", "default", "try", "catch", "finally", "throw", "defer",
-    "with", "out", "up", "down", "side", "watch", "no", "take", "weak", "where", "orderby", "select", "desc", "asc",
+    "with", "out", "up", "down", "side", "watch", "no", "take", "skip", "weak",
+    "where", "orderby", "select", "distinct", "join", "left", "cross", "on", "group", "groupby", "by", "into", "having", "desc", "asc",
+    "abstract", "virtual", "drop", "assert", "freeze",
     "this", "self", "it", "super", "override", "async", "await", "test", "implements",
     "extends", "public", "private", "protected", "static", "void", "new", "package",
     "extension", "typeof", "instanceof", "is", "not", "and", "or", "extern", "unsafe",
@@ -36,10 +38,11 @@ const LITERALS = new Set([
 ])
 
 const TYPES = new Set([
-    "int", "float", "str", "bool", "byte", "char", "any",
+    "int", "uint", "float", "str", "bool", "byte", "char", "any", "unknown", "never",
+    "int4", "int8", "int16", "int32", "int64", "uint4", "uint8", "uint16", "uint32", "uint64", "float32", "float64",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "usize", "isize",
-    "List", "Array", "Bytes", "Map", "Set", "UpFlow", "Side", "Weak",
-    "Span", "StrSpan", "StrBuf", "FlowGroup", "Pipe", "Error", "Ptr", "CMem",
+    "List", "Array", "Bytes", "ByteBuf", "Map", "Set", "Frozen", "UpFlow", "Side", "Weak",
+    "Span", "StrSpan", "StrBuf", "FlowGroup", "Pipe", "Chan", "CancelToken", "DateTime", "Json", "Regex", "File", "Error", "Ptr", "CMem",
     "Int", "String", "Bool", "Double", "Float", "Result", "Option", "Vec",
     "Promise", "Record", "HTMLElement", "Response", "Request",
     "Tensor", "Series", "DataFrame", "AudioBuffer", "AudioMixer", "Image", "Canvas"
