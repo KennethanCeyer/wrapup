@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UP_VERSION: "0.5.10"
-  UPTRANS_VERSION: "0.3.10"
+  UP_VERSION: "0.5.11"
+  UPTRANS_VERSION: "0.3.11"
 
 jobs:
   deploy:
@@ -34,11 +34,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.5.10
+      - name: Install standalone up v0.5.11
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/up" version --verbose
 
@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
             -o "$HOME/.local/bin/uptrans"
           chmod +x "$HOME/.local/bin/uptrans"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"

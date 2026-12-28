@@ -120,7 +120,7 @@ export func getHomeHeroVerifiedOutput() {
         + "Ecosystem footer links ready: " + String(sites.length) + " sites\n"
 }
 
-export async function executeHomeHeroSnippet(source) {
+export async func executeHomeHeroSnippet(source) {
     const t0 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()
     const code = String(source || "")
     const hasImports = code.indexOf("SiteHeader") >= 0 && code.indexOf("DocsLayout") >= 0 && code.indexOf("SiteFooter") >= 0
@@ -202,7 +202,7 @@ export func computeDocsSnippetOutput(source) {
     return "Executed snippet cleanly with wrapup runtime.\n"
 }
 
-export async function executeDocsSnippet(source) {
+export async func executeDocsSnippet(source) {
     const t0 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()
     const output = computeDocsSnippetOutput(source)
     const t1 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()
@@ -273,7 +273,7 @@ export func getReferenceSnippetOutput(itemId) {
     return header + "\nSSR & flat monochrome token contract verified (zero shadows).\n"
 }
 
-export async function executeReferenceSnippet(itemId, source) {
+export async func executeReferenceSnippet(itemId, source) {
     const t0 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()
     const syms = REFERENCE_EXPORTS[itemId] || []
     for (let i = 0; i < syms.length; i += 1) {

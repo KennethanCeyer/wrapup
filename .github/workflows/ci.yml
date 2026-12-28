@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.10"
-  UPTRANS_VERSION: "0.3.10"
+  UP_VERSION: "0.5.11"
+  UPTRANS_VERSION: "0.3.11"
 
 jobs:
   build-and-test:
@@ -27,7 +27,7 @@ jobs:
             os: ubuntu-latest
             uptrans_asset: uptrans-linux-x86_64
           - label: macOS arm64
-            os: macos-15
+            os: macos-latest
             uptrans_asset: uptrans-darwin-aarch64
           - label: Windows x86_64
             os: windows-latest
@@ -42,17 +42,17 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.5.10 (Unix)
+      - name: Install standalone up v0.5.11 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/up" version --verbose
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.10 (Windows)
+      - name: Install standalone up v0.5.11 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/${{ matrix.uptrans_asset }}" \
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/${{ matrix.uptrans_asset }}" \
             -o "$HOME/.local/bin/uptrans"
           chmod +x "$HOME/.local/bin/uptrans"
           echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"

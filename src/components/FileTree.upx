@@ -103,7 +103,7 @@ export func FileTree({
             if entry.isDir && entry.isOpen {
                 toggleDir(entry.id)
             } else if entry.depth > 0 {
-                for (let p = idx - 1; p >= 0; p = p - 1) {
+                for (let p = idx - 1; p >= 0; p -= 1) {
                     if flat[p].depth < entry.depth {
                         focusRow(p)
                         break
