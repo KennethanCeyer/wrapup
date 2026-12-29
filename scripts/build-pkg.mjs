@@ -24,7 +24,6 @@ function findUptrans() {
   const binName = isWin ? "uptrans.exe" : "uptrans";
   const rawCandidates = [
     process.env.UPTRANS_BIN,
-    process.env.UPX_BIN,
     isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", "uptrans.exe") : null,
     path.join(os.homedir(), ".local", "bin", binName),
     ...(isWin ? [] : ["/usr/local/bin/uptrans", "/usr/bin/uptrans"]),

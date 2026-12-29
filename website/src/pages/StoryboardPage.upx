@@ -62,7 +62,7 @@ import {
 const SAMPLE_CAST = [
     '{"version":2,"width":64,"height":10,"title":"wrapup-demo"}',
     '[0.1,"o","$ npm install wrapup\\r\\n"]',
-    '[0.5,"o","added wrapup@0.2.3 (flat monochrome UI kit, 0 CSS deps)\\r\\n"]',
+    '[0.5,"o","added wrapup@0.2.24 (flat monochrome UI kit, 0 CSS deps)\\r\\n"]',
     '[0.9,"o","$ uptrans web bundle src/App.upx -o dist --minify\\r\\n"]',
     '[1.3,"o","ok  dist/app.js (42.8 KB) | light & dark tokens synced\\r\\n"]'
 ].join("\n")
@@ -515,7 +515,7 @@ export func StoryboardPage({ componentId, navigate, theme }) {
                 lang="up"
                 code={'func main() {\n    const target = "wrapup"\n    print("Hello from " + target)\n}'}
                 output={"Hello from wrapup\n"}
-                verifiedLabel="verified with up 0.5.10"
+                verifiedLabel="verified with up 0.5.14"
                 runnable={true}
                 onExecute={async () => ({ ok: true, output: "Hello from wrapup\n", engine: "upx VM", elapsedMs: 2 })}
                 actionLabel="Inspect Docs"

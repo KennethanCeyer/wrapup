@@ -1,14 +1,14 @@
 import * as wrapup from 'wrapup'
 import { WRAPUP_DOC_CHAPTERS } from '../data/docs.upx'
 
-export const WRAPUP_VERSION = "0.2.20"
+export const WRAPUP_VERSION = "0.2.24"
 export const VERIFIED_LABEL = "verified with wrapup " + WRAPUP_VERSION
 
 export const SAMPLE_BENCHMARK_ENV = {
-    cpu: "x86_64 Linux Runner (Node.js 22 + uptrans 0.3.10)",
+    cpu: "x86_64 Linux Runner (Node.js 22 + uptrans 0.3.14)",
     ram: "16 GiB RAM",
     os: "Ubuntu 24.04 LTS",
-    compiler: "uptrans 0.3.10 + wrapup 0.2.20 modular CSS pipeline",
+    compiler: "uptrans 0.3.14 + wrapup 0.2.24 modular CSS pipeline",
     rules: [
         "Every bar uses canonical flat monochrome tokens (--bar-primary, --bar-secondary, --bar-track) with zero drop shadows.",
         "Tab strips support keyboard navigation (ArrowLeft, ArrowRight, Home, End) and horizontal scroll on narrow mobile viewports.",
@@ -27,10 +27,10 @@ export const SAMPLE_BENCHMARK_SUITES = [
         unitMem: "MB",
         note: "Measured median execution time and peak RSS during full package emission and 70+ route static SSR pre-rendering.",
         rows: [
-            { lang: "uptrans emit-js (67 mods)", time: 312.0, mem: 38.4, highlight: true },
+            { lang: "uptrans emit-js (67 mods)", time: 312, mem: 38.4, highlight: true },
             { lang: "CSS 9-layer compaction", time: 18.4, mem: 24.1, highlight: false },
             { lang: "Entity leak audit (70+ HTML)", time: 42.6, mem: 29.8, highlight: false },
-            { lang: "Full SSR prerender", time: 486.0, mem: 64.2, highlight: false }
+            { lang: "Full SSR prerender", time: 486, mem: 64.2, highlight: false }
         ]
     },
     {
@@ -43,10 +43,10 @@ export const SAMPLE_BENCHMARK_SUITES = [
         unitMem: "KB",
         note: "Exact + prefix + edit-distance <= 1 typo-tolerant scoring across all documentation chapters and section headings.",
         rows: [
-            { lang: "Exact heading query", time: 0.4, mem: 42.0, highlight: true },
-            { lang: "Typo query (edit <= 1)", time: 0.9, mem: 42.0, highlight: false },
+            { lang: "Exact heading query", time: 0.4, mem: 42, highlight: true },
+            { lang: "Typo query (edit <= 1)", time: 0.9, mem: 42, highlight: false },
             { lang: "CJK bigram query", time: 1.1, mem: 46.5, highlight: false },
-            { lang: "Full index rebuild", time: 3.8, mem: 54.0, highlight: false }
+            { lang: "Full index rebuild", time: 3.8, mem: 54, highlight: false }
         ]
     },
     {

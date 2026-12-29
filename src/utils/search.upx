@@ -442,7 +442,7 @@ export func scoreSearchEntry(item, q, tokens, stats) {
         const cRes = fieldBm25(it._crumbTf, tok, avgCrumb, idf)
         const bRes = fieldBm25(it._bodyTf, tok, avgBody, idf)
 
-        let tokScore = tRes.score * 4.0 + cRes.score * 2.0 + bRes.score * 1.0
+        let tokScore = tRes.score * 4 + cRes.score * 2 + bRes.score
 
         // Also check substring / CJK bigram fallback when full CJK compound isn't exact
         if tokScore === 0 && RE_CJK_CHAR.test(tok) && tok.length >= 2 {

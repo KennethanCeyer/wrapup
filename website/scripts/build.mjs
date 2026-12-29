@@ -13,8 +13,7 @@ const SITE_URL = "https://wrapup.uplang.dev";
 const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 const UPTRANS_DOWNLOAD_URLS = [
   process.env.UPTRANS_DOWNLOAD_URL,
-  process.env.UPX_DOWNLOAD_URL,
-  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.11/uptrans-linux-x86_64",
+  "https://github.com/KennethanCeyer/uptrans/releases/download/v0.3.14/uptrans-linux-x86_64",
   "https://github.com/KennethanCeyer/uptrans/releases/latest/download/uptrans-linux-x86_64",
 ].filter((u, idx, arr) => Boolean(u) && arr.indexOf(u) === idx);
 
@@ -48,7 +47,6 @@ async function resolveBundlerBinary() {
   const binName = isWin ? "uptrans.exe" : "uptrans";
   const rawCandidates = [
     process.env.UPTRANS_BIN,
-    process.env.UPX_BIN,
     isWin && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "up", "bin", "uptrans.exe") : null,
     path.join(os.homedir(), ".local", "bin", binName),
     path.join(cacheDir, binName),
@@ -81,7 +79,7 @@ async function resolveBundlerBinary() {
     }
   } catch {}
 
-  if (process.platform === "linux" || process.env.UPTRANS_DOWNLOAD_URL || process.env.UPX_DOWNLOAD_URL) {
+  if (process.platform === "linux" || process.env.UPTRANS_DOWNLOAD_URL) {
     fs.mkdirSync(cacheDir, { recursive: true });
     const target = path.join(cacheDir, binName);
     for (const url of UPTRANS_DOWNLOAD_URLS) {

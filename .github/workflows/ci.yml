@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.12"
-  UPTRANS_VERSION: "0.3.12"
+  UP_VERSION: "0.5.14"
+  UPTRANS_VERSION: "0.3.14"
 
 jobs:
   build-and-test:
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install standalone up v0.5.12 (Unix)
+      - name: Install standalone up v0.5.14 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -52,7 +52,7 @@ jobs:
           "$HOME/.local/bin/up" version --verbose
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.12 (Windows)
+      - name: Install standalone up v0.5.14 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -91,18 +91,20 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "UPTRANS_BIN=$UptransOut"
           & $UptransOut version
 
-      - name: Verify up lint (Unix)
+      - name: Verify uptrans check (Unix)
         if: runner.os != 'Windows'
         shell: bash
-        run: up lint src/ website/src/
+        run: uptrans check src && uptrans check website/src
 
-      - name: Verify up lint (Windows)
+      - name: Verify uptrans check (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & up.exe lint src/ website/src/
-          if ($LASTEXITCODE -ne 0) { throw "up lint failed on Windows (exit $LASTEXITCODE)" }
+          & $env:UPTRANS_BIN check src
+          if ($LASTEXITCODE -ne 0) { throw "uptrans check src failed on Windows (exit $LASTEXITCODE)" }
+          & $env:UPTRANS_BIN check website/src
+          if ($LASTEXITCODE -ne 0) { throw "uptrans check website/src failed on Windows (exit $LASTEXITCODE)" }
 
       - name: Install dependencies
         run: npm install
