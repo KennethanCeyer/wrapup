@@ -158,7 +158,7 @@ export const TYPE_HIERARCHY_SCALE = [
         tracking: "0em",
         family: "sans",
         usage: "Badges, ToC links, metadata",
-        sample: "v0.2.24, Apache-2.0, 4px grid"
+        sample: "v0.2.25, Apache-2.0, 4px grid"
     },
     {
         id: "overline",

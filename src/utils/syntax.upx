@@ -41,10 +41,14 @@ const TYPES = new Set([
     "int", "uint", "float", "str", "bool", "byte", "char", "any", "unknown", "never",
     "int4", "int8", "int16", "int32", "int64", "uint4", "uint8", "uint16", "uint32", "uint64", "float32", "float64",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "usize", "isize",
-    "List", "Array", "Bytes", "ByteBuf", "Map", "Set", "Frozen", "UpFlow", "Side", "Weak",
-    "Span", "StrSpan", "StrBuf", "FlowGroup", "Pipe", "Chan", "CancelToken", "DateTime", "Json", "Regex", "File", "Error", "Ptr", "CMem",
+    "List", "Array", "Bytes", "ByteBuf", "Map", "Set", "Frozen", "UpFlow", "Side", "Weak", "Simd",
+    "Span", "StrSpan", "StrBuf", "FlowGroup", "FlowPool", "ProcessPool", "Pipe", "Chan", "CancelToken", "Date", "DateTime", "Json", "Regex", "File", "Error", "Ptr", "CMem",
+    "Mock", "ProcessResult", "ChildProcess", "HttpServer", "HttpRequest", "HttpResponse", "TcpListener", "TcpStream", "UdpSocket", "DynLib",
+    "TypeInfo", "SharedMem", "Lock", "RwLock", "Atomic", "Scheduler", "IoRing", "Socket", "Stream", "Lazy",
     "Int", "String", "Bool", "Double", "Float", "Result", "Option", "Vec",
-    "Promise", "Record", "HTMLElement", "Response", "Request",
+    "Promise", "Record", "HTMLElement", "DOMTokenList", "DOMRect", "AbortSignal", "Blob", "FileList", "FormData",
+    "ResizeObserver", "IntersectionObserver", "MutationObserver", "PointerEvent", "TouchEvent", "FocusEvent", "InputEvent",
+    "Response", "Request",
     "Tensor", "Series", "DataFrame", "AudioBuffer", "AudioMixer", "Image", "Canvas"
 ])
 
@@ -328,10 +332,25 @@ export func tokenizeLine(line, lang, state) {
             }
         }
         if ch === "@" {
-            let j = i + 1
-            while j < n && RE_ANN_CONT.test(s[j]) { j += 1 }
-            out.push({ text: s.slice(i, j), role: "decorator" })
-            i = j
+            let pi = i - 1
+            while pi >= 0 && (s[pi] === " " || s[pi] === "\t") { pi -= 1 }
+            const prevChAt = pi >= 0 ? s[pi] : ""
+            let isBinMatMul = prevChAt === ")" || prevChAt === "]"
+            if !isBinMatMul && prevChAt !== "" && RE_IDENT_CONT.test(prevChAt) {
+                let ws = pi
+                while ws > 0 && RE_IDENT_CONT.test(s[ws - 1]) { ws -= 1 }
+                const prevWord = s.slice(ws, pi + 1)
+                if !KEYWORDS.has(prevWord) { isBinMatMul = true }
+            }
+            if !isBinMatMul && i + 1 < n && RE_IDENT_START.test(s[i + 1]) {
+                let j = i + 1
+                while j < n && RE_ANN_CONT.test(s[j]) { j += 1 }
+                out.push({ text: s.slice(i, j), role: "decorator" })
+                i = j
+            } else {
+                out.push({ text: "@", role: "operator" })
+                i += 1
+            }
             continue
         }
         if ch >= "0" && ch <= "9" {

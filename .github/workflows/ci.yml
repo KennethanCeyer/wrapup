@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.14"
-  UPTRANS_VERSION: "0.3.14"
+  UP_VERSION: "0.5.15"
+  UPTRANS_VERSION: "0.3.15"
 
 jobs:
   build-and-test:
@@ -37,12 +37,12 @@ jobs:
       - name: Checkout wrapup
         uses: actions/checkout@v7
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
-      - name: Install standalone up v0.5.14 (Unix)
+      - name: Install standalone up v0.5.15 (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
@@ -52,7 +52,7 @@ jobs:
           "$HOME/.local/bin/up" version --verbose
           "$HOME/.local/bin/up" env
 
-      - name: Install standalone up v0.5.14 (Windows)
+      - name: Install standalone up v0.5.15 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
@@ -60,7 +60,15 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $Script = Join-Path $env:RUNNER_TEMP "install-up.ps1"
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KennethanCeyer/up/v$($env:UP_VERSION)/install.ps1" -OutFile $Script -UseBasicParsing
+          for ($try = 1; $try -le 5; $try++) {
+            try {
+              Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KennethanCeyer/up/v$($env:UP_VERSION)/install.ps1" -OutFile $Script -UseBasicParsing
+              break
+            } catch {
+              if ($try -eq 5) { throw }
+              Start-Sleep -Seconds (2 * $try)
+            }
+          }
           pwsh -NoProfile -File $Script
           $UpBinDir = Join-Path $env:LOCALAPPDATA "up\bin"
           Add-Content -Path $env:GITHUB_PATH -Value $UpBinDir
@@ -87,7 +95,15 @@ jobs:
           $BinDir = Join-Path $env:LOCALAPPDATA "up\bin"
           New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
           $UptransOut = Join-Path $BinDir "uptrans.exe"
-          Invoke-WebRequest -Uri "https://github.com/KennethanCeyer/uptrans/releases/download/v$($env:UPTRANS_VERSION)/${{ matrix.uptrans_asset }}" -OutFile $UptransOut -UseBasicParsing
+          for ($try = 1; $try -le 5; $try++) {
+            try {
+              Invoke-WebRequest -Uri "https://github.com/KennethanCeyer/uptrans/releases/download/v$($env:UPTRANS_VERSION)/${{ matrix.uptrans_asset }}" -OutFile $UptransOut -UseBasicParsing
+              break
+            } catch {
+              if ($try -eq 5) { throw }
+              Start-Sleep -Seconds (2 * $try)
+            }
+          }
           Add-Content -Path $env:GITHUB_ENV -Value "UPTRANS_BIN=$UptransOut"
           & $UptransOut version
 
