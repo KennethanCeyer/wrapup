@@ -39,15 +39,15 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeGroup: {
                     syncKey: "wrapup-install-pm",
                     tabs: [
-                        { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.25/wrapup-0.2.25.tgz" },
-                        { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add react react-dom\nupkg add wrapup@0.2.25" },
-                        { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add react react-dom\nbun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.25/wrapup-0.2.25.tgz" }
+                        { id: "npm", label: "npm", icon: "ri-npmjs-line", lang: "bash", code: "npm install react react-dom\nnpm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.26/wrapup-0.2.26.tgz" },
+                        { id: "upkg", label: "upkg", icon: "ri-box-3-line", lang: "bash", code: "upkg add react react-dom\nupkg add wrapup@0.2.26" },
+                        { id: "bun", label: "bun", icon: "ri-terminal-box-line", lang: "bash", code: "bun add react react-dom\nbun add https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.26/wrapup-0.2.26.tgz" }
                     ]
                 },
                 output: {
                     label: "Expected Install Output",
                     meta: "Node.js 20+",
-                    text: "added 3 packages in 1.4s\nwrapup@0.2.25 — 57 components, 13 utilities, 9 CSS layers ready."
+                    text: "added 3 packages in 1.4s\nwrapup@0.2.26 — 57 components, 13 utilities, 9 CSS layers ready."
                 }
             },
             {
@@ -499,7 +499,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live tokenizeLine() inspection",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "keyword: \"export\"\nkeyword: \"func\"\ntype: \"App\"\nplain: \"() { \"\nkeyword: \"return\"\noperator: \"<\"\ntag: \"Docs\"\noperator: \"/>\"\nplain: \" }\"\n",
                 code: "import { tokenizeLine } from 'wrapup'\n\nconst tokens = tokenizeLine('export func App() { return <Docs /> }', 'upx')\nconsole.log(tokens)",
                 output: {
@@ -779,7 +779,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live chapterToMarkdown() runner",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "# Quick Demo\n\nSerialized from chapter data.\n\n## Run Check\n\n> **Tip**: Keep snippets copyable.\n\n```bash\nup build\n```\n\n**Output**\n\n```text\nBuilt 27 routes in 0.4s\n```\n\n## Related Docs\n\n- [Dark & Light Theming](/docs/theming) — Token overrides\n",
                 code: "import { chapterToMarkdown } from 'wrapup'\n\nconst md = chapterToMarkdown(chapter, '/docs')\nconsole.log(md)",
                 output: {
@@ -823,7 +823,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live BM25 runSearchQuery()",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "1. Typography (/docs/typography) — Docs / Design System\n2. Fluid Type Scale (/docs/typography) — Typography\n3. Tabular Numerals (.tnum) (/docs/typography) — Typography\n",
                 code: "import { buildDocsSearchIndex, runSearchQuery } from 'wrapup'\n\nconst index = buildDocsSearchIndex({ chapters: DOC_CHAPTERS, docsBasePath: '/docs' })\nconst hits = runSearchQuery(index, 'typgoraphy', 3)\nconsole.log(hits)",
                 output: {
@@ -859,7 +859,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Route matching helpers",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "normalizePath('/docs/theming/') => \"/docs/theming\"\nisRouteActive(p, '/docs/theming') => true\nisRouteActive(p, '/docs', { matchPrefix: true }) => true\n",
                 code: "import { normalizePath, isRouteActive } from 'wrapup'\n\nconst p = normalizePath('/docs/theming/')\nconsole.log(isRouteActive(p, '/docs/theming'))\nconsole.log(isRouteActive(p, '/docs', { matchPrefix: true }))",
                 output: {
@@ -895,7 +895,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live ecosystem catalog check",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "Total ecosystem sites: 23\nCurrent active site: wrapup (https://wrapup.uplang.dev)\n",
                 code: "import { getEcosystemSites } from 'wrapup'\n\nconst sites = getEcosystemSites('wrapup')\nconsole.log(sites.length, sites.find((s) => s.current))",
                 output: {
@@ -943,7 +943,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live parseHighlightLines()",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "{\n  \"1\": true,\n  \"3\": true,\n  \"4\": true,\n  \"5\": true,\n  \"8\": true\n}\n",
                 code: "import { parseHighlightLines } from 'wrapup'\n\nconsole.log(parseHighlightLines('1, 3-5, 8'))",
                 output: {
@@ -1002,7 +1002,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live BenchmarkChart sort & ratio check",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "BenchmarkChart (SSR Pipeline, sorted asc, ms):\n  CSS 9-layer compaction: 18.4 ms (1.0x)\n  Entity leak audit (70+ HTML): 42.6 ms (2.3x)\n  uptrans emit-js (67 mods): 312.0 ms (17.0x)\n  Full SSR prerender: 486.0 ms (26.4x)\n",
                 code: "import { BenchmarkChart } from 'wrapup'\n\n<BenchmarkChart\n    suites={BENCH_SUITES}\n    env={BENCH_ENV}\n    showScopeFilter={true}\n/>",
                 apiParams: [
@@ -1272,7 +1272,7 @@ export const WRAPUP_DOC_CHAPTERS = [
                 codeTitle: "Live formatErrorMessage()",
                 codeLang: "js",
                 runnable: true,
-                verifiedLabel: "verified with wrapup 0.2.25",
+                verifiedLabel: "verified with wrapup 0.2.26",
                 codeOutput: "{\n  \"summary\": \"Build worker busy\",\n  \"detail\": null,\n  \"code\": 503\n}\n",
                 code: "import { formatErrorMessage } from 'wrapup'\n\nconst out = formatErrorMessage('{\"error\":{\"code\":503,\"message\":\"Build worker busy\"}}')\nconsole.log(out)",
                 output: {

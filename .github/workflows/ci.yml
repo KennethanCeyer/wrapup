@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,8 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UP_VERSION: "0.5.15"
-  UPTRANS_VERSION: "0.3.15"
+  UPTRANS_VERSION: "0.3.16"
 
 jobs:
   build-and-test:
@@ -41,39 +39,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-
-      - name: Install standalone up v0.5.15 (Unix)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "https://raw.githubusercontent.com/KennethanCeyer/up/v${UP_VERSION}/install.sh" | UP_VERSION="${UP_VERSION}" sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/up" version --verbose
-          "$HOME/.local/bin/up" env
-
-      - name: Install standalone up v0.5.15 (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $ErrorActionPreference = "Stop"
-          $Script = Join-Path $env:RUNNER_TEMP "install-up.ps1"
-          for ($try = 1; $try -le 5; $try++) {
-            try {
-              Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KennethanCeyer/up/v$($env:UP_VERSION)/install.ps1" -OutFile $Script -UseBasicParsing
-              break
-            } catch {
-              if ($try -eq 5) { throw }
-              Start-Sleep -Seconds (2 * $try)
-            }
-          }
-          pwsh -NoProfile -File $Script
-          $UpBinDir = Join-Path $env:LOCALAPPDATA "up\bin"
-          Add-Content -Path $env:GITHUB_PATH -Value $UpBinDir
-          & (Join-Path $UpBinDir "up.exe") version --verbose
-          & (Join-Path $UpBinDir "up.exe") env
 
       - name: Install uptrans binary (Unix)
         if: runner.os != 'Windows'

@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.2.26)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+env:
+  UPTRANS_VERSION: "0.3.16"
+
+jobs:
+  release:
+    name: Build, Verify & Publish wrapup Tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install uptrans Linux binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+            "https://github.com/KennethanCeyer/uptrans/releases/download/v${UPTRANS_VERSION}/uptrans-linux-x86_64" \
+            -o "$HOME/.local/bin/uptrans"
+          chmod +x "$HOME/.local/bin/uptrans"
+          echo "UPTRANS_BIN=$HOME/.local/bin/uptrans" >> "$GITHUB_ENV"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/uptrans" version
+
+      - name: Build, test, and pack wrapup tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          uptrans check src
+          npm install
+          npm run build
+          npm run test:coverage
+          npm run test:snippets
+          TGZ="$(npm pack --silent | tail -n 1)"
+          mkdir -p release-artifacts
+          mv "$TGZ" "release-artifacts/$TGZ"
+          (cd release-artifacts && sha256sum "$TGZ" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          echo "WRAPUP_TGZ=$TGZ" >> "$GITHUB_ENV"
+
+      - name: Attest SLSA Build Provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: release-artifacts/*.tgz
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${TAG_INPUT:-${GITHUB_REF_NAME}}"
+          cd release-artifacts
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$WRAPUP_TGZ" SHA256SUMS.txt --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "$TAG" "$WRAPUP_TGZ" SHA256SUMS.txt \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "wrapup ${TAG}" \
+              --generate-notes
+          fi

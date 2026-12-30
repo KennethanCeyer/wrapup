@@ -20,16 +20,16 @@ export func getSyntaxTokenClass(role) {
 }
 
 const KEYWORDS = new Set([
-    "func", "fn", "function", "class", "struct", "interface", "trait", "impl", "enum", "type",
-    "import", "use", "from", "as", "export", "const", "let", "var", "mut", "pub", "priv", "prot", "return",
-    "if", "else", "elif", "for", "in", "of", "while", "loop", "break", "continue",
+    "func", "fn", "function", "class", "struct", "interface", "trait", "impl", "enum", "type", "record",
+    "import", "use", "from", "as", "export", "const", "let", "var", "mut", "pub", "priv", "prot", "readonly", "return",
+    "if", "else", "elif", "for", "in", "of", "while", "do", "loop", "break", "continue",
     "match", "switch", "case", "default", "try", "catch", "finally", "throw", "defer",
-    "with", "out", "up", "down", "side", "watch", "no", "take", "skip", "weak",
+    "with", "out", "up", "down", "side", "watch", "no", "take", "skip", "weak", "scope", "atomic",
     "where", "orderby", "select", "distinct", "join", "left", "cross", "on", "group", "groupby", "by", "into", "having", "desc", "asc",
     "abstract", "virtual", "drop", "assert", "freeze",
     "this", "self", "it", "super", "override", "async", "await", "test", "implements",
     "extends", "public", "private", "protected", "static", "void", "new", "package",
-    "extension", "typeof", "instanceof", "is", "not", "and", "or", "extern", "unsafe",
+    "extension", "typeof", "instanceof", "is", "satisfies", "not", "and", "or", "extern", "unsafe",
     "spawn", "yield", "def", "pass", "lambda", "go", "chan"
 ])
 
@@ -43,10 +43,11 @@ const TYPES = new Set([
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "usize", "isize",
     "List", "Array", "Bytes", "ByteBuf", "Map", "Set", "Frozen", "UpFlow", "Side", "Weak", "Simd",
     "Span", "StrSpan", "StrBuf", "FlowGroup", "FlowPool", "ProcessPool", "Pipe", "Chan", "CancelToken", "Date", "DateTime", "Json", "Regex", "File", "Error", "Ptr", "CMem",
-    "Mock", "ProcessResult", "ChildProcess", "HttpServer", "HttpRequest", "HttpResponse", "TcpListener", "TcpStream", "UdpSocket", "DynLib",
+    "Mock", "ProcessResult", "ChildProcess", "UpQueryGroup", "HttpServer", "HttpRequest", "HttpResponse", "TcpListener", "TcpStream", "UdpSocket", "DynLib",
     "TypeInfo", "SharedMem", "Lock", "RwLock", "Atomic", "Scheduler", "IoRing", "Socket", "Stream", "Lazy",
     "Int", "String", "Bool", "Double", "Float", "Result", "Option", "Vec",
-    "Promise", "Record", "HTMLElement", "DOMTokenList", "DOMRect", "AbortSignal", "Blob", "FileList", "FormData",
+    "Promise", "Record", "HTMLElement", "HTMLInputElement", "DOMTokenList", "DOMRect", "AbortSignal", "AbortController", "Blob", "FileList", "FormData",
+    "Notification", "CacheStorage", "MessageChannel", "EventSource", "WebSocket", "URL", "URLSearchParams",
     "ResizeObserver", "IntersectionObserver", "MutationObserver", "PointerEvent", "TouchEvent", "FocusEvent", "InputEvent",
     "Response", "Request",
     "Tensor", "Series", "DataFrame", "AudioBuffer", "AudioMixer", "Image", "Canvas"
@@ -73,7 +74,10 @@ const TAG_LANGS = new Set(["upx", "jsx", "tsx", "html", "xml"])
 const RE_IDENT_START = /[A-Za-z_]/
 const RE_IDENT_CONT = /[A-Za-z0-9_]/
 const RE_ANN_CONT = /[A-Za-z0-9_.-]/
-const RE_NUM_CONT = /[0-9._xXa-fA-FeE]/
+const RE_DEC_CONT = /[0-9_]/
+const RE_HEX_CONT = /[0-9a-fA-F_]/
+const RE_OCT_CONT = /[0-7_]/
+const RE_BIN_CONT = /[01_]/
 const RE_FLAG_CONT = /[A-Za-z0-9_.-]/
 const RE_OP_CHAR = /[=+\-*\/%!&|^~<>?:]/
 
@@ -216,8 +220,38 @@ func tokenizeConfigLine(s) {
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
-            while j < n && RE_NUM_CONT.test(s[j]) { j += 1 }
+            if ch === "0" && j < n && (s[j] === "x" || s[j] === "X") {
+                j += 1
+                while j < n && RE_HEX_CONT.test(s[j]) { j += 1 }
+            } else if ch === "0" && j < n && (s[j] === "o" || s[j] === "O") {
+                j += 1
+                while j < n && RE_OCT_CONT.test(s[j]) { j += 1 }
+            } else if ch === "0" && j < n && (s[j] === "b" || s[j] === "B") {
+                j += 1
+                while j < n && RE_BIN_CONT.test(s[j]) { j += 1 }
+            } else {
+                while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                if j + 1 < n && s[j] === "." && s[j + 1] >= "0" && s[j + 1] <= "9" {
+                    j += 1
+                    while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                }
+                if j < n && (s[j] === "e" || s[j] === "E") {
+                    let k = j + 1
+                    if k < n && (s[k] === "+" || s[k] === "-") { k += 1 }
+                    if k < n && s[k] >= "0" && s[k] <= "9" {
+                        j = k
+                        while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                    }
+                }
+            }
             out.push({ text: s.slice(i, j), role: "number" })
+            i = j
+            continue
+        }
+        if ch === "." && i + 1 < n && s[i + 1] === "." {
+            let j = i + 2
+            if j < n && (s[j] === "=" || s[j] === ".") { j += 1 }
+            out.push({ text: s.slice(i, j), role: "operator" })
             i = j
             continue
         }
@@ -355,8 +389,38 @@ export func tokenizeLine(line, lang, state) {
         }
         if ch >= "0" && ch <= "9" {
             let j = i + 1
-            while j < n && RE_NUM_CONT.test(s[j]) { j += 1 }
+            if ch === "0" && j < n && (s[j] === "x" || s[j] === "X") {
+                j += 1
+                while j < n && RE_HEX_CONT.test(s[j]) { j += 1 }
+            } else if ch === "0" && j < n && (s[j] === "o" || s[j] === "O") {
+                j += 1
+                while j < n && RE_OCT_CONT.test(s[j]) { j += 1 }
+            } else if ch === "0" && j < n && (s[j] === "b" || s[j] === "B") {
+                j += 1
+                while j < n && RE_BIN_CONT.test(s[j]) { j += 1 }
+            } else {
+                while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                if j + 1 < n && s[j] === "." && s[j + 1] >= "0" && s[j + 1] <= "9" {
+                    j += 1
+                    while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                }
+                if j < n && (s[j] === "e" || s[j] === "E") {
+                    let k = j + 1
+                    if k < n && (s[k] === "+" || s[k] === "-") { k += 1 }
+                    if k < n && s[k] >= "0" && s[k] <= "9" {
+                        j = k
+                        while j < n && RE_DEC_CONT.test(s[j]) { j += 1 }
+                    }
+                }
+            }
             out.push({ text: s.slice(i, j), role: "number" })
+            i = j
+            continue
+        }
+        if ch === "." && i + 1 < n && s[i + 1] === "." {
+            let j = i + 2
+            if j < n && (s[j] === "=" || s[j] === ".") { j += 1 }
+            out.push({ text: s.slice(i, j), role: "operator" })
             i = j
             continue
         }
@@ -367,7 +431,7 @@ export func tokenizeLine(line, lang, state) {
             const prevCh = i > 0 ? s[i - 1] : ""
             const nextCh = j < n ? s[j] : ""
             let role = "variable"
-            if prevCh === "." {
+            if prevCh === "." && !(i >= 2 && s[i - 2] === ".") {
                 role = nextCh === "(" ? "func" : "property"
             } else if KEYWORDS.has(word) {
                 role = "keyword"
@@ -392,7 +456,7 @@ export func tokenizeLine(line, lang, state) {
             continue
         }
         let j = i + 1
-        while j < n && !RE_IDENT_START.test(s[j]) && !(s[j] >= "0" && s[j] <= "9") && !RE_OP_CHAR.test(s[j]) && s[j] !== "\"" && s[j] !== "'" && s[j] !== "`" && s[j] !== "#" && s[j] !== "@" {
+        while j < n && !RE_IDENT_START.test(s[j]) && !(s[j] >= "0" && s[j] <= "9") && !RE_OP_CHAR.test(s[j]) && s[j] !== "\"" && s[j] !== "'" && s[j] !== "`" && s[j] !== "#" && s[j] !== "@" && !(s[j] === "." && j + 1 < n && s[j + 1] === ".") {
             j += 1
         }
         out.push({ text: s.slice(i, j), role: "" })

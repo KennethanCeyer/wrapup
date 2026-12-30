@@ -177,15 +177,26 @@ describe("UpLight Syntax Token Schema Alignment", () => {
     assert.match(rendered, /class="tok-var"/);
   });
 
-  it("highlights up v0.5.15 keywords/types and emits zero-any dist/index.d.ts", () => {
-    const kws = tokenizeLine("priv abstract freeze assert drop distinct join left cross groupby having skip", "up");
-    for (const kw of ["priv", "abstract", "freeze", "assert", "drop", "distinct", "join", "left", "cross", "groupby", "having", "skip"]) {
+  it("highlights up v0.5.16 keywords/types, octal/binary/hex/scientific numbers, method calls on ints, ranges, and emits zero-any dist/index.d.ts", () => {
+    const kws = tokenizeLine("priv abstract freeze assert drop distinct join left cross groupby having skip record scope atomic do readonly satisfies", "up");
+    for (const kw of ["priv", "abstract", "freeze", "assert", "drop", "distinct", "join", "left", "cross", "groupby", "having", "skip", "record", "scope", "atomic", "do", "readonly", "satisfies"]) {
       assert.ok(kws.some((t) => t.role === "keyword" && t.text === kw), `missing keyword token for ${kw}`);
     }
-    const tys = tokenizeLine("x: uint64, y: ByteBuf, z: Frozen<DateTime>, c: Chan<Json>, s: Simd<float32, 4>, m: Mock, p: FlowPool, d: DOMTokenList", "up");
-    for (const ty of ["uint64", "ByteBuf", "Frozen", "DateTime", "Chan", "Json", "Simd", "Mock", "FlowPool", "DOMTokenList"]) {
+    const tys = tokenizeLine("x: uint64, y: ByteBuf, z: Frozen<DateTime>, c: Chan<Json>, s: Simd<float32, 4>, m: Mock, p: FlowPool, d: DOMTokenList, g: UpQueryGroup, w: WebSocket, i: HTMLInputElement", "up");
+    for (const ty of ["uint64", "ByteBuf", "Frozen", "DateTime", "Chan", "Json", "Simd", "Mock", "FlowPool", "DOMTokenList", "UpQueryGroup", "WebSocket", "HTMLInputElement"]) {
       assert.ok(tys.some((t) => t.role === "type" && t.text === ty), `missing type token for ${ty}`);
     }
+    const numToks = tokenizeLine("const a = 0o755 + 0b1010_0101 + 0xFF_00 + 1e-5 + 2.5E+3", "up");
+    for (const num of ["0o755", "0b1010_0101", "0xFF_00", "1e-5", "2.5E+3"]) {
+      assert.ok(numToks.some((t) => t.role === "number" && t.text === num), `missing number token for ${num}`);
+    }
+    const methodOnInt = tokenizeLine("x = 10.abs()", "up");
+    assert.ok(methodOnInt.some((t) => t.role === "number" && t.text === "10"), "10.abs() must keep 10 as number");
+    assert.ok(methodOnInt.some((t) => t.role === "func" && t.text === "abs"), "10.abs() must tokenize abs as func, not absorb .ab into number");
+    const rangeToks = tokenizeLine("for i in 0..10 { xs = [0..=5, ...rest] }", "up");
+    assert.ok(rangeToks.some((t) => t.role === "operator" && t.text === ".."), "0..10 must highlight .. as operator");
+    assert.ok(rangeToks.some((t) => t.role === "operator" && t.text === "..="), "0..=5 must highlight ..= as operator");
+    assert.ok(rangeToks.some((t) => t.role === "operator" && t.text === "..."), "...rest must highlight ... as operator");
     const atOp = tokenizeLine("c = a @ b", "up");
     assert.ok(atOp.some((t) => t.role === "operator" && t.text === "@"), "binary @ must be operator");
     const atCompact = tokenizeLine("c = a@b", "up");
