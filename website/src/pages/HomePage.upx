@@ -46,7 +46,7 @@ export func HomePage({ navigate, theme, onOpenSearch }) {
                             </span>
                         </h1>
                         <p className="wu-hero-lead">
-                            {STORYBOARD_ITEMS.length - 1} accessible components and 10 utilities crafted in .upx for cohesive docs portals, web apps, and mobile PWAs.
+                            {STORYBOARD_ITEMS.length - 1} accessible components and 13 utilities crafted in .upx for cohesive docs portals, web apps, and mobile PWAs.
                         </p>
                         <div className="wu-hero-actions">
                             <button type="button" className="wu-btn-primary" onClick={() => navigate("/storyboard")}>

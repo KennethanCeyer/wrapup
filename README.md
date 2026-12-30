@@ -14,7 +14,7 @@
   <a href="https://github.com/KennethanCeyer/wrapup/releases"><img src="https://img.shields.io/github/v/release/KennethanCeyer/wrapup?style=flat&label=release&labelColor=222222&color=555555" alt="Release" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/KennethanCeyer/wrapup?style=flat&label=license&labelColor=222222&color=555555" alt="License" /></a>
   <a href="https://wrapup.uplang.dev/docs/testing-and-coverage"><img src="https://img.shields.io/badge/coverage-99.9%25-555555?style=flat&labelColor=222222" alt="Coverage 99.9%" /></a>
-  <a href="https://wrapup.uplang.dev/storyboard"><img src="https://img.shields.io/badge/storyboard-37%20components-555555?style=flat&labelColor=222222" alt="Storyboard 37 components" /></a>
+  <a href="https://wrapup.uplang.dev/storyboard"><img src="https://img.shields.io/badge/storyboard-54%20components-555555?style=flat&labelColor=222222" alt="Storyboard 54 components" /></a>
   <a href="https://uptrans.uplang.dev"><img src="https://img.shields.io/badge/built%20with-.upx%20%2B%20uptrans-555555?style=flat&labelColor=222222" alt="Built with .upx and uptrans" /></a>
 </p>
 
@@ -44,7 +44,7 @@ Install `wrapup` alongside React 18 or 19 in any `.upx` project bundled with `up
 
 ```bash
 npm install react react-dom
-npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.26/wrapup-0.2.26.tgz
+npm install https://github.com/KennethanCeyer/wrapup/releases/download/v0.2.27/wrapup-0.2.27.tgz
 ```
 
 Load the flat monochrome stylesheet once in `src/main.upx` so `uptrans web bundle` merges design tokens and component rules automatically while keeping `src/ssr.upx` free of CSS imports:

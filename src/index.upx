@@ -55,7 +55,7 @@ export { ActionButton } from './components/ActionButton.upx'
 export { FileChip } from './components/FileChip.upx'
 
 export { FOCUSABLE_SELECTOR, getFocusableElements, focusFirstElement, trapFocusKeyDown, rovingIndex, computeCollisionPosition } from './utils/focus.upx'
-export { renderInline } from './utils/inlineMarkdown.upx'
+export { renderInline, isSafeUrl } from './utils/inlineMarkdown.upx'
 export { generatePattern, hashPatternSeed, PATTERN_COUNT } from './utils/pattern.upx'
 export { formatPlainSuperscriptText, renderSuperscriptText } from './utils/superscript.upx'
 export { normalizePath, parseRouteHash, isRouteActive, scrollToElementById, scrollToCurrentHash } from './utils/router.upx'

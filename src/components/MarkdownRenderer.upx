@@ -4,13 +4,21 @@ import { Accordion } from './Accordion.upx'
 import { Callout } from './Callout.upx'
 import { Checklist } from './Checklist.upx'
 import { CodeBlock } from './CodeBlock.upx'
+import { isSafeUrl } from '../utils/inlineMarkdown.upx'
+
+const RE_YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 
 func PagePreviewCard({ url, data }) {
     const info = data || { title: url, description: "", image: "", url: url, type: "web" }
+    const rawHref = info.url || url
+    const safeHref = isSafeUrl(rawHref) ? rawHref : ""
+    const safeImg = info.image && isSafeUrl(info.image) ? info.image : ""
     const isGithub = info.type === "github" || (url && url.indexOf("github.com/") >= 0)
 
+    if !safeHref { return null }
+
     return <a
-        href={info.url || url}
+        href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
         className="page-preview-card"
@@ -19,15 +27,15 @@ func PagePreviewCard({ url, data }) {
             <div className="page-preview-title">{info.title || url}</div>
             {info.description && <div className="page-preview-desc">{info.description}</div>}
             <div className="page-preview-url-row">
-                {isGithub && info.image ? (
-                    <img src={info.image} alt="" className="page-preview-favicon" />
+                {isGithub && safeImg ? (
+                    <img src={safeImg} alt="" className="page-preview-favicon" />
                 ) : (
                     <i className={isGithub ? "ri-github-fill page-preview-icon" : "ri-links-line page-preview-icon"} aria-hidden="true" />
                 )}
-                <span className="page-preview-url">{info.url || url}</span>
+                <span className="page-preview-url">{safeHref}</span>
             </div>
         </div>
-        {!isGithub && info.image && <img src={info.image} alt={info.title || ""} className="page-preview-thumb" loading="lazy" />}
+        {!isGithub && safeImg && <img src={safeImg} alt={info.title || ""} className="page-preview-thumb" loading="lazy" />}
     </a>
 }
 
@@ -160,9 +168,11 @@ export func MarkdownRenderer({ blocks, previewData, navigate, allowHtmlChecklist
                 return <PagePreviewCard key={idx} url={block.value} data={data} />
             }
             if block.type === "youtube" {
+                const ytId = String(block.value || "").trim()
+                if !RE_YOUTUBE_ID.test(ytId) { return null }
                 return <div key={idx} className="media-embed media-16x9">
                     <iframe
-                        src={"https://www.youtube.com/embed/" + block.value}
+                        src={"https://www.youtube.com/embed/" + ytId}
                         title="Embedded video"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
@@ -170,11 +180,13 @@ export func MarkdownRenderer({ blocks, previewData, navigate, allowHtmlChecklist
                 </div>
             }
             if block.type === "pdf" {
+                if !isSafeUrl(block.value) { return null }
                 return <div key={idx} className="media-embed media-pdf">
                     <embed src={block.value} type="application/pdf" />
                 </div>
             }
             if block.type === "audio" {
+                if !isSafeUrl(block.value) { return null }
                 return <div key={idx} className="audio-embed">
                     <audio controls src={block.value} />
                 </div>

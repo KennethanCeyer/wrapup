@@ -213,4 +213,42 @@ describe("UpLight Syntax Token Schema Alignment", () => {
       assert.ok(!dts.includes("Record<string, any>"), "dist/index.d.ts must not contain Record<string, any>");
     }
   });
+
+  it("v0.2.27 syntax: distinguishes .upx generics/comparisons from JSX tags, handles multi-line backticks, escaped triple-quotes, and byte/char literals", () => {
+    // Generics and comparisons in .upx must NOT be tokenized as JSX tags
+    const genToks = tokenizeLine("const xs: List<str> = Map<str, int>()", "upx", { mode: "" });
+    assert.equal(genToks.some((t) => t.role === "tag"), false, "List<str> / Map<str, int> must not emit tag tokens");
+    assert.ok(genToks.some((t) => t.text === "List" && t.role === "type"));
+    assert.ok(genToks.some((t) => t.text === "str" && t.role === "type"));
+
+    const cmpToks = tokenizeLine("if a < b && arr[0] < c { return <Button /> }", "upx", { mode: "" });
+    assert.ok(cmpToks.some((t) => t.text === "Button" && t.role === "tag"), "return <Button /> must still emit JSX tag");
+    assert.equal(cmpToks.some((t) => t.text === "b" && t.role === "tag"), false, "a < b must not emit JSX tag");
+
+    const closeToks = tokenizeLine("<div><span>hi</span></div>", "upx", { mode: "" });
+    assert.ok(closeToks.some((t) => t.text === "div" && t.role === "tag"));
+    assert.ok(closeToks.some((t) => t.text === "span" && t.role === "tag"));
+
+    // Multi-line single-backtick template literal carries state across lines
+    const st = { mode: "" };
+    const l1 = tokenizeLine("const s = `hello", "upx", st);
+    assert.equal(st.mode, "`");
+    assert.ok(l1.some((t) => t.role === "string" && t.text.includes("`hello")));
+    const l2 = tokenizeLine("middle \\` escaped", "upx", st);
+    assert.equal(st.mode, "`");
+    assert.deepEqual(l2, [{ text: "middle \\` escaped", role: "string" }]);
+    const l3 = tokenizeLine("end` + 1", "upx", st);
+    assert.equal(st.mode, "");
+    assert.ok(l3.some((t) => t.text === "end`" && t.role === "string"));
+    assert.ok(l3.some((t) => t.text === "1" && t.role === "number"));
+
+    // Triple-quoted string ignores escaped quotes and byte/char literals tokenize as string
+    const tq = tokenizeLine('const a = """hi \\""" still""" + 2', "up", { mode: "" });
+    assert.ok(tq.some((t) => t.role === "string" && t.text.includes('still"""')));
+    assert.ok(tq.some((t) => t.text === "2" && t.role === "number"));
+
+    const bc = tokenizeLine("ch = b'\\n' + c'A'", "up", { mode: "" });
+    assert.ok(bc.some((t) => t.text === "b'\\n'" && t.role === "string"));
+    assert.ok(bc.some((t) => t.text === "c'A'" && t.role === "string"));
+  });
 });

@@ -201,17 +201,20 @@ Clickable flat monochrome monospace file reference pill with automatic image/aud
 
 - Key props: `path`, `label`, `icon`, `onClick`, `href`, `className`, `testId`.
 
-## Runtime Utilities (10 Modules)
+## Runtime Utilities (13 Modules)
 
 | Module | Exports | Purpose |
 | --- | --- | --- |
-| `utils/inlineMarkdown` | `renderInline` | Inline code, bold text, and internal/external links |
+| `utils/focus` | `FOCUSABLE_SELECTOR`, `getFocusableElements`, `focusFirstElement`, `trapFocusKeyDown`, `rovingIndex`, `computeCollisionPosition` | WAI-ARIA focus trapping, roving tabindex, and floating collision math |
+| `utils/inlineMarkdown` | `renderInline`, `isSafeUrl` | Inline code, bold text, URL scheme safety guard, and internal/external links |
 | `utils/pattern` | `generatePattern`, `hashPatternSeed`, `PATTERN_COUNT` | Deterministic 20-preset monochrome CSS background patterns |
 | `utils/superscript` | `formatPlainSuperscriptText`, `renderSuperscriptText` | `(^note)` and `^(note)` inline superscript rendering |
-| `utils/router` | `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById` | Consistent SPA path normalization and hash scrolling |
+| `utils/router` | `normalizePath`, `parseRouteHash`, `isRouteActive`, `scrollToElementById`, `scrollToCurrentHash` | Consistent SPA path normalization and hash scrolling |
+| `utils/ecosystem` | `UP_ECOSYSTEM_SITES`, `getEcosystemSites`, `resolveEcosystemSites`, `splitEcosystemSites`, `groupEcosystemSites` | Official ecosystem directory metadata and grouped navigation helpers |
 | `utils/theme` | `DEFAULT_THEME_STORAGE_KEY`, `resolveInitialTheme`, `applyTheme`, `toggleThemeValue` | Safe Light/Dark state persistence and system fallback |
-| `utils/search` | `cleanSearchText`, `makeSearchSnippet`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery` | Weighted full-text client search engine |
-| `utils/syntax` | `highlightLine`, `highlightCode` | Zero-dependency monochrome syntax tokenizer |
-| `utils/attribution` | `WRAPUP_ATTRIBUTION_URL`, `WRAPUP_ATTRIBUTION_TEXT`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` | Official `Powered by @wrapup` copyable format registry |
+| `utils/search` | `cleanSearchText`, `tokenizeSearchText`, `editDistanceWithin1`, `makeSearchSnippet`, `highlightSearchSnippet`, `renderSearchHighlight`, `buildDocsSearchIndex`, `scoreSearchEntry`, `runSearchQuery` | Weighted full-text client search engine |
+| `utils/syntax` | `UPLIGHT_SYNTAX_TOKENS`, `getSyntaxTokenClass`, `tokenizeLine`, `highlightLine`, `highlightCode` | Zero-dependency monochrome syntax tokenizer |
+| `utils/attribution` | `WRAPUP_ATTRIBUTION_URL`, `WRAPUP_ATTRIBUTION_TEXT`, `WRAPUP_ATTRIBUTION_PREFIX`, `WRAPUP_ATTRIBUTION_HANDLE`, `ATTRIBUTION_SNIPPETS`, `getAttributionSnippet` | Official `Powered by @wrapup` copyable format registry |
 | `utils/duration` | `formatDuration` | Tabular elapsed duration formatting (`0s`, `42s`, `3m 05s`, `1h 04m`) |
 | `utils/errorFormat` | `DEFAULT_ERROR_MESSAGES`, `formatErrorMessage` | Nested JSON/HTTP error unwrapper with localized summary overrides |
+| `utils/analytics` | `resolveSiteId`, `resolveContentGroup`, `sanitizeSlug`, `normalizeEngine`, `sanitizeCapability`, `extractErrorLineNumber`, `sanitizeErrorSignature`, `classifyRunError`, `trackEvent`, `trackPageView`, `trackCodeRun` | Privacy-safe GA4 instrumentation and error signature sanitization |

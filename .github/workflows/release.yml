@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish (e.g. v0.2.26)"
+        description: "Release tag to publish (e.g. v0.2.27)"
         required: true
         type: string
 
@@ -17,7 +17,7 @@ permissions:
   attestations: write
 
 env:
-  UPTRANS_VERSION: "0.3.16"
+  UPTRANS_VERSION: "0.3.17"
 
 jobs:
   release:

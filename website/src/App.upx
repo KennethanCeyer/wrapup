@@ -63,7 +63,7 @@ func getSearchItems() {
     }))
     cachedSearchItems = buildDocsSearchIndex({
         pages: [
-            { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 37 components and 10 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
+            { id: "pg-sb", title: "Interactive Storyboard", excerpt: "Inspect and test all 54 components and 13 utilities live.", keywords: "storyboard demo preview", path: "/storyboard", icon: "ri-layout-grid-line" },
             { id: "pg-icons", title: "Icon Catalog (Remix Icons)", excerpt: "Search, resize, and copy 131 curated Remix Icons in UPX, class, or HTML format.", keywords: "icons remixicon ri glyph svg copy", path: "/icons", icon: "ri-sparkling-line" },
             { id: "pg-ref", title: "API Reference", excerpt: "Full prop definitions for every wrapup export.", keywords: "api props types reference", path: "/reference", icon: "ri-code-s-slash-line" },
             { id: "pg-attr", title: "Attribution Policy (Powered by @wrapup)", excerpt: "Copy-ready UPX, HTML, Markdown, SVG, and plain text footer notices.", keywords: "license attribution powered by wrapup badge", path: "/attribution", icon: "ri-copyright-line" }

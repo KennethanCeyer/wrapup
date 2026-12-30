@@ -24,6 +24,8 @@ import {
   UP_ECOSYSTEM_SITES,
   highlightCode,
   renderInline,
+  isSafeUrl,
+  MarkdownRenderer,
 } from "../dist/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -329,4 +331,38 @@ test("Stylesheets include global :focus-visible, prefers-reduced-motion, CJK kee
       assert.equal(skips.length, 1, `${rel} must contain exactly one skip-to-content link`);
     }
   }
+});
+
+test("v0.2.27 inlineMarkdown keeps #anchor/./../ internal and MarkdownRenderer blocks unsafe URLs & YouTube IDs", () => {
+  assert.equal(isSafeUrl("#section"), true);
+  assert.equal(isSafeUrl("./guide"), true);
+  assert.equal(isSafeUrl("../up"), true);
+  assert.equal(isSafeUrl("javascript:alert(1)"), false);
+
+  const inlineHtml = renderSSR(
+    React.createElement("p", null, renderInline("[Jump](#sec) [Rel](./local) [Ext](https://uplang.dev)"))
+  );
+  assert.match(inlineHtml, /<a href="#sec" class="wu-inline-link inline-link">Jump<\/a>/);
+  assert.match(inlineHtml, /<a href="\.\/local" class="wu-inline-link inline-link">Rel<\/a>/);
+  assert.match(inlineHtml, /<a href="https:\/\/uplang\.dev" target="_blank" rel="noopener noreferrer"/);
+
+  const mdUnsafe = renderSSR(
+    React.createElement(MarkdownRenderer, {
+      blocks: [
+        { type: "page-preview", value: "javascript:alert(1)" },
+        { type: "youtube", value: "bad/../../id?evil=1" },
+        { type: "pdf", value: "javascript:evil()" },
+        { type: "audio", value: "data:text/html,<script>1</script>" },
+        { type: "youtube", value: "dQw4w9WgXcQ" },
+        { type: "pdf", value: "/docs/sample.pdf" },
+        { type: "audio", value: "https://cdn.uplang.dev/clip.mp3" },
+      ],
+    })
+  );
+  assert.equal(mdUnsafe.includes("javascript:"), false);
+  assert.equal(mdUnsafe.includes("data:text/html"), false);
+  assert.equal(mdUnsafe.includes("bad/../../"), false);
+  assert.match(mdUnsafe, /https:\/\/www\.youtube\.com\/embed\/dQw4w9WgXcQ/);
+  assert.match(mdUnsafe, /\/docs\/sample\.pdf/);
+  assert.match(mdUnsafe, /https:\/\/cdn\.uplang\.dev\/clip\.mp3/);
 });

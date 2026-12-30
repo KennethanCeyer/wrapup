@@ -1,4 +1,4 @@
-// Exhaustive Storyboard catalog for all 37 components and 10 utilities in wrapup.
+// Exhaustive Storyboard catalog for components and utilities in wrapup.
 // Zero omissions: every item includes description, props table, keyboard/a11y spec, test guide, and copyable code.
 
 export const STORYBOARD_GROUPS = [
@@ -822,7 +822,7 @@ export const STORYBOARD_ITEMS = [
     },
     {
         id: "utils-suite",
-        name: "Runtime Utilities (10 Modules)",
+        name: "Runtime Utilities (13 Modules)",
         group: "Utilities",
         summary: "Pure, tree-shakeable helpers: inlineMarkdown, pattern, superscript, router, theme, search, syntax, attribution, duration, and errorFormat.",
         coverage: "100% lines / 100% funcs",
